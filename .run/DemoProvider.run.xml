@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="DemoProvider" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.meepio.middleware.weaver.demo.DemoProviderMain" />
+    <module name="weaver-demo" />
+    <option name="PROGRAM_PARAMETERS" value="--instances 2" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

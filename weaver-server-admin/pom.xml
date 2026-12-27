@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.meepio.middleware</groupId>
+        <artifactId>weaver</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>weaver-server-admin</artifactId>
+    <name>Weaver · Server Admin</name>
+    <description>运维管理后台 HTTP 薄适配层：只负责鉴权、审计、路由、JSON 编解码与统一错误映射，不持有 AP/CP 状态</description>
+
+    <dependencies>
+        <!-- 管理控制台静态页面资源模块（独立维护，不耦合后端端口模型）。 -->
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-console</artifactId>
+        </dependency>
+        <!-- 权威错误码与传输状态映射：管理 HTTP 状态码必须由 ErrorCode 派生，禁止适配层自造状态码。 -->
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-common</artifactId>
+        </dependency>
+        <!-- 注入时钟（审计时间、请求耗时）与单调 tick 源（令牌桶）。 -->
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-foundation</artifactId>
+        </dependency>
+        <!-- 非阻塞令牌桶与命名线程工厂：管理请求线程池与管理限流独立于数据面。 -->
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-runtime</artifactId>
+        </dependency>
+        <!-- 仅在管理模块引入 Jackson；数据面模块不依赖 JSON 库（设计 §12.4 / §20.1.1）。 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

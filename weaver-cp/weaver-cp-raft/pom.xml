@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.meepio.middleware</groupId>
+        <artifactId>weaver-cp</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>weaver-cp-raft</artifactId>
+    <name>Weaver · CP Raft</name>
+    <description>CP Raft 状态机、幂等表、确定性快照与读取索引；JRaft 与存储实现仅限本模块</description>
+    <dependencies>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-cp-model</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-cp-view</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-foundation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-observability</artifactId>
+        </dependency>
+        <!-- 离线构建约束：本地仓库仅保留 jna 5.7.0 与 netty-all 4.1.25.Final 的完整 jar；
+             显式声明以覆盖 JRaft 传递依赖的缺失版本 5.5.0/4.1.42.Final，接口向后兼容。 -->
+        <dependency>
+            <groupId>net.java.dev.jna</groupId>
+            <artifactId>jna</artifactId>
+            <version>5.7.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-all</artifactId>
+            <version>4.1.25.Final</version>
+        </dependency>
+        <dependency>
+            <groupId>com.alipay.sofa</groupId>
+            <artifactId>jraft-core</artifactId>
+            <exclusions>
+                <!-- 离线仓库与部署基线不引入 RocksDB 本地库；JRaft 使用文件日志与 LocalSnapshotStorage -->
+                <exclusion>
+                    <groupId>org.rocksdb</groupId>
+                    <artifactId>rocksdbjni</artifactId>
+                </exclusion>
+                <!-- 基准测试依赖仅在 JRaft 自身构建期使用，运行期不需要 -->
+                <exclusion>
+                    <groupId>org.openjdk.jmh</groupId>
+                    <artifactId>jmh-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.openjdk.jmh</groupId>
+                    <artifactId>jmh-generator-annprocess</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-testing</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

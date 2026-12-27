@@ -1,0 +1,658 @@
+syntax = "proto3";
+
+package weaver.v1;
+
+// Weaver · 经纬 (Meepio) — protocol baseline: design doc v1.2 (review closure: epoch announce / non-regression,
+// health overlay convergence, receiver-side tombstone pruning, digest anchor repair,
+// SWIM timing & adjudication, Hello/Resume semantics, split SLO, snapshot terminology).
+// All internal RPCs carry protocol_version for rolling upgrades.
+
+option java_package = "com.meepio.middleware.weaver.proto";
+option java_multiple_files = true;
+option java_outer_classname = "ServiceDiscoveryProto";
+
+// ============================================================================
+// Common types / enums
+// ============================================================================
+
+message ServiceKey {
+  string namespace = 1;
+  string service_name = 2;
+  string cluster = 3;
+}
+
+message InstanceKey {
+  ServiceKey service_key = 1;
+  string host = 2;
+  int32 port = 3;
+}
+
+enum Durability {
+  DURABILITY_UNSPECIFIED = 0;
+  EPHEMERAL = 1;
+  PERSISTENT = 2;
+}
+
+enum HealthStatus {
+  HEALTH_STATUS_UNSPECIFIED = 0;
+  HEALTHY = 1;
+  UNHEALTHY = 2;
+  UNKNOWN = 3;
+}
+
+enum PushMode {
+  PUSH_MODE_UNSPECIFIED = 0;
+  SNAPSHOT_ONLY = 1;
+  SNAPSHOT_AND_DELTA = 2;
+}
+
+enum PushType {
+  PUSH_TYPE_UNSPECIFIED = 0;
+  SNAPSHOT = 1;
+  DELTA = 2;
+}
+
+enum Capability {
+  CAPABILITY_UNSPECIFIED = 0;
+  PUSH_DELTA = 1;
+  CHUNKED_DELTA = 2;
+  BATCH_HEARTBEAT = 3;
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  OK = 1;
+  INVALID_ARGUMENT = 2;
+  UNAUTHENTICATED = 3;
+  PERMISSION_DENIED = 4;
+  QUOTA_EXCEEDED = 5;
+  SESSION_NOT_FOUND = 6;
+  SESSION_EXPIRED = 7;
+  UNSUPPORTED_VERSION = 8;
+  NOT_LEADER = 9;
+  LEADER_UNKNOWN = 10;
+  TIMEOUT = 11;
+  IDEMPOTENCY_CONFLICT = 12;
+  OVERLOADED = 13;
+  RATE_LIMITED = 14;
+  UNSUPPORTED = 15;
+  UNAVAILABLE = 16;
+  INTERNAL = 17;
+  // Peer rejected AnnounceEpoch because the announced AP epoch is smaller than the
+  // max epoch recorded for that node_id (dataDir loss). Operator must rejoin with a
+  // brand new node_id; reusing the old node_id with a rolled-back epoch is forbidden.
+  EPOCH_ROLLBACK = 18;
+  // Generic resource-not-found code used by the admin HTTP surface when a queried
+  // service/instance/session identifier does not exist.
+  NOT_FOUND = 19;
+}
+
+enum ConsistencyMode {
+  CONSISTENCY_MODE_UNSPECIFIED = 0;
+  READ_INDEX = 1;
+  LOCAL_CACHE = 2;
+  LEASE = 3;
+}
+
+enum MemberStatus {
+  MEMBER_STATUS_UNSPECIFIED = 0;
+  ALIVE = 1;
+  SUSPECT = 2;
+  DEAD = 3;
+  // Merge rule for identical (up_epoch, incarnation): severity DEAD > SUSPECT > ALIVE.
+  // Recovery only via higher incarnation (or higher up_epoch after restart).
+}
+
+enum ChangeType {
+  CHANGE_TYPE_UNSPECIFIED = 0;
+  REGISTER = 1;
+  DEREGISTER = 2;
+  METADATA_UPDATE = 3;
+  HEALTH_STATUS = 4;
+}
+
+enum DeleteReason {
+  DELETE_REASON_UNSPECIFIED = 0;
+  CLIENT_DEREGISTER = 1;
+  CLIENT_CLOSE = 2;
+  SESSION_GRACE_EXPIRED = 3;
+  SESSION_TTL_EXPIRED = 4;
+  SOURCE_DOWN = 5;
+  ADMIN = 6;
+}
+
+// ============================================================================
+// Client-visible view (Client merged snapshot: ServiceView)
+// ============================================================================
+
+message InstanceRegistration {
+  ServiceKey service_key = 1;
+  string host = 2;
+  int32 port = 3;
+  map<string, string> metadata = 4;
+  string protocol = 5;
+  string zone = 6;
+  string region = 7;
+  string version = 8;
+  // NOTE: session_id is intentionally NOT carried here; the instance is implicitly
+  // bound to the OpenSession stream that carried this Register frame.
+  // NOTE: AP does not carry weight; instance weight comes from CP policy only.
+}
+
+message InstanceView {
+  InstanceKey key = 1;
+  string instance_id = 2;
+  Durability durability = 3;
+  HealthStatus health = 4;
+  uint32 weight = 5;
+  bool enabled = 6;
+  map<string, string> metadata = 7;
+  string protocol = 8;
+  string zone = 9;
+  string region = 10;
+  string version = 11;
+  bool ephemeral_alive = 12;
+}
+
+// CP policy projection (reserved; populated in M2).
+message ServicePolicy {
+  bool enabled = 1;
+  uint32 default_weight = 2;
+  map<string, string> labels = 3;
+}
+
+message ServiceView {
+  ServiceKey service_key = 1;
+  repeated InstanceView instances = 2;
+  ServicePolicy policy = 3;
+}
+
+// ============================================================================
+// OpenSession (bidi stream)
+// ============================================================================
+
+message InstanceAck {
+  InstanceKey key = 1;
+  bool accepted = 2;
+  ErrorCode code = 3;
+  string message = 4;
+  string instance_id = 5;
+}
+
+message Hello {
+  uint32 protocol_version = 1;
+  string client_id = 2;
+  repeated Capability capabilities = 3;
+  string resume_session_id = 4;
+  string resume_token = 5;
+}
+
+message HelloAck {
+  string session_id = 1;
+  string resume_token = 2;
+  // Resume semantics (fixed):
+  // - resume ok  -> resumed=true, code=OK, resume_token ROTATED (old token invalid immediately)
+  // - resume fail (missing/expired/restarted/token mismatch) -> server creates a NEW session,
+  //   returns new session_id + new resume_token with resumed=false and overall code=OK.
+  //   SESSION_NOT_FOUND is NOT returned on the resume failure path.
+  // - concurrent resumes are serialized per session_id; losers get resumed=false (new session).
+  bool resumed = 3;
+  uint32 heartbeat_interval_ms = 4;
+  uint32 ttl_ms = 5;
+  uint32 grace_ms = 6;
+  uint32 max_instances_per_session = 7;
+  repeated Capability capabilities = 8;
+  PushMode push_mode = 9;
+  uint32 max_register_batch = 10;
+  ErrorCode code = 11;
+  string message = 12;
+}
+
+message Register {
+  string request_id = 1;
+  repeated InstanceRegistration instances = 2;
+}
+
+message RegisterAck {
+  string request_id = 1;
+  // Per-instance results; partial success is legal. Identical re-registration is
+  // idempotent (no seq allocated); content change yields METADATA_UPDATE.
+  repeated InstanceAck results = 2;
+}
+
+message Deregister {
+  string request_id = 1;
+  repeated InstanceKey instance_keys = 2;
+}
+
+message DeregisterAck {
+  string request_id = 1;
+  repeated InstanceAck results = 2;
+}
+
+message Heartbeat {
+  string request_id = 1;
+  repeated InstanceKey instance_keys = 2;
+}
+
+message HeartbeatAck {
+  string request_id = 1;
+  repeated InstanceKey missing_instance_keys = 2;
+}
+
+message Close {
+}
+
+message ErrorFrame {
+  ErrorCode code = 1;
+  string message = 2;
+  bool retryable = 3;
+  uint32 retry_after_ms = 4;
+  string leader_hint = 5;
+}
+
+message ClientFrame {
+  oneof payload {
+    Hello hello = 1;
+    Register register_req = 2;
+    Deregister deregister_req = 3;
+    Heartbeat heartbeat_req = 4;
+    Close close = 5;
+  }
+}
+
+message ServerFrame {
+  oneof payload {
+    HelloAck hello_ack = 1;
+    RegisterAck register_ack = 2;
+    DeregisterAck deregister_ack = 3;
+    HeartbeatAck heartbeat_ack = 4;
+    ErrorFrame error = 5;
+  }
+}
+
+// ============================================================================
+// Subscribe / snapshot / push
+// ============================================================================
+
+message SubscribeRequest {
+  ServiceKey service_key = 1;
+  uint32 protocol_version = 2;
+  PushMode push_mode = 3;
+  string client_id = 4;
+  uint64 known_ap_rev = 5;
+  uint64 known_cp_rev = 6;
+}
+
+message SnapshotFrame {
+  string snapshot_id = 1;
+  uint32 chunk_index = 2;
+  uint32 chunk_count = 3;
+  string checksum = 4;
+  bytes payload = 5;
+}
+
+message DeltaPayload {
+  repeated InstanceView added = 1;
+  repeated InstanceView updated = 2;
+  repeated InstanceKey removed = 3;
+  bool policy_changed = 4;
+  ServicePolicy policy = 5;
+}
+
+message DeltaFrame {
+  string delta_id = 1;
+  uint64 base_ap_rev = 2;
+  uint64 base_cp_rev = 3;
+  uint32 chunk_index = 4;
+  uint32 chunk_count = 5;
+  string delta_checksum = 6;
+  bytes payload = 7;
+}
+
+message ServicePush {
+  ServiceKey service_key = 1;
+  uint32 protocol_version = 2;
+  PushType push_type = 3;
+  uint64 ap_rev = 4;
+  uint64 cp_rev = 5;
+  // true => lightweight notification only: client MUST pull a full snapshot via
+  // FetchServiceSnapshot (single-flight + jitter/backoff on the client side).
+  bool need_snapshot = 6;
+  string view_digest = 7;
+  oneof body {
+    SnapshotFrame snapshot = 8;
+    DeltaFrame delta = 9;
+  }
+}
+
+message FetchServiceSnapshotRequest {
+  ServiceKey service_key = 1;
+  uint32 protocol_version = 2;
+}
+
+message ServiceSnapshotChunk {
+  ServiceKey service_key = 1;
+  string snapshot_id = 2;
+  uint32 chunk_index = 3;
+  uint32 chunk_count = 4;
+  string checksum = 5;
+  bytes payload = 6;
+  uint64 ap_rev = 7;
+  uint64 cp_rev = 8;
+  string view_digest = 9;
+}
+
+// ============================================================================
+// CP (M2) / listing
+// ============================================================================
+
+message CpWriteRequest {
+  string operation = 1;
+  bytes payload = 2;
+  string idempotency_key = 3;
+  string request_hash = 4;
+  ConsistencyMode requested_consistency = 5;
+  uint32 protocol_version = 6;
+  // NOTE: propose timestamp (proposedAtMs) is stamped by the Raft leader into the log
+  // entry and used for idempotency table GC (never local wall clock on replicas).
+  // NOTE: idempotent response body is capped (default 64KB); oversized writes are
+  // rejected with INVALID_ARGUMENT.
+}
+
+message CpWriteResponse {
+  ErrorCode code = 1;
+  string message = 2;
+  bytes payload = 3;
+  uint64 cp_rev = 4;
+  string resource_version = 5;
+}
+
+message CpReadRequest {
+  string query = 1;
+  ConsistencyMode consistency = 2;
+  uint32 protocol_version = 3;
+}
+
+message CpReadResponse {
+  ErrorCode code = 1;
+  string message = 2;
+  bytes payload = 3;
+  uint64 cp_rev = 4;
+  ConsistencyMode served_consistency = 5;
+}
+
+message ListServicesRequest {
+  string namespace = 1;
+  string prefix = 2;
+  uint32 page_size = 3;
+  string page_token = 4;
+}
+
+message ServiceSummary {
+  ServiceKey service_key = 1;
+  uint64 ap_rev = 2;
+  uint64 cp_rev = 3;
+}
+
+message ListServicesResponse {
+  repeated ServiceSummary services = 1;
+  string next_page_token = 2;
+}
+
+// ============================================================================
+// Internal AP protocol (node to node)
+// ============================================================================
+
+message EventVersion {
+  int64 physical_ms = 1;
+  int32 logical = 2;
+}
+
+// Replicated / persisted AP instance record. lastHeartbeatMs is origin-local only
+// and intentionally NOT part of this message.
+message InstanceRecord {
+  InstanceKey key = 1;
+  string instance_id = 2;
+  string source_node_id = 3;
+  uint64 epoch = 4;
+  uint64 seq = 5;
+  string session_id = 6;
+  Durability durability = 7;
+  map<string, string> metadata = 8;
+  string protocol = 9;
+  string zone = 10;
+  string region = 11;
+  string version = 12;
+  EventVersion event_version = 13;
+  int64 created_at_ms = 14;
+  DeleteReason delete_reason = 15;
+  EventVersion delete_version = 16;
+}
+
+// One entry per (source, instanceKey) in an InternalServiceSnapshot.
+// tombstone=true means the entry is a delete marker retained with the change log.
+message RecordEntry {
+  string source_node_id = 1;
+  uint64 epoch = 2;
+  uint64 seq = 3;
+  InstanceKey key = 4;
+  bool tombstone = 5;
+  DeleteReason delete_reason = 6;
+  EventVersion version = 7;
+  InstanceRecord record = 8;
+  int64 log_time_ms = 9;
+}
+
+message HealthEntry {
+  // source_node_id == healthSourceNodeId (the probing node that produced this record).
+  // For the same instance key across multiple health records: latest HLC event version
+  // wins; ties broken deterministically by healthSourceNodeId (lexicographically larger
+  // wins). (epoch, seq) is the flip event position in that probing node's origin log.
+  // When the probing node is DEAD or changes epoch, its UNHEALTHY overlay is invalidated
+  // and cleaned up during the next source snapshot alignment / epoch cleanup.
+  string source_node_id = 1;
+  uint64 epoch = 2;
+  uint64 seq = 3;
+  InstanceKey key = 4;
+  HealthStatus status = 5;
+  EventVersion version = 6;
+}
+
+message ChangeEvent {
+  string source_node_id = 1;
+  uint64 epoch = 2;
+  uint64 seq = 3;
+  ChangeType change_type = 4;
+  InstanceKey key = 5;
+  InstanceRecord record = 6;
+  HealthStatus health = 7;
+  EventVersion event_version = 8;
+  DeleteReason delete_reason = 9;
+  int64 created_at_ms = 10;
+  string session_id = 11;
+}
+
+message ChangeBatch {
+  string source_node_id = 1;
+  uint64 epoch = 2;
+  ServiceKey service_key = 3;
+  repeated ChangeEvent events = 4;
+  bool truncated = 5;
+  uint64 oldest_seq = 6;
+  uint64 latest_seq = 7;
+  string checksum = 8;
+  // Source-side watermark: events/tombstones with seq <= pruned_through_seq have been
+  // truncated and are no longer pullable. Receivers advance a monotonic watermark and
+  // prune local tombstones (and truncated intermediate state) for that source.
+  uint64 pruned_through_seq = 9;
+}
+
+message SyncFrame {
+  repeated ChangeBatch batches = 1;
+  uint32 protocol_version = 2;
+  // Startup epoch announce control frame (also sent explicitly via AnnounceEpoch RPC).
+  EpochAnnounce epoch_announce = 3;
+}
+
+// Startup AP epoch announce. Sent to all known peers right after node start so peers
+// immediately resetSourceForNewEpoch and pull an InternalApSnapshot for that source
+// scope, even when the restarted node has no new registrations yet.
+message EpochAnnounce {
+  string node_id = 1;
+  uint64 ap_epoch = 2;
+  uint64 up_epoch = 3;
+  int64 started_at_ms = 4;
+}
+
+message AnnounceEpochRequest {
+  uint32 protocol_version = 1;
+  EpochAnnounce announce = 2;
+}
+
+message AnnounceEpochResponse {
+  bool accepted = 1;
+  // Max AP epoch the peer has recorded for announce.node_id.
+  uint64 recorded_epoch = 2;
+  /// EPOCH_ROLLBACK when announce.ap_epoch < recorded_epoch (reject join; use a new node_id).
+  ErrorCode code = 3;
+  string message = 4;
+}
+
+message SyncAck {
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message SourceAnchor {
+  string source_node_id = 1;
+  uint64 epoch = 2;
+  uint64 applied_seq = 3;
+  uint64 pruned_through_seq = 4;
+}
+
+// Internal AP snapshot: owns anchors, tombstones, health overlay and internal
+// metadata. NEVER sent to SDK clients.
+message InternalApSnapshot {
+  ServiceKey service_key = 1;
+  repeated SourceAnchor anchors = 2;
+  repeated RecordEntry records = 3;
+  repeated HealthEntry health = 4;
+  int64 captured_at_ms = 5;
+  uint64 pruned_through_seq = 6;
+}
+
+message FetchInternalSnapshotRequest {
+  ServiceKey service_key = 1;
+  string source_node_id = 2;
+  uint32 protocol_version = 3;
+}
+
+message InternalSnapshotChunk {
+  ServiceKey service_key = 1;
+  string snapshot_id = 2;
+  uint32 chunk_index = 3;
+  uint32 chunk_count = 4;
+  string checksum = 5;
+  bytes payload = 6;
+}
+
+message PullChangesRequest {
+  string source_node_id = 1;
+  ServiceKey service_key = 2;
+  uint64 epoch = 3;
+  uint64 from_seq_exclusive = 4;
+  uint64 to_seq_inclusive = 5;
+  uint32 max_count = 6;
+  uint32 protocol_version = 7;
+}
+
+message ServiceDigestRequest {
+  ServiceKey service_key = 1;
+  uint32 protocol_version = 2;
+}
+
+message ServiceDigestResponse {
+  ServiceKey service_key = 1;
+  string digest = 2;
+  uint64 ap_rev = 3;
+  uint64 cp_rev = 4;
+  ErrorCode code = 5;
+  string message = 6;
+  // Repair input (design v1.2 P0-4): per-source anchor vector so the receiver can pull
+  // incremental ranges within retention, or escalate to a snapshot when out of range.
+  // Only the lexicographically smaller node_id initiates repair; single-flight per service.
+  repeated SourceAnchor anchors = 7;
+  uint64 pruned_through_seq = 8;
+}
+
+// ============================================================================
+// SWIM style gossip
+// ============================================================================
+
+message MemberState {
+  string node_id = 1;
+  string host = 2;
+  int32 port = 3;
+  uint64 up_epoch = 4;
+  uint64 incarnation = 5;
+  MemberStatus status = 6;
+  int64 last_update_ms = 7;
+  // AP epoch of this member, carried as an epoch-announce fallback signal.
+  // Peers must reject an ap_epoch smaller than the max epoch recorded for node_id.
+  uint64 ap_epoch = 8;
+}
+
+message GossipRequest {
+  uint32 protocol_version = 4;
+  MemberState sender = 1;
+  repeated MemberState members = 2;
+  int64 send_time_ms = 3;
+}
+
+message GossipResponse {
+  MemberState sender = 1;
+  repeated MemberState members = 2;
+}
+
+message PingRequest {
+  string target_node_id = 1;
+  string target_host = 2;
+  int32 target_port = 3;
+  int64 send_time_ms = 4;
+  bool proxy = 5;
+  string requester_node_id = 6;
+  uint32 protocol_version = 7;
+}
+
+message PingResponse {
+  string node_id = 1;
+  uint64 up_epoch = 2;
+  uint64 incarnation = 3;
+  int64 received_time_ms = 4;
+  ErrorCode code = 5;
+  string message = 6;
+}
+
+// ============================================================================
+// Services
+// ============================================================================
+
+service DiscoveryService {
+  rpc OpenSession(stream ClientFrame) returns (stream ServerFrame);
+  rpc Subscribe(SubscribeRequest) returns (stream ServicePush);
+  rpc FetchServiceSnapshot(FetchServiceSnapshotRequest) returns (stream ServiceSnapshotChunk);
+  rpc CpWrite(CpWriteRequest) returns (CpWriteResponse);
+  rpc CpRead(CpReadRequest) returns (CpReadResponse);
+  rpc ListServices(ListServicesRequest) returns (ListServicesResponse);
+}
+
+service ClusterService {
+  rpc AnnounceEpoch(AnnounceEpochRequest) returns (AnnounceEpochResponse);
+  rpc Ping(PingRequest) returns (PingResponse);
+  rpc Gossip(GossipRequest) returns (GossipResponse);
+  rpc ClusterSync(stream SyncFrame) returns (stream SyncAck);
+  rpc PullChanges(PullChangesRequest) returns (stream ChangeBatch);
+  rpc FetchInternalSnapshot(FetchInternalSnapshotRequest) returns (stream InternalSnapshotChunk);
+  rpc ServiceDigest(ServiceDigestRequest) returns (ServiceDigestResponse);
+}

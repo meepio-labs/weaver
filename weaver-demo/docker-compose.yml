@@ -1,0 +1,164 @@
+# Weaver 3 节点 AP + CP 集群演示
+# 在仓库根目录执行：docker compose -f weaver-demo/docker-compose.yml up --build
+# 生产环境请替换演示 token、限制管理面网络、配置 TLS/mTLS 与持久盘备份。
+
+services:
+  weaver-node1:
+    build:
+      context: ..
+      dockerfile: weaver-demo/Dockerfile
+    image: weaver-demo:local
+    command:
+      - --node-id
+      - weaver-node1
+      - --host
+      - 0.0.0.0
+      - --advertise-host
+      - weaver-node1
+      - --port
+      - "9090"
+      - --data-dir
+      - /data/node
+      - --seed
+      - weaver-node2=weaver-node2:9090
+      - --seed
+      - weaver-node3=weaver-node3:9090
+      - --cp
+      - "true"
+      - --cp-data-dir
+      - /data/cp
+      - --cp-group-id
+      - weaver-demo-cp
+      - --cp-peer-id
+      - weaver-node1:19092
+      - --cp-peer
+      - weaver-node1:19092
+      - --cp-peer
+      - weaver-node2:19092
+      - --cp-peer
+      - weaver-node3:19092
+      - --admin-http
+      - "true"
+      - --admin-host
+      - 0.0.0.0
+      - --admin-port
+      - "9091"
+      - --admin-token
+      - viewer:VIEWER:demo-viewer-token
+      - --admin-token
+      - ops:OPERATOR:demo-ops-token
+      - --admin-token
+      - admin:ADMIN:demo-admin-token
+    ports:
+      - "127.0.0.1:9090:9090"
+      - "127.0.0.1:9091:9091"
+    volumes:
+      - node1-data:/data
+
+  weaver-node2:
+    image: weaver-demo:local
+    command:
+      - --node-id
+      - weaver-node2
+      - --host
+      - 0.0.0.0
+      - --advertise-host
+      - weaver-node2
+      - --port
+      - "9090"
+      - --data-dir
+      - /data/node
+      - --seed
+      - weaver-node1=weaver-node1:9090
+      - --seed
+      - weaver-node3=weaver-node3:9090
+      - --cp
+      - "true"
+      - --cp-data-dir
+      - /data/cp
+      - --cp-group-id
+      - weaver-demo-cp
+      - --cp-peer-id
+      - weaver-node2:19092
+      - --cp-peer
+      - weaver-node1:19092
+      - --cp-peer
+      - weaver-node2:19092
+      - --cp-peer
+      - weaver-node3:19092
+      - --admin-http
+      - "true"
+      - --admin-host
+      - 0.0.0.0
+      - --admin-port
+      - "9091"
+      - --admin-token
+      - viewer:VIEWER:demo-viewer-token
+      - --admin-token
+      - ops:OPERATOR:demo-ops-token
+      - --admin-token
+      - admin:ADMIN:demo-admin-token
+    ports:
+      - "127.0.0.1:19090:9090"
+      - "127.0.0.1:19091:9091"
+    volumes:
+      - node2-data:/data
+    depends_on:
+      - weaver-node1
+
+  weaver-node3:
+    image: weaver-demo:local
+    command:
+      - --node-id
+      - weaver-node3
+      - --host
+      - 0.0.0.0
+      - --advertise-host
+      - weaver-node3
+      - --port
+      - "9090"
+      - --data-dir
+      - /data/node
+      - --seed
+      - weaver-node1=weaver-node1:9090
+      - --seed
+      - weaver-node2=weaver-node2:9090
+      - --cp
+      - "true"
+      - --cp-data-dir
+      - /data/cp
+      - --cp-group-id
+      - weaver-demo-cp
+      - --cp-peer-id
+      - weaver-node3:19092
+      - --cp-peer
+      - weaver-node1:19092
+      - --cp-peer
+      - weaver-node2:19092
+      - --cp-peer
+      - weaver-node3:19092
+      - --admin-http
+      - "true"
+      - --admin-host
+      - 0.0.0.0
+      - --admin-port
+      - "9091"
+      - --admin-token
+      - viewer:VIEWER:demo-viewer-token
+      - --admin-token
+      - ops:OPERATOR:demo-ops-token
+      - --admin-token
+      - admin:ADMIN:demo-admin-token
+    ports:
+      - "127.0.0.1:29090:9090"
+      - "127.0.0.1:29091:9091"
+    volumes:
+      - node3-data:/data
+    depends_on:
+      - weaver-node1
+      - weaver-node2
+
+volumes:
+  node1-data:
+  node2-data:
+  node3-data:

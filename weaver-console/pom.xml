@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.meepio.middleware</groupId>
+        <artifactId>weaver</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>weaver-console</artifactId>
+    <name>Weaver · Console</name>
+    <description>管理控制台前端静态模块（单页 HTML/CSS/JS，无外部 CDN/构建依赖）：由 weaver-server-admin 通过 classpath 资源提供访问</description>
+</project>

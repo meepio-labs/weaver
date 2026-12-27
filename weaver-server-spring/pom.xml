@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.meepio.middleware</groupId>
+        <artifactId>weaver</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>weaver-server-spring</artifactId>
+    <name>Weaver · Server Spring 集成</name>
+    <description>Discovery Node 的 Spring 集成公共模块（JDK 8+）：普通 Spring 配置类、配置属性映射与 SmartLifecycle 启停绑定，供原生 Spring 与 Boot 2 / Boot 3 starter 复用</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-server-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-common</artifactId>
+        </dependency>
+        <!-- Spring 仅作为 provided 依赖：业务应用自行提供 spring-context（5.3.x 或 6.x）。 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <version>${spring.framework.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

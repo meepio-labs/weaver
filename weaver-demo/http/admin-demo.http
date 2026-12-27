@@ -1,0 +1,110 @@
+# Weaver 管理 HTTP API 示例（适用于 IntelliJ HTTP Client / VS Code REST Client 等工具）
+# 使用前先启动 Demo 服务端：bash weaver-demo/bin/run-server.sh
+# 默认令牌仅用于本地演示，生产必须替换并限制管理面网络访问。
+
+@base = http://127.0.0.1:9091/weaver/admin/v1
+@viewerToken = demo-viewer-token
+@opsToken = demo-ops-token
+@adminToken = demo-admin-token
+
+### 健康检查（免鉴权）
+GET {{base}}/healthz
+
+### 就绪检查（免鉴权；未就绪返回 503 UNAVAILABLE）
+GET {{base}}/readyz
+
+### 服务目录（VIEWER）
+GET {{base}}/services?namespace=default
+Authorization: Bearer {{viewerToken}}
+
+### 单服务实例列表（VIEWER；合并视图默认过滤墓碑并隐藏内部字段）
+GET {{base}}/services/default/demo-orders/default/instances
+Authorization: Bearer {{viewerToken}}
+
+### 内部调试实例视图（VIEWER；需显式 view=internal，可带 includeTombstones=true）
+GET {{base}}/services/default/demo-orders/default/instances?view=internal&includeTombstones=true
+Authorization: Bearer {{viewerToken}}
+
+### 会话列表（VIEWER；响应不包含 resumeToken）
+GET {{base}}/sessions?pageSize=10
+Authorization: Bearer {{viewerToken}}
+
+### 指标快照（VIEWER）
+GET {{base}}/metrics
+Authorization: Bearer {{viewerToken}}
+
+### Prometheus 文本指标（VIEWER）
+GET {{base}}/metrics/prometheus
+Authorization: Bearer {{viewerToken}}
+
+### CP 写入服务级探测策略（OPERATOR 可执行，无需 confirm）
+POST {{base}}/cp/write
+Authorization: Bearer {{opsToken}}
+Content-Type: application/json
+
+{
+  "operation": "PUT_PROBE_POLICY",
+  "payload": {
+    "namespace": "default",
+    "serviceName": "demo-orders",
+    "enabled": true,
+    "probeType": "http",
+    "path": "/healthz",
+    "intervalMs": 5000,
+    "timeoutMs": 1000,
+    "failureThreshold": 3,
+    "successThreshold": 2
+  },
+  "reason": "demo: 更新演示服务探测策略"
+}
+
+### CP 读取服务级探测策略（VIEWER；载荷为 Base64 编码的确定性字节）
+GET {{base}}/cp/read?query=probe/default/demo-orders
+Authorization: Bearer {{viewerToken}}
+
+### CP 读取命名空间配置（VIEWER）
+GET {{base}}/cp/read?query=namespace/default
+Authorization: Bearer {{viewerToken}}
+
+### CP 写入持久实例（OPERATOR）
+POST {{base}}/cp/write
+Authorization: Bearer {{opsToken}}
+Content-Type: application/json
+
+{
+  "operation": "PUT_PERSISTENT_INSTANCE",
+  "payload": {
+    "namespace": "default",
+    "serviceName": "demo-orders",
+    "host": "10.0.0.10",
+    "port": 9090,
+    "instanceId": "demo-persistent-1",
+    "weight": 100,
+    "protocol": "grpc",
+    "metadata": {"env": "demo"}
+  },
+  "reason": "demo: 注册持久实例"
+}
+
+### 高危操作示例：写入 ACL（需要 ADMIN 令牌且 confirm=true）
+POST {{base}}/cp/write
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "operation": "PUT_ACL_ENTRY",
+  "payload": {
+    "entryId": "demo-allow-admin",
+    "principal": "admin",
+    "namespace": "*",
+    "serviceName": "*",
+    "action": "ADMIN",
+    "allow": true
+  },
+  "reason": "demo: 给 admin 授予 ADMIN 权限",
+  "confirm": true
+}
+
+### 审计记录（VIEWER）
+GET {{base}}/audit?limit=10
+Authorization: Bearer {{viewerToken}}

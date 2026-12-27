@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.meepio.middleware</groupId>
+        <artifactId>weaver</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>weaver-demo</artifactId>
+    <name>Weaver · Demo</name>
+    <description>可运行演示工程：服务端启动脚本、服务提供方/消费方 SDK 示例、管理 HTTP 示例与 3 节点 Docker Compose</description>
+
+    <dependencies>
+        <!-- 演示工程只依赖公开 SDK，不依赖服务端内部实现；客户端示例与业务接入方式一致。 -->
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-sdk</artifactId>
+        </dependency>
+        <!-- 让 SDK 日志在 demo 进程直接输出到标准错误，便于观察连接/重连/注册过程。 -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,22 @@
+# Maven 构建产物
+target/
+**/target/
+*.class
+
+# IDE / 编辑器配置
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# 本地运行数据与日志
+**/work/
+.write-probe
+*.log
+
+# 操作系统
+.DS_Store

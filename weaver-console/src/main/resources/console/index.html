@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weaver · 经纬 管理控制台</title>
+  <style>
+    :root {
+      --bg: #f4f6fb; --panel: #ffffff; --ink: #172033; --muted: #667085; --line: #e3e8f0;
+      --brand: #2563eb; --brand-dark: #1d4ed8; --ok: #12805c; --warn: #b25e09; --err: #c62828;
+      --code-bg: #0f172a; --code-ink: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+    header { background: #0f172a; color: #fff; padding: 14px 22px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+    .brand { font-weight: 700; font-size: 17px; letter-spacing: .3px; }
+    .brand small { color: #94a3b8; font-weight: 400; margin-left: 8px; font-size: 12px; }
+    .token-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .token-box input { width: 240px; padding: 7px 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; }
+    .token-box button { padding: 7px 12px; }
+    button { cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 7px 11px; font-size: 13px; }
+    button:hover { border-color: var(--brand); color: var(--brand); }
+    button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    button.primary:hover { background: var(--brand-dark); color: #fff; }
+    button.small { padding: 4px 8px; font-size: 12px; }
+    .layout { display: flex; min-height: calc(100vh - 58px); }
+    nav { width: 190px; flex: 0 0 190px; background: #fff; border-right: 1px solid var(--line); padding: 14px 10px; }
+    nav button { display: block; width: 100%; text-align: left; border: none; background: transparent; padding: 9px 10px; margin-bottom: 2px; }
+    nav button.active { background: #eaf1ff; color: var(--brand-dark); font-weight: 600; }
+    main { flex: 1; min-width: 0; padding: 18px 22px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    h3 { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .row label { color: var(--muted); font-size: 12px; }
+    input, select, textarea { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; background: #fff; }
+    input.w160 { width: 160px; } input.w220 { width: 220px; } input.w90 { width: 90px; }
+    textarea { width: 100%; min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+    tr:hover td { background: #f8fbff; }
+    pre { background: var(--code-bg); color: var(--code-ink); padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; margin: 0; max-height: 420px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #eef2f7; color: #334155; }
+    .badge.ok { background: #e7f7f0; color: var(--ok); } .badge.err { background: #fdecec; color: var(--err); } .badge.warn { background: #fff5e6; color: var(--warn); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .msg { margin-top: 8px; font-size: 12px; }
+    .msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } nav { width: 140px; flex-basis: 140px; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">Weaver · 经纬 管理控制台 <small>调用 /weaver/admin/v1 管理 API（受 Token、限流与审计保护）</small></div>
+  <div class="token-box">
+    <input id="token" type="password" value="demo-viewer-token" placeholder="Bearer Token" autocomplete="off">
+    <button class="primary" onclick="saveToken(); refreshActive()">连接 / 刷新</button>
+    <button onclick="fillToken('demo-viewer-token')">VIEWER</button>
+    <button onclick="fillToken('demo-ops-token')">OPERATOR</button>
+    <button onclick="fillToken('demo-admin-token')">ADMIN</button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav">
+    <button data-tab="overview" class="active">概览 / 探针</button>
+    <button data-tab="services">服务目录</button>
+    <button data-tab="instances">实例查询</button>
+    <button data-tab="sessions">会话</button>
+    <button data-tab="cluster">集群 / 同步</button>
+    <button data-tab="push">推送状态</button>
+    <button data-tab="metrics">指标</button>
+    <button data-tab="cp">CP 读写</button>
+    <button data-tab="audit">审计</button>
+  </nav>
+  <main>
+    <section id="panel-overview" class="panel active">
+      <div class="card"><h2>节点健康与就绪</h2>
+        <div class="row"><button onclick="loadOverview()">刷新</button><span class="muted">healthz 免鉴权；readyz 聚合 gRPC / CP / 集群 / 探测状态</span></div>
+        <div class="grid2"><div><h3>GET /healthz</h3><pre id="healthz">-</pre></div><div><h3>GET /readyz</h3><pre id="readyz">-</pre></div></div>
+      </div>
+    </section>
+
+    <section id="panel-services" class="panel">
+      <div class="card"><h2>服务目录</h2>
+        <div class="row"><label>namespace</label><input id="svcNs" class="w160" value="default"><label>prefix</label><input id="svcPrefix" class="w160" placeholder="可选"><button class="primary" onclick="loadServices()">查询</button></div>
+        <table><thead><tr><th>服务</th><th>实例数</th><th>健康</th><th>不健康</th><th>墓碑</th><th>apRev</th><th>cpRev</th><th>操作</th></tr></thead><tbody id="servicesBody"><tr><td colspan="8" class="muted">点击查询加载</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <section id="panel-instances" class="panel">
+      <div class="card"><h2>实例查询</h2>
+        <div class="row">
+          <label>namespace</label><input id="insNs" class="w160" value="default">
+          <label>serviceName</label><input id="insSvc" class="w160" value="demo-orders">
+          <label>cluster</label><input id="insCluster" class="w160" value="default">
+          <label>view</label><select id="insView"><option value="merged">merged（业务合并视图）</option><option value="internal">internal（内部调试视图）</option></select>
+          <label><input id="insTombstones" type="checkbox"> includeTombstones</label>
+          <button class="primary" onclick="loadInstances()">列表</button>
+        </div>
+        <div class="row"><label>host</label><input id="insHost" class="w160" value="127.0.0.1"><label>port</label><input id="insPort" class="w90" value="8080"><button onclick="describeInstance()">查单实例</button></div>
+        <pre id="instancesOut">-</pre>
+      </div>
+    </section>
+
+    <section id="panel-sessions" class="panel">
+      <div class="card"><h2>会话列表</h2>
+        <div class="row"><button class="primary" onclick="loadSessions()">刷新</button><span class="muted">响应永不包含 resumeToken</span></div>
+        <table><thead><tr><th>sessionId</th><th>sourceNodeId</th><th>state</th><th>epoch</th><th>lastHeartbeatMs</th></tr></thead><tbody id="sessionsBody"><tr><td colspan="5" class="muted">点击刷新加载</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <section id="panel-cluster" class="panel">
+      <div class="card"><h2>集群 / 同步</h2>
+        <div class="row"><button class="primary" onclick="loadCluster()">刷新</button><span class="muted">单节点模式 /sync/status 会返回 501 属正常</span></div>
+        <h3>cluster/overview</h3><pre id="clusterOverview">-</pre>
+        <h3>cluster/members</h3><pre id="clusterMembers">-</pre>
+        <h3>sync/status</h3><pre id="syncStatus">-</pre>
+      </div>
+    </section>
+
+    <section id="panel-push" class="panel">
+      <div class="card"><h2>推送状态</h2>
+        <div class="row"><button class="primary" onclick="loadPush()">刷新</button></div>
+        <pre id="pushOut">-</pre>
+      </div>
+    </section>
+
+    <section id="panel-metrics" class="panel">
+      <div class="card"><h2>节点指标</h2>
+        <div class="row"><button class="primary" onclick="loadMetrics()">刷新 JSON 指标</button><button onclick="loadPrometheus()">Prometheus 文本</button></div>
+        <table><thead><tr><th>指标名</th><th>类型</th><th>值</th></tr></thead><tbody id="metricsBody"><tr><td colspan="3" class="muted">点击刷新加载</td></tr></tbody></table>
+        <h3 style="margin-top:14px">Prometheus 曝光</h3><pre id="promOut">-</pre>
+      </div>
+    </section>
+
+    <section id="panel-cp" class="panel">
+      <div class="card"><h2>CP 查询</h2>
+        <div class="row"><label>query</label><input id="cpQuery" class="w220" value="namespace/default"><label>consistency</label><select id="cpConsistency"><option value="">默认(READ_INDEX)</option><option value="READ_INDEX">READ_INDEX</option><option value="LEASE_READ">LEASE_READ</option><option value="LOCAL_CACHE_READ">LOCAL_CACHE_READ</option></select><button class="primary" onclick="cpRead()">查询</button></div>
+        <p class="muted">示例：service/default/demo-orders、namespace/default、quota/default/*、acl、probe/default/demo-orders</p>
+        <pre id="cpReadOut">-</pre>
+      </div>
+      <div class="card"><h2>CP 写入</h2>
+        <div class="row"><label>operation</label><select id="cpOp"><option>PUT_PROBE_POLICY</option><option>PUT_SERVICE_POLICY</option><option>PUT_NAMESPACE</option><option>PUT_PERSISTENT_INSTANCE</option><option>DELETE_PERSISTENT_INSTANCE</option><option>PUT_ACL_ENTRY</option><option>PUT_QUOTA_POLICY</option></select><label>reason</label><input id="cpReason" class="w220" value="console demo write"><label><input id="cpConfirm" type="checkbox"> confirm（高危操作必填）</label></div>
+        <div class="row"><label>idempotencyKey</label><input id="cpIdem" class="w220" placeholder="可选"><button class="primary" onclick="cpWrite()">提交</button><span class="muted">ACL/配额/命名空间需 ADMIN 令牌 + confirm=true</span></div>
+        <h3>payload JSON</h3>
+        <textarea id="cpPayload">{
+  "namespace": "default",
+  "serviceName": "demo-orders",
+  "enabled": true,
+  "probeType": "http",
+  "path": "/healthz",
+  "intervalMs": 5000,
+  "timeoutMs": 1000,
+  "failureThreshold": 3,
+  "successThreshold": 2
+}</textarea>
+        <div id="cpWriteMsg" class="msg"></div>
+        <pre id="cpWriteOut">-</pre>
+      </div>
+    </section>
+
+    <section id="panel-audit" class="panel">
+      <div class="card"><h2>审计记录</h2>
+        <div class="row"><label>limit</label><input id="auditLimit" class="w90" value="50"><button class="primary" onclick="loadAudit()">刷新</button></div>
+        <table><thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>目标</th><th>结果</th><th>原因</th></tr></thead><tbody id="auditBody"><tr><td colspan="6" class="muted">点击刷新加载</td></tr></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const API = '/weaver/admin/v1';
+  const state = { active: 'overview' };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function token() { return $('token').value.trim(); }
+  function saveToken() { localStorage.setItem('weaver_admin_token', token()); }
+  function fillToken(v) { $('token').value = v; saveToken(); }
+  function initToken() {
+    const saved = localStorage.getItem('weaver_admin_token');
+    if (saved) { $('token').value = saved; }
+  }
+  async function api(path, options) {
+    const opts = options || {};
+    const headers = Object.assign({}, opts.headers || {});
+    const t = token();
+    if (t) { headers['Authorization'] = 'Bearer ' + t; }
+    if (opts.body) { headers['Content-Type'] = 'application/json'; }
+    const res = await fetch(API + path, { method: opts.method || 'GET', headers: headers, body: opts.body });
+    const text = await res.text();
+    let payload;
+    try { payload = JSON.parse(text); } catch (e) { payload = { raw: text }; }
+    return { status: res.status, httpOk: res.ok, body: payload };
+  }
+  function pretty(el, data) { $(el).textContent = JSON.stringify(data, null, 2); }
+  function errorText(result) {
+    const b = result.body || {};
+    return 'HTTP ' + result.status + ' ' + (b.code || '') + ' ' + (b.message || '');
+  }
+
+  function switchTab(tab) {
+    state.active = tab;
+    document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+    refreshActive();
+  }
+  function refreshActive() {
+    const t = state.active;
+    if (t === 'overview') loadOverview();
+    else if (t === 'services') loadServices();
+    else if (t === 'sessions') loadSessions();
+    else if (t === 'cluster') loadCluster();
+    else if (t === 'push') loadPush();
+    else if (t === 'metrics') loadMetrics();
+    else if (t === 'audit') loadAudit();
+  }
+
+  async function loadOverview() {
+    try {
+      const h = await fetch(API + '/healthz').then(r => r.json());
+      pretty('healthz', h);
+      const r = await fetch(API + '/readyz').then(res => res.json());
+      pretty('readyz', r);
+    } catch (e) { pretty('healthz', { error: String(e) }); }
+  }
+
+  async function loadServices() {
+    const qs = new URLSearchParams();
+    const ns = $('svcNs').value.trim(), prefix = $('svcPrefix').value.trim();
+    if (ns) qs.set('namespace', ns);
+    if (prefix) qs.set('prefix', prefix);
+    const r = await api('/services?' + qs.toString());
+    const tbody = $('servicesBody');
+    if (r.body.code !== 'OK') { tbody.innerHTML = '<tr><td colspan="8">' + esc(errorText(r)) + '</td></tr>'; return; }
+    const items = r.body.data.items || [];
+    if (!items.length) { tbody.innerHTML = '<tr><td colspan="8" class="muted">暂无服务</td></tr>'; return; }
+    tbody.innerHTML = items.map(it => {
+      const s = it.service || {};
+      return '<tr><td>' + esc((s.namespace || '') + '/' + (s.serviceName || '') + '/' + (s.cluster || '')) + '</td>'
+        + '<td>' + esc(it.instanceCount) + '</td><td>' + esc(it.healthyCount) + '</td><td>' + esc(it.unhealthyCount) + '</td>'
+        + '<td>' + esc(it.tombstoneCount) + '</td><td>' + esc(it.apRev) + '</td><td>' + esc(it.cpRev) + '</td>'
+        + '<td><button class="small" onclick="openInstances(\'' + esc(s.namespace) + '\',\'' + esc(s.serviceName) + '\',\'' + esc(s.cluster) + '\')">查实例</button></td></tr>';
+    }).join('');
+  }
+  function openInstances(ns, svc, cluster) {
+    $('insNs').value = ns; $('insSvc').value = svc; $('insCluster').value = cluster;
+    switchTab('instances');
+  }
+
+  function instanceBase() {
+    return '/services/' + encodeURIComponent($('insNs').value.trim())
+      + '/' + encodeURIComponent($('insSvc').value.trim())
+      + '/' + encodeURIComponent($('insCluster').value.trim())
+      + '/instances';
+  }
+  async function loadInstances() {
+    const qs = new URLSearchParams();
+    qs.set('view', $('insView').value);
+    if ($('insTombstones').checked) qs.set('includeTombstones', 'true');
+    qs.set('page', '1'); qs.set('pageSize', '50');
+    const r = await api(instanceBase() + '?' + qs.toString());
+    pretty('instancesOut', r.body);
+  }
+  async function describeInstance() {
+    const qs = new URLSearchParams();
+    qs.set('view', $('insView').value);
+    const r = await api(instanceBase() + '/' + encodeURIComponent($('insHost').value.trim())
+      + '/' + encodeURIComponent($('insPort').value.trim()) + '?' + qs.toString());
+    pretty('instancesOut', r.body);
+  }
+
+  async function loadSessions() {
+    const r = await api('/sessions?pageSize=50');
+    const tbody = $('sessionsBody');
+    if (r.body.code !== 'OK') { tbody.innerHTML = '<tr><td colspan="5">' + esc(errorText(r)) + '</td></tr>'; return; }
+    const items = r.body.data.items || [];
+    tbody.innerHTML = items.length ? items.map(s => '<tr><td>' + esc(s.sessionId) + '</td><td>' + esc(s.sourceNodeId)
+      + '</td><td>' + esc(s.state) + '</td><td>' + esc(s.epoch) + '</td><td>' + esc(s.lastHeartbeatMs) + '</td></tr>').join('')
+      : '<tr><td colspan="5" class="muted">暂无会话</td></tr>';
+  }
+
+  async function loadCluster() {
+    pretty('clusterOverview', (await api('/cluster/overview')).body);
+    pretty('clusterMembers', (await api('/cluster/members')).body);
+    pretty('syncStatus', (await api('/sync/status?pageSize=50')).body);
+  }
+  async function loadPush() { pretty('pushOut', (await api('/push/status')).body); }
+
+  async function loadMetrics() {
+    const r = await api('/metrics');
+    const tbody = $('metricsBody');
+    if (r.body.code !== 'OK') { tbody.innerHTML = '<tr><td colspan="3">' + esc(errorText(r)) + '</td></tr>'; return; }
+    const items = r.body.data.items || [];
+    tbody.innerHTML = items.length ? items.map(m => '<tr><td>' + esc(m.name) + '</td><td>' + esc(m.type) + '</td><td>' + esc(m.value) + '</td></tr>').join('')
+      : '<tr><td colspan="3" class="muted">暂无指标</td></tr>';
+  }
+  async function loadPrometheus() {
+    const res = await fetch(API + '/metrics/prometheus', { headers: token() ? { 'Authorization': 'Bearer ' + token() } : {} });
+    const text = await res.text();
+    $('promOut').textContent = 'HTTP ' + res.status + '\n' + text;
+  }
+
+  async function cpRead() {
+    const qs = new URLSearchParams();
+    qs.set('query', $('cpQuery').value.trim());
+    const c = $('cpConsistency').value;
+    if (c) qs.set('consistency', c);
+    const r = await api('/cp/read?' + qs.toString());
+    pretty('cpReadOut', { httpStatus: r.status, response: r.body });
+  }
+  async function cpWrite() {
+    let payload;
+    try { payload = JSON.parse($('cpPayload').value); }
+    catch (e) { $('cpWriteMsg').className = 'msg err'; $('cpWriteMsg').textContent = 'payload 不是合法 JSON: ' + e.message; return; }
+    const body = {
+      operation: $('cpOp').value,
+      payload: payload,
+      reason: $('cpReason').value.trim(),
+      confirm: $('cpConfirm').checked
+    };
+    const idem = $('cpIdem').value.trim();
+    if (idem) body.idempotencyKey = idem;
+    const r = await api('/cp/write', { method: 'POST', body: JSON.stringify(body) });
+    const ok = r.body.code === 'OK';
+    $('cpWriteMsg').className = 'msg ' + (ok ? 'ok' : 'err');
+    $('cpWriteMsg').textContent = ok ? '写入成功' : errorText(r);
+    pretty('cpWriteOut', { httpStatus: r.status, response: r.body });
+  }
+
+  async function loadAudit() {
+    const limit = parseInt($('auditLimit').value, 10) || 50;
+    const r = await api('/audit?limit=' + encodeURIComponent(limit));
+    const tbody = $('auditBody');
+    if (r.body.code !== 'OK') { tbody.innerHTML = '<tr><td colspan="6">' + esc(errorText(r)) + '</td></tr>'; return; }
+    const items = r.body.data.items || [];
+    tbody.innerHTML = items.length ? items.map(a => '<tr><td>' + esc(a.timestampMs) + '</td><td>' + esc(a.principalId)
+      + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.target) + '</td><td>' + esc(a.outcome) + '</td><td>' + esc(a.reason) + '</td></tr>').join('')
+      : '<tr><td colspan="6" class="muted">暂无审计记录</td></tr>';
+  }
+
+  document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  initToken();
+  loadOverview();
+</script>
+</body>
+</html>
