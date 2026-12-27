@@ -10,6 +10,7 @@ package weaver.v1;
 option java_package = "com.meepio.middleware.weaver.proto";
 option java_multiple_files = true;
 option java_outer_classname = "ServiceDiscoveryProto";
+option go_package = "github.com/meepio-labs/weaver/weaver-sdk-go/gen/weaver/v1;weaverv1";
 
 // ============================================================================
 // Common types / enums

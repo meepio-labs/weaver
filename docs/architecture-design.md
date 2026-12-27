@@ -74,6 +74,7 @@ flowchart TB
         SDKS["weaver-sdk-spring"]
         SDB2["weaver-sdk-spring-boot-starter"]
         SDB3["weaver-sdk-spring-boot3-starter"]
+        SDKGO["weaver-sdk-go"]
     end
 
     subgraph ACCESS["服务端接入层"]
@@ -116,6 +117,7 @@ flowchart TB
 
     SDB2 --> SDKS
     SDB3 --> SDKS
+    SDKGO --> GRPC
     SDKS --> SDK
     SDK --> GRPC
     GRPC --> DNS
@@ -249,6 +251,7 @@ flowchart TD
     SDKS["weaver-sdk-spring"]
     K2["weaver-sdk-spring-boot-starter"]
     K3["weaver-sdk-spring-boot3-starter"]
+    SDKGO["weaver-sdk-go"]
 
     FC --> APM
     APM --> APC
@@ -284,6 +287,7 @@ flowchart TD
     SS --> SB2
     SS --> SB3
     PROTO --> SDK
+    PROTO --> SDKGO
     FC --> SDK
     CM --> SDK
     SDK --> SDKS
@@ -300,7 +304,7 @@ flowchart TD
 | CP 控制面 | `weaver-cp-model`、`weaver-cp-view`、`weaver-cp-raft`、`weaver-cp-service` | 权威元数据模型、投影缓存、Raft 状态机、写/读/服务目录 |
 | 服务端运行时/接入 | `weaver-server-core`、`weaver-server-grpc`、`weaver-server-admin`、`weaver-server-probe`、`weaver-console` | 组合根、gRPC 接入、管理 HTTP 与页面、主动探测 |
 | 服务端启动形态 | `weaver-server`、`weaver-server-spring`、`weaver-server-spring-boot-starter`、`weaver-server-spring-boot3-starter` | 原生 / 普通 Spring / Boot 2 / Boot 3 |
-| 客户端 SDK | `weaver-sdk`、`weaver-sdk-spring`、`weaver-sdk-spring-boot-starter`、`weaver-sdk-spring-boot3-starter` | Java 8+ SDK、Spring 集成、Boot 2/3 starter |
+| 客户端 SDK | `weaver-sdk`、`weaver-sdk-spring`、`weaver-sdk-spring-boot-starter`、`weaver-sdk-spring-boot3-starter`、`weaver-sdk-go` | Java 8+ SDK、Spring 集成、Boot 2/3 starter、Go 1.23+ 独立 module SDK |
 | 演示 | `weaver-demo`、`weaver-demo-spring-boot` | 可运行示例工程 |
 
 逐模块详细介绍见 [modules.md](modules.md)。
@@ -577,7 +581,7 @@ stateDiagram-v2
     CLOSED --> [*]
 ```
 
-- 客户端只使用静态 `discovery.endpoints` 作为地址来源（动态发现待办见 [backlog.md](backlog.md)）；
+- 客户端只使用静态 `discovery.endpoints` 作为地址来源（动态发现待办见 [backlog.md](backlog.md)）；Go SDK（`weaver-sdk-go`）遵循同一套会话/心跳/重连/Resume/快照校验/版本过滤语义；
 - 首帧/推送完整快照校验 `chunkCount`/`checksum`/SHA-256；`need_snapshot=true`、DELTA 帧（默认关闭）、未知帧或分片损坏均触发异步补拉（single-flight + 退避）；
 - 本地磁盘缓存 `SdkDiskSnapshot` 默认关闭；`allowStaleOnStartup=true` 时 stale 视图仅 `getServiceView` 可见，不进监听器、不参与版本比较。
 
@@ -700,5 +704,5 @@ flowchart LR
 - AP： [weaver-ap](../weaver-ap/README.md) · [ap-model](../weaver-ap/weaver-ap-model/README.md) · [ap-core](../weaver-ap/weaver-ap-core/README.md) · [ap-sync](../weaver-ap/weaver-ap-sync/README.md) · [ap-membership](../weaver-ap/weaver-ap-membership/README.md) · [ap-push](../weaver-ap/weaver-ap-push/README.md) · [ap-bridge](../weaver-ap/weaver-ap-bridge/README.md)
 - CP： [weaver-cp](../weaver-cp/README.md) · [cp-model](../weaver-cp/weaver-cp-model/README.md) · [cp-view](../weaver-cp/weaver-cp-view/README.md) · [cp-raft](../weaver-cp/weaver-cp-raft/README.md) · [cp-service](../weaver-cp/weaver-cp-service/README.md)
 - 服务端： [weaver-server-core](../weaver-server-core/README.md) · [weaver-server](../weaver-server/README.md) · [weaver-server-spring](../weaver-server-spring/README.md) · [server Boot 2 starter](../weaver-server-spring-boot-starter/README.md) · [server Boot 3 starter](../weaver-server-spring-boot3-starter/README.md) · [weaver-server-grpc](../weaver-server-grpc/README.md) · [weaver-server-admin](../weaver-server-admin/README.md) · [weaver-server-probe](../weaver-server-probe/README.md) · [weaver-console](../weaver-console/README.md)
-- SDK： [weaver-sdk](../weaver-sdk/README.md) · [weaver-sdk-spring](../weaver-sdk-spring/README.md) · [SDK Boot 2 starter](../weaver-sdk-spring-boot-starter/README.md) · [SDK Boot 3 starter](../weaver-sdk-spring-boot3-starter/README.md)
+- SDK： [weaver-sdk](../weaver-sdk/README.md) · [weaver-sdk-spring](../weaver-sdk-spring/README.md) · [SDK Boot 2 starter](../weaver-sdk-spring-boot-starter/README.md) · [SDK Boot 3 starter](../weaver-sdk-spring-boot3-starter/README.md) · [weaver-sdk-go](../weaver-sdk-go/README.md)
 - 演示： [weaver-demo](../weaver-demo/README.md) · [weaver-demo-spring-boot](../weaver-demo-spring-boot/README.md)

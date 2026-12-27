@@ -39,13 +39,13 @@
 
 ```mermaid
 flowchart TD
-    A["准备新增或修改能力"] --> B{"只是业务附加信息？\n（灰度/标签/机房/泳道/扩展属性）"}
-    B -- "是" --> M["优先使用字符串 Map：\n实例 metadata / ServicePolicy.attributes / labels\n不改 proto/二进制布局"]
+    A["准备新增或修改能力"] --> B{"只是业务附加信息？<br/>（灰度/标签/机房/泳道/扩展属性）"}
+    B -- "是" --> M["优先使用字符串 Map：<br/>实例 metadata / ServicePolicy.attributes / labels<br/>不改 proto/二进制布局"]
     B -- "否" --> C{"影响哪一层？"}
-    C -- "客户端可见协议字段" --> P["proto 兼容加法 + 领域模型 + mapper\n+ 摘要走 StableSerializer + round-trip 测试"]
-    C -- "仅服务端内部状态/AP 快照" --> S["AP 模型/内部快照隔离演进\n+ 不泄漏给 SDK + 快照/同步兼容测试"]
-    C -- "CP 命令 / 载荷 / 状态机快照" --> R["自定义二进制 codec 版本管理\n+ 旧版本解码 + golden bytes + 滚动升级评估"]
-    C -- "SDK 本地缓存格式" --> D["升级 DiskSnapshotStore FORMAT_VERSION\n+ 旧格式按损坏/不兼容安全处理"]
+    C -- "客户端可见协议字段" --> P["proto 兼容加法 + 领域模型 + mapper<br/>+ 摘要走 StableSerializer + round-trip 测试"]
+    C -- "仅服务端内部状态/AP 快照" --> S["AP 模型/内部快照隔离演进<br/>+ 不泄漏给 SDK + 快照/同步兼容测试"]
+    C -- "CP 命令 / 载荷 / 状态机快照" --> R["自定义二进制 codec 版本管理<br/>+ 旧版本解码 + golden bytes + 滚动升级评估"]
+    C -- "SDK 本地缓存格式" --> D["升级 DiskSnapshotStore FORMAT_VERSION<br/>+ 旧格式按损坏/不兼容安全处理"]
     C -- "管理后台 / 配置 / 错误码" --> O["JSON 加法 / 配置校验 / 错误码映射同步"]
 ```
 
@@ -66,7 +66,7 @@ flowchart TD
 
 ### 3.2 gRPC proto 协议（`weaver-proto`）
 
-**唯一来源**：`weaver-proto/src/main/proto/service_discovery.proto`。
+**唯一来源**：`weaver-proto/src/main/proto/service_discovery.proto`。其中 `option go_package` 指向 `github.com/meepio-labs/weaver/weaver-sdk-go/gen/weaver/v1;weaverv1`，与 Go SDK module 路径保持一致；修改 proto 后需在 `weaver-sdk-go` 目录执行 `bash gen.sh` 同步 Go 生成代码并运行 `go test ./...`。
 
 **允许（兼容变更）**：
 
@@ -84,7 +84,7 @@ flowchart TD
 **必改与必测**：
 
 - proto 变更后同步 `weaver-server-grpc` 的 `mapping`（`ProtoConverter`、`ClientViewProtoMapper`、`ClusterProtoMapper`、`CpProtoMapper`）与 `weaver-sdk` 的解析/组装逻辑；
-- 增加 protobuf ↔ 领域模型 round-trip 映射测试；
+- 增加 protobuf ↔ 领域模型 round-trip 映射测试；同步 `weaver-sdk-go` 生成代码并运行 `go test ./...`；
 - 若涉及摘要/哈希（服务摘要、`viewDigest`、幂等哈希），必须使用 `weaver-foundation` 的 `StableSerializer`，禁止直接 `toByteArray()` 后哈希；
 - 若涉及 `protocol_version` 行为变化，同步 `ClusterServiceImpl` 校验与滚动升级测试（见 §5）。
 
@@ -241,7 +241,7 @@ CP 侧使用**自定义确定性二进制**，不直接使用 protobuf 默认序
 - [ ] proto 只做加法：新字段使用新 tag、未复用已废弃 tag、枚举新增放末尾；
 - [ ] 客户端可见 message 未泄漏内部字段（anchor、epoch/seq、墓碑、健康 overlay 明细、`resumeToken`）；
 - [ ] 领域模型保持不可变；`metadata`/`attributes` 等 Map 排序且不可变；
-- [ ] 映射层已同步（proto ↔ 模型 round-trip 测试）；
+- [ ] 映射层已同步（proto ↔ 模型 round-trip 测试）；Go SDK 生成代码已用 `weaver-sdk-go/gen.sh` 同步且 `go test ./...` 通过；
 - [ ] 所有 protobuf 摘要/哈希走 `StableSerializer`（未直接 `toByteArray()` 后做 hash）；
 - [ ] `protocol_version` 行为/兼容处理已评估并测试。
 

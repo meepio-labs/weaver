@@ -67,6 +67,7 @@ flowchart TD
     SDKS["weaver-sdk-spring"]
     SB2["weaver-sdk-spring-boot-starter"]
     SB3["weaver-sdk-spring-boot3-starter"]
+    SDKGO["weaver-sdk-go"]
 
     FC --> RT
     FC --> AM
@@ -93,6 +94,7 @@ flowchart TD
     SS --> SV2
     SS --> SV3
     PROTO --> SDK
+    PROTO --> SDKGO
     FC --> SDK
     CM --> SDK
     SDK --> SDKS
@@ -100,7 +102,7 @@ flowchart TD
     SDKS --> SB3
 ```
 
-规则：依赖只能自上而下；`ap-*` 之间不互相反向依赖；`server-grpc` 是接入装配层，不承载状态机逻辑；`weaver-server-core` 承载组合根与运行时装配（AP/CP/集群/推送/管理端口/调度），`weaver-server` 仅保留原生启动器（`WeaverServerMain`/`ServerArgs`/`ServerConfigFile`），`weaver-server-spring` 提供普通 Spring 配置与 Boot 2/3 starter 共用的属性/生命周期，三者均不承载协议与状态机逻辑；客户端适配链路只能 `weaver-sdk → weaver-sdk-spring → Boot 2/3 starter`，SDK 与 Spring 适配层不得依赖服务端模块。
+规则：依赖只能自上而下；`ap-*` 之间不互相反向依赖；`server-grpc` 是接入装配层，不承载状态机逻辑；`weaver-server-core` 承载组合根与运行时装配（AP/CP/集群/推送/管理端口/调度），`weaver-server` 仅保留原生启动器（`WeaverServerMain`/`ServerArgs`/`ServerConfigFile`），`weaver-server-spring` 提供普通 Spring 配置与 Boot 2/3 starter 共用的属性/生命周期，三者均不承载协议与状态机逻辑；客户端适配链路只能 `weaver-sdk → weaver-sdk-spring → Boot 2/3 starter`；Go SDK `weaver-sdk-go` 仅依赖同一份 proto 生成代码，不依赖任何 Java 服务端模块，SDK 与 Spring 适配层不得依赖服务端模块。
 
 ## 3. 会话生命周期
 

@@ -1,6 +1,6 @@
 # Weaver · 经纬 模块详细文档索引
 
-> 本文档索引仓库中每个 Maven 模块的独立介绍文档（各模块目录下的 `README.md`）。
+> 本文档索引仓库中每个 Maven 模块（以及独立 Go module `weaver-sdk-go`）的独立介绍文档（各模块目录下的 `README.md`）。
 > 全局架构请看 [整体架构设计](architecture-design.md) 与 [架构说明](architecture.md)；核心流程请看 [流程图集](flowcharts.md)。
 
 ## 1. 阅读方式
@@ -65,6 +65,7 @@
 | `weaver-sdk-spring` | `weaver-sdk-spring/` | 客户端 Spring 集成：`discovery.*` 绑定、`WeaverClientConfiguration`、生命周期 | [README](../weaver-sdk-spring/README.md) |
 | `weaver-sdk-spring-boot-starter` | `weaver-sdk-spring-boot-starter/` | Boot 2 客户端自动装配 + 可选健康指示（Java 8） | [README](../weaver-sdk-spring-boot-starter/README.md) |
 | `weaver-sdk-spring-boot3-starter` | `weaver-sdk-spring-boot3-starter/` | Boot 3 客户端自动装配 + 可选健康指示（Java 17，独立包名） | [README](../weaver-sdk-spring-boot3-starter/README.md) |
+| `weaver-sdk-go` | `weaver-sdk-go/` | Go 1.23+ 客户端 SDK（独立 Go module）：会话/注册/心跳/订阅/快照校验/重连/Resume、Provider/Consumer 示例与真实服务端集成测试 | [README](../weaver-sdk-go/README.md) |
 
 ## 7. 演示工程
 
@@ -104,6 +105,7 @@ flowchart TD
     SDKS["weaver-sdk-spring"]
     SDB2["weaver-sdk-spring-boot-starter"]
     SDB3["weaver-sdk-spring-boot3-starter"]
+    SDKGO["weaver-sdk-go"]
 
     FC --> APC
     FC --> APM
@@ -140,6 +142,7 @@ flowchart TD
     SSPRING --> SB2
     SSPRING --> SB3
     PROTO --> SDK
+    PROTO --> SDKGO
     FC --> SDK
     CM --> SDK
     SDK --> SDKS

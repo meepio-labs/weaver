@@ -1,7 +1,7 @@
 # Weaver · 经纬 接入文档
 
 > 权威设计基线：[registry-design.md](../registry-design.md)（v1.2 冻结版）。
-> 当前仓库处于 **M1a 基础子集 + M1b 集群接线 + M2 CP 控制面核心链路 + 运维管理 HTTP 后端 + 节点 epoch 水位持久化 + 主动健康探测（CP 服务级策略 + TCP/HTTP(S)/gRPC 探测） + 普通 Java / Spring / Spring Boot 2 / Spring Boot 3 客户端接入**：`weaver-proto`、AP/公共组件、`DiscoveryService` 的 `OpenSession` / `Subscribe` / `FetchServiceSnapshot` gRPC 服务实现、`ClusterService` 全部内部 RPC（`AnnounceEpoch` / `Ping` / `Gossip` / `ClusterSync` / `PullChanges` / `FetchInternalSnapshot` / `ServiceDigest`）与 `ClusterRuntime` 周期调度（SWIM 成员运行、`(epoch, seq)` 变更同步、摘要对齐、慢 peer 丢弃补拉）、CP 控制面（JRaft 状态机、幂等表、投影缓存、`ReadIndex/LeaseRead/LocalCacheRead`、`CpWrite`/`CpRead`/`ListServices` gRPC、AP+CP 合并视图推送）、服务端运行时核心 `weaver-server-core` 与三种启动形态（原生启动器 `weaver-server` 支持单节点、`--seed` 集群模式、`--cp` CP 模式、默认关闭的 `--admin-http` 管理 HTTP 模式与 `--data-dir` epoch 水位持久化；普通 Spring `weaver-server-spring`；Spring Boot 2/3 starter）、`weaver-server-admin` 管理 HTTP 薄适配层与 `weaver-server-core` 的 `server.wiring` 管理端口适配器（服务目录/实例/会话/推送/集群/同步/CP/指标/审计、鉴权与审计）、`server.probe` 主动健康探测（rendezvous hash 指派 / TCP 与 HTTP(S) 与 gRPC 健康协议探测 / CP 服务级策略管理下发 / 阈值防抖 / 指数退避 / 指标），以及 `weaver-sdk`（普通 Java，JDK 8+，含 `SdkDiskSnapshot` 本地磁盘缓存）、`weaver-sdk-spring`、`weaver-sdk-spring-boot-starter`（Boot 2，Java 8）、`weaver-sdk-spring-boot3-starter`（Boot 3，Java 17）均已交付；**独立控制台前端页面工程**、DELTA 增量推送（默认关闭）与 MASS_CHURN 完整链路尚未交付。
+> 当前仓库处于 **M1a 基础子集 + M1b 集群接线 + M2 CP 控制面核心链路 + 运维管理 HTTP 后端 + 节点 epoch 水位持久化 + 主动健康探测（CP 服务级策略 + TCP/HTTP(S)/gRPC 探测） + 普通 Java / Go / Spring / Spring Boot 2 / Spring Boot 3 客户端接入**：`weaver-proto`、AP/公共组件、`DiscoveryService` 的 `OpenSession` / `Subscribe` / `FetchServiceSnapshot` gRPC 服务实现、`ClusterService` 全部内部 RPC（`AnnounceEpoch` / `Ping` / `Gossip` / `ClusterSync` / `PullChanges` / `FetchInternalSnapshot` / `ServiceDigest`）与 `ClusterRuntime` 周期调度（SWIM 成员运行、`(epoch, seq)` 变更同步、摘要对齐、慢 peer 丢弃补拉）、CP 控制面（JRaft 状态机、幂等表、投影缓存、`ReadIndex/LeaseRead/LocalCacheRead`、`CpWrite`/`CpRead`/`ListServices` gRPC、AP+CP 合并视图推送）、服务端运行时核心 `weaver-server-core` 与三种启动形态（原生启动器 `weaver-server` 支持单节点、`--seed` 集群模式、`--cp` CP 模式、默认关闭的 `--admin-http` 管理 HTTP 模式与 `--data-dir` epoch 水位持久化；普通 Spring `weaver-server-spring`；Spring Boot 2/3 starter）、`weaver-server-admin` 管理 HTTP 薄适配层与 `weaver-server-core` 的 `server.wiring` 管理端口适配器（服务目录/实例/会话/推送/集群/同步/CP/指标/审计、鉴权与审计）、`server.probe` 主动健康探测（rendezvous hash 指派 / TCP 与 HTTP(S) 与 gRPC 健康协议探测 / CP 服务级策略管理下发 / 阈值防抖 / 指数退避 / 指标），以及 `weaver-sdk`（普通 Java，JDK 8+，含 `SdkDiskSnapshot` 本地磁盘缓存）、`weaver-sdk-spring`、`weaver-sdk-spring-boot-starter`（Boot 2，Java 8）、`weaver-sdk-spring-boot3-starter`（Boot 3，Java 17）、`weaver-sdk-go`（Go 1.23+）均已交付；**独立控制台前端页面工程**、DELTA 增量推送（默认关闭）与 MASS_CHURN 完整链路尚未交付。
 > 因此本文档分两部分：**A. 当前可用的工程接入（服务端组件 / 内部 API / 已接线 gRPC 服务 / 管理 HTTP 管理 API / 普通 Java、Spring、Spring Boot 2/3 客户端接入）** 与 **B. 规划的业务接入扩展（独立控制台前端页面工程、DELTA 与探测调度）**。请勿把标注「规划」的能力当作已交付 API 使用。
 
 ## 1. 坐标与兼容基线
@@ -216,7 +216,7 @@ public class AppConfig { }
 
 **管理控制台模块**：`weaver-console` 独立维护管理控制台单页前端资源，由 `weaver-server-admin` 从 classpath 加载并在 `http://<admin-host>:<admin-port>/` 与 `/weaver/admin/console` 提供；当前推荐管理 HTTP 随 Discovery Node 同进程（独立端口/线程池、默认回环）运行，不单独拆管理后台进程；管理 API 需读取本节点 AP/CP/推送/集群运行时内存态，独立进程会引入跨节点聚合复杂度。多节点统一入口可通过反向代理转发到任一节点，或后续按需新增管理聚合网关。
 
-## 3. 客户端 SDK 接入（普通 Java / Spring / Spring Boot 2 / Spring Boot 3 已交付）
+## 3. 客户端 SDK 接入（普通 Java / Go / Spring / Spring Boot 2 / Spring Boot 3 已交付）
 
 > 想先跑通最小闭环：执行 `bash weaver-demo/bin/run-all-demo.sh`（详见 `weaver-demo/README.md`），脚本会自动启动单节点服务端（gRPC `127.0.0.1:9090` + 管理 HTTP `127.0.0.1:9091`）、注册演示服务并订阅打印视图。
 
@@ -228,6 +228,7 @@ public class AppConfig { }
 | `weaver-sdk-spring` | Spring Framework 5.3.x / 6.x（JDK 8+） | **已交付** | `discovery.*` 配置绑定、`WeaverClientConfiguration`、`SmartLifecycle` 自动启停与可选自动注册、`WeaverClientFactoryBean`、启动期版本校验 |
 | `weaver-sdk-spring-boot-starter` | Spring Boot 2.x（JDK 8+，Java 8 字节码） | **已交付** | `spring.factories` 自动装配、`@ConditionalOnMissingBean`、可选 Actuator 健康指示、Boot 2 主版本守卫 |
 | `weaver-sdk-spring-boot3-starter` | Spring Boot 3.x（JDK 17+，独立 target 17） | **已交付** | `AutoConfiguration.imports` 自动装配、独立包名 `sdk.spring.boot3.autoconfigure`、Boot 3 / JDK 17 校验 |
+| `weaver-sdk-go` | Go 1.23+（独立 Go module） | **已交付基础版** | 会话/心跳/Resume/断线重连、批量注册/自动补注册/注销、订阅、完整快照分片重组与 SHA-256 校验、`need_snapshot` 回退拉取；当前明文 gRPC（无 TLS/DELTA/磁盘缓存/持久实例写） |
 
 ### 3.2 版本自动兼容原则
 
@@ -465,6 +466,40 @@ discovery:
 - 启动时校验 Boot 主版本：**Boot 2 starter 用于 Boot 3 应用（或反过来）会直接抛出带「检测到的版本 + 应替换的 starter 制品名」的 `IllegalStateException`**；Boot 3 starter 额外要求 JDK ≥ 17；
 - `discovery.auto-startup=false` 时仍会创建 `WeaverClient` Bean，但需业务注入后手工 `start()/close()`（或通过 `WeaverClientLifecycle` 控制）；
 - 自动注册失败的处理、配置校验与普通 Spring 一致（构造期 fail-fast；注册被拒绝时关闭客户端并抛出异常）。
+
+### 3.7 Go SDK 接入（`weaver-sdk-go`）
+
+模块路径：`github.com/meepio-labs/weaver/weaver-sdk-go`（独立 Go module，Go 1.23+；不参与 Maven 构建）。当前实现临时实例接入主链路：
+
+```go
+opts := weaver.DefaultOptions("127.0.0.1:9090")
+opts.ClientID = "orders-go-provider"
+client, _ := weaver.NewClient(opts)
+_ = client.Start()
+defer client.Close()
+
+ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+defer cancel()
+_ = client.WaitReady(ctx)
+
+key := &weaverv1.ServiceKey{Namespace: "default", ServiceName: "orders", Cluster: "default"}
+acks, _ := client.Register(ctx, []*weaverv1.InstanceRegistration{{
+    ServiceKey: key, Host: "10.0.0.1", Port: 8080,
+    Metadata: map[string]string{"language": "go"},
+}})
+sub, _ := client.Subscribe(context.Background(), key)
+defer sub.Close()
+for snapshot := range sub.Updates() {
+    // snapshot.APRev / snapshot.CPRev / snapshot.ViewDigest / snapshot.Instances()
+    _ = acks
+}
+```
+
+- **能力**：会话/心跳（按 `HelloAck` 周期）、订阅首帧完整快照与分片校验、`need_snapshot` 回退 `FetchServiceSnapshot`、断线指数退避重连、Resume token 轮换与 `resumed=false` 新建会话降级、重连后自动补注册/重新订阅；
+- **示例**：`weaver-sdk-go/examples/provider`（注册并注销）与 `weaver-sdk-go/examples/consumer`（订阅并打印 metadata）；
+- **测试**：`go test ./...`（含内存 fake gRPC 服务端测试）；真实 Java Server 集成测试一键执行 `bash weaver-sdk-go/scripts/run-integration.sh`（临时端口/临时数据目录）；
+- **限制**：当前服务端明文 gRPC（Go SDK 使用 `insecure.NewCredentials()`，无 TLS/mTLS/数据面认证）；未实现 DELTA、本地磁盘缓存、持久实例写入与动态地址发现；
+- **详细文档**：[weaver-sdk-go/README.md](../weaver-sdk-go/README.md)。
 
 ## 4. 当前可用的内部组件 API（A 部分）
 

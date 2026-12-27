@@ -47,6 +47,7 @@ Weaver 注册中心**唯一的协议来源**：维护 `src/main/proto/service_di
 
 - 无内部依赖；仅依赖 `protobuf-java`、`grpc-stub`/`grpc-protobuf` 等生成期与运行期库（以根 POM 管理版本为准）。
 - 被 `weaver-server-grpc`、`weaver-sdk` 直接依赖；被 `weaver-foundation` / `weaver-common` 的测试少量引用。
+- Go 生成：proto 配置 `option go_package = "github.com/meepio-labs/weaver/weaver-sdk-go/gen/weaver/v1;weaverv1"`，Go SDK 生成代码位于 `weaver-sdk-go/gen/weaver/v1/`（详见 [weaver-sdk-go/README.md](../weaver-sdk-go/README.md)）。
 
 ## 6. 修改与验证
 
