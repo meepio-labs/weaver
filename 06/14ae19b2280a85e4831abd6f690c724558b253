@@ -1,0 +1,1164 @@
+.gitignore
+  h_468e49b2464523 1-22
+.run/DemoConsumer.run.xml
+  h_468e49b2464523 1-10
+.run/DemoProvider.run.xml
+  h_468e49b2464523 1-11
+.run/WeaverServerDemo.run.xml
+  h_468e49b2464523 1-11
+.run/WeaverSpringBootDemo.run.xml
+  h_468e49b2464523 1-10
+README.md
+  h_468e49b2464523 1-57
+docs/README.md
+  h_468e49b2464523 1-61
+docs/architecture-design.md
+  h_468e49b2464523 1-704
+docs/architecture.md
+  h_468e49b2464523 1-479
+docs/backlog.md
+  h_468e49b2464523 1-192
+docs/compatibility-guide.md
+  h_468e49b2464523 1-311
+docs/flowcharts.md
+  h_468e49b2464523 1-762
+docs/integration-guide.md
+  h_468e49b2464523 1-736
+docs/modules.md
+  h_468e49b2464523 1-148
+pom.xml
+  h_468e49b2464523 1-308
+registry-design.md
+  h_468e49b2464523 1-2123
+weaver-ap/README.md
+  h_468e49b2464523 1-41
+weaver-ap/pom.xml
+  h_468e49b2464523 1-23
+weaver-ap/weaver-ap-bridge/README.md
+  h_468e49b2464523 1-29
+weaver-ap/weaver-ap-bridge/pom.xml
+  h_468e49b2464523 1-39
+weaver-ap/weaver-ap-bridge/src/main/java/com/meepio/middleware/weaver/ap/bridge/CpServiceKeyAdapter.java
+  h_468e49b2464523 1-85
+weaver-ap/weaver-ap-bridge/src/main/java/com/meepio/middleware/weaver/ap/bridge/package-info.java
+  h_468e49b2464523 1-9
+weaver-ap/weaver-ap-bridge/src/test/java/com/meepio/middleware/weaver/ap/bridge/CpServiceKeyAdapterTest.java
+  h_468e49b2464523 1-92
+weaver-ap/weaver-ap-core/README.md
+  h_468e49b2464523 1-51
+weaver-ap/weaver-ap-core/pom.xml
+  h_468e49b2464523 1-45
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/api/ApEngine.java
+  h_468e49b2464523 1-548
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/api/ApplyResult.java
+  h_468e49b2464523 1-29
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/api/HeartbeatResult.java
+  h_468e49b2464523 1-33
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/api/HelloResult.java
+  h_468e49b2464523 1-33
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/api/package-info.java
+  h_468e49b2464523 1-10
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/changelog/ChangeEventSizer.java
+  h_468e49b2464523 1-62
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/changelog/OriginChangeLog.java
+  h_468e49b2464523 1-304
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/instance/RegisterOutcome.java
+  h_468e49b2464523 1-65
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/listener/ServiceChangeListener.java
+  h_468e49b2464523 1-29
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/session/IdGenerator.java
+  h_468e49b2464523 1-15
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/session/SessionExpiry.java
+  h_468e49b2464523 1-72
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/session/SessionTable.java
+  h_468e49b2464523 1-322
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/session/UuidIdGenerator.java
+  h_468e49b2464523 1-24
+weaver-ap/weaver-ap-core/src/main/java/com/meepio/middleware/weaver/ap/core/shard/ServiceApState.java
+  h_468e49b2464523 1-878
+weaver-ap/weaver-ap-core/src/test/java/com/meepio/middleware/weaver/ap/core/api/ApEngineListenerAndCloseTest.java
+  h_468e49b2464523 1-156
+weaver-ap/weaver-ap-core/src/test/java/com/meepio/middleware/weaver/ap/core/api/ApEngineMetricsTest.java
+  h_468e49b2464523 1-68
+weaver-ap/weaver-ap-core/src/test/java/com/meepio/middleware/weaver/ap/core/api/ApEngineRegistrationTest.java
+  h_468e49b2464523 1-145
+weaver-ap/weaver-ap-core/src/test/java/com/meepio/middleware/weaver/ap/core/api/ApEngineSessionTest.java
+  h_468e49b2464523 1-166
+weaver-ap/weaver-ap-core/src/test/java/com/meepio/middleware/weaver/ap/core/api/ApEngineSourceLifecycleTest.java
+  h_468e49b2464523 1-148
+weaver-ap/weaver-ap-core/src/test/java/com/meepio/middleware/weaver/ap/core/api/ApEngineSyncTest.java
+  h_468e49b2464523 1-180
+weaver-ap/weaver-ap-core/src/test/java/com/meepio/middleware/weaver/ap/core/api/ChangeLogAndTombstoneTest.java
+  h_468e49b2464523 1-119
+weaver-ap/weaver-ap-membership/README.md
+  h_468e49b2464523 1-40
+weaver-ap/weaver-ap-membership/pom.xml
+  h_468e49b2464523 1-37
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/epoch/EpochRegistry.java
+  h_468e49b2464523 1-85
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/member/MemberRecord.java
+  h_468e49b2464523 1-95
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/member/MemberState.java
+  h_468e49b2464523 1-96
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/member/MemberStatus.java
+  h_468e49b2464523 1-20
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/swim/GossipMessage.java
+  h_468e49b2464523 1-62
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/swim/MemberStateMerger.java
+  h_468e49b2464523 1-80
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/swim/MembershipTransport.java
+  h_468e49b2464523 1-49
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/swim/PingResult.java
+  h_468e49b2464523 1-74
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/swim/SwimListener.java
+  h_468e49b2464523 1-34
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/swim/SwimRuntime.java
+  h_468e49b2464523 1-708
+weaver-ap/weaver-ap-membership/src/main/java/com/meepio/middleware/weaver/ap/membership/swim/SwimTimings.java
+  h_468e49b2464523 1-46
+weaver-ap/weaver-ap-membership/src/test/java/com/meepio/middleware/weaver/ap/membership/epoch/EpochRegistryTest.java
+  h_468e49b2464523 1-38
+weaver-ap/weaver-ap-membership/src/test/java/com/meepio/middleware/weaver/ap/membership/swim/MemberStateMergerTest.java
+  h_468e49b2464523 1-65
+weaver-ap/weaver-ap-membership/src/test/java/com/meepio/middleware/weaver/ap/membership/swim/SwimRuntimeTest.java
+  h_468e49b2464523 1-376
+weaver-ap/weaver-ap-model/README.md
+  h_468e49b2464523 1-35
+weaver-ap/weaver-ap-model/pom.xml
+  h_468e49b2464523 1-28
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/anchor/SourceAnchor.java
+  h_468e49b2464523 1-101
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/anchor/package-info.java
+  h_468e49b2464523 1-6
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/change/ChangeEvent.java
+  h_468e49b2464523 1-117
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/change/ChangeId.java
+  h_468e49b2464523 1-79
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/change/ChangeType.java
+  h_468e49b2464523 1-19
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/change/package-info.java
+  h_468e49b2464523 1-7
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/health/HealthConvergence.java
+  h_468e49b2464523 1-72
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/health/HealthKey.java
+  h_468e49b2464523 1-77
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/health/HealthRecord.java
+  h_468e49b2464523 1-104
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/health/HealthStatus.java
+  h_468e49b2464523 1-20
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/health/package-info.java
+  h_468e49b2464523 1-6
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/instance/DeleteReason.java
+  h_468e49b2464523 1-21
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/instance/Durability.java
+  h_468e49b2464523 1-11
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/instance/EventVersion.java
+  h_468e49b2464523 1-130
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/instance/InstanceKey.java
+  h_468e49b2464523 1-94
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/instance/InstanceRecord.java
+  h_468e49b2464523 1-286
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/instance/InstanceRegistration.java
+  h_468e49b2464523 1-128
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/instance/ServiceKey.java
+  h_468e49b2464523 1-98
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/instance/package-info.java
+  h_468e49b2464523 1-7
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/session/SessionInfo.java
+  h_468e49b2464523 1-90
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/session/SessionState.java
+  h_468e49b2464523 1-17
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/session/package-info.java
+  h_468e49b2464523 1-6
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/snapshot/InternalApSnapshot.java
+  h_468e49b2464523 1-79
+weaver-ap/weaver-ap-model/src/main/java/com/meepio/middleware/weaver/ap/model/snapshot/package-info.java
+  h_468e49b2464523 1-7
+weaver-ap/weaver-ap-model/src/test/java/com/meepio/middleware/weaver/ap/model/health/HealthConvergenceTest.java
+  h_468e49b2464523 1-66
+weaver-ap/weaver-ap-push/README.md
+  h_468e49b2464523 1-42
+weaver-ap/weaver-ap-push/pom.xml
+  h_468e49b2464523 1-62
+weaver-ap/weaver-ap-push/src/main/java/com/meepio/middleware/weaver/ap/push/coalesce/DirtyCoalescer.java
+  h_468e49b2464523 1-97
+weaver-ap/weaver-ap-push/src/main/java/com/meepio/middleware/weaver/ap/push/coalesce/DirtyEntry.java
+  h_468e49b2464523 1-46
+weaver-ap/weaver-ap-push/src/main/java/com/meepio/middleware/weaver/ap/push/dispatch/PushDispatcher.java
+  h_468e49b2464523 1-351
+weaver-ap/weaver-ap-push/src/main/java/com/meepio/middleware/weaver/ap/push/subscription/PushSubscriber.java
+  h_468e49b2464523 1-31
+weaver-ap/weaver-ap-push/src/main/java/com/meepio/middleware/weaver/ap/push/subscription/SubscriptionRegistry.java
+  h_468e49b2464523 1-92
+weaver-ap/weaver-ap-push/src/main/java/com/meepio/middleware/weaver/ap/push/view/ClientInstanceView.java
+  h_468e49b2464523 1-128
+weaver-ap/weaver-ap-push/src/main/java/com/meepio/middleware/weaver/ap/push/view/ClientServicePolicy.java
+  h_468e49b2464523 1-101
+weaver-ap/weaver-ap-push/src/main/java/com/meepio/middleware/weaver/ap/push/view/ClientServiceSnapshot.java
+  h_468e49b2464523 1-101
+weaver-ap/weaver-ap-push/src/main/java/com/meepio/middleware/weaver/ap/push/view/ClientSnapshotAssembler.java
+  h_468e49b2464523 1-288
+weaver-ap/weaver-ap-push/src/test/java/com/meepio/middleware/weaver/ap/push/coalesce/DirtyCoalescerTest.java
+  h_468e49b2464523 1-49
+weaver-ap/weaver-ap-push/src/test/java/com/meepio/middleware/weaver/ap/push/dispatch/PushDispatcherCpTest.java
+  h_468e49b2464523 1-145
+weaver-ap/weaver-ap-push/src/test/java/com/meepio/middleware/weaver/ap/push/dispatch/PushDispatcherMetricsTest.java
+  h_468e49b2464523 1-68
+weaver-ap/weaver-ap-push/src/test/java/com/meepio/middleware/weaver/ap/push/dispatch/PushDispatcherTest.java
+  h_468e49b2464523 1-131
+weaver-ap/weaver-ap-push/src/test/java/com/meepio/middleware/weaver/ap/push/view/ClientSnapshotAssemblerCpMergeTest.java
+  h_468e49b2464523 1-180
+weaver-ap/weaver-ap-push/src/test/java/com/meepio/middleware/weaver/ap/push/view/ClientSnapshotAssemblerTest.java
+  h_468e49b2464523 1-83
+weaver-ap/weaver-ap-sync/README.md
+  h_468e49b2464523 1-43
+weaver-ap/weaver-ap-sync/pom.xml
+  h_468e49b2464523 1-49
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/api/EpochAnnounceAck.java
+  h_468e49b2464523 1-48
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/api/EpochAnnouncement.java
+  h_468e49b2464523 1-49
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/api/PullChangesCommand.java
+  h_468e49b2464523 1-72
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/api/ServiceDigestResult.java
+  h_468e49b2464523 1-106
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/api/SyncBatch.java
+  h_468e49b2464523 1-97
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/api/SyncState.java
+  h_468e49b2464523 1-21
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/api/SyncTransport.java
+  h_468e49b2464523 1-67
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/coordinator/ApSyncCoordinator.java
+  h_468e49b2464523 1-940
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/digest/ServiceDigestCalculator.java
+  h_468e49b2464523 1-143
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/gap/GapBuffer.java
+  h_468e49b2464523 1-112
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/repair/ServiceDigestRepairer.java
+  h_468e49b2464523 1-228
+weaver-ap/weaver-ap-sync/src/main/java/com/meepio/middleware/weaver/ap/sync/sender/ClusterSyncSender.java
+  h_468e49b2464523 1-276
+weaver-ap/weaver-ap-sync/src/test/java/com/meepio/middleware/weaver/ap/sync/coordinator/ApSyncCoordinatorTest.java
+  h_468e49b2464523 1-262
+weaver-ap/weaver-ap-sync/src/test/java/com/meepio/middleware/weaver/ap/sync/gap/GapBufferTest.java
+  h_468e49b2464523 1-60
+weaver-ap/weaver-ap-sync/src/test/java/com/meepio/middleware/weaver/ap/sync/repair/ServiceDigestRepairerTest.java
+  h_468e49b2464523 1-296
+weaver-ap/weaver-ap-sync/src/test/java/com/meepio/middleware/weaver/ap/sync/sender/ClusterSyncSenderTest.java
+  h_468e49b2464523 1-189
+weaver-common/README.md
+  h_468e49b2464523 1-50
+weaver-common/pom.xml
+  h_468e49b2464523 1-28
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/ConfigValidation.java
+  h_468e49b2464523 1-45
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/CpConfig.java
+  h_468e49b2464523 1-114
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/LogConfig.java
+  h_468e49b2464523 1-97
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/MembershipConfig.java
+  h_468e49b2464523 1-145
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/ProbeConfig.java
+  h_468e49b2464523 1-191
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/ProtocolConfig.java
+  h_468e49b2464523 1-97
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/PushConfig.java
+  h_468e49b2464523 1-129
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/RegistryConfig.java
+  h_468e49b2464523 1-814
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/SessionConfig.java
+  h_468e49b2464523 1-122
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/config/SyncConfig.java
+  h_468e49b2464523 1-146
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/error/ErrorCode.java
+  h_468e49b2464523 1-68
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/error/ErrorInfo.java
+  h_468e49b2464523 1-69
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/error/RegistryException.java
+  h_468e49b2464523 1-42
+weaver-common/src/main/java/com/meepio/middleware/weaver/common/error/TransportStatus.java
+  h_468e49b2464523 1-35
+weaver-common/src/test/java/com/meepio/middleware/weaver/common/config/RegistryConfigTest.java
+  h_468e49b2464523 1-134
+weaver-console/README.md
+  h_468e49b2464523 1-28
+weaver-console/pom.xml
+  h_468e49b2464523 1-14
+weaver-console/src/main/resources/console/index.html
+  h_468e49b2464523 1-354
+weaver-cp/README.md
+  h_468e49b2464523 1-38
+weaver-cp/pom.xml
+  h_468e49b2464523 1-21
+weaver-cp/weaver-cp-model/README.md
+  h_468e49b2464523 1-36
+weaver-cp/weaver-cp-model/pom.xml
+  h_468e49b2464523 1-30
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/CpCommand.java
+  h_468e49b2464523 1-100
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/CpOperation.java
+  h_468e49b2464523 1-24
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/package-info.java
+  h_468e49b2464523 1-7
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/payload/AclEntryWrite.java
+  h_468e49b2464523 1-38
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/payload/CpWritePayload.java
+  h_468e49b2464523 1-20
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/payload/NamespaceWrite.java
+  h_468e49b2464523 1-61
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/payload/PersistentInstanceDelete.java
+  h_468e49b2464523 1-40
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/payload/PersistentInstanceWrite.java
+  h_468e49b2464523 1-52
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/payload/ProbePolicyWrite.java
+  h_468e49b2464523 1-132
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/payload/QuotaPolicyWrite.java
+  h_468e49b2464523 1-38
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/command/payload/ServicePolicyWrite.java
+  h_468e49b2464523 1-71
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/idempotency/IdempotencyKey.java
+  h_468e49b2464523 1-82
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/idempotency/IdempotencyRecord.java
+  h_468e49b2464523 1-96
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/persistent/CpInstanceKey.java
+  h_468e49b2464523 1-98
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/persistent/CpServiceKey.java
+  h_468e49b2464523 1-115
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/persistent/PersistentInstance.java
+  h_468e49b2464523 1-127
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/persistent/PersistentInstanceSpec.java
+  h_468e49b2464523 1-148
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/policy/AclEntry.java
+  h_468e49b2464523 1-118
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/policy/AclMatcher.java
+  h_468e49b2464523 1-80
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/policy/NamespaceConfig.java
+  h_468e49b2464523 1-85
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/policy/QuotaPolicy.java
+  h_468e49b2464523 1-104
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/policy/ServicePolicy.java
+  h_468e49b2464523 1-98
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/policy/ServiceProbePolicy.java
+  h_468e49b2464523 1-255
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/policy/package-info.java
+  h_468e49b2464523 1-7
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/result/CpApplyResult.java
+  h_468e49b2464523 1-63
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/result/CpWriteResult.java
+  h_468e49b2464523 1-151
+weaver-cp/weaver-cp-model/src/main/java/com/meepio/middleware/weaver/cp/model/state/CpStateSnapshot.java
+  h_468e49b2464523 1-243
+weaver-cp/weaver-cp-model/src/test/java/com/meepio/middleware/weaver/cp/model/policy/AclMatcherTest.java
+  h_468e49b2464523 1-50
+weaver-cp/weaver-cp-model/src/test/java/com/meepio/middleware/weaver/cp/model/policy/ServiceProbePolicyTest.java
+  h_468e49b2464523 1-72
+weaver-cp/weaver-cp-raft/README.md
+  h_468e49b2464523 1-36
+weaver-cp/weaver-cp-raft/pom.xml
+  h_468e49b2464523 1-96
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/codec/CpWritePayloadCodec.java
+  h_468e49b2464523 1-51
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/config/CpRaftOptions.java
+  h_468e49b2464523 1-293
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/idempotency/IdempotencyPolicy.java
+  h_468e49b2464523 1-93
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/idempotency/IdempotencyResponseGuard.java
+  h_468e49b2464523 1-30
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/idempotency/IdempotencyTable.java
+  h_468e49b2464523 1-248
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/internal/codec/CpBinaryIO.java
+  h_468e49b2464523 1-226
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/internal/codec/CpCommandCodec.java
+  h_468e49b2464523 1-140
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/internal/codec/CpPayloadCodec.java
+  h_468e49b2464523 1-339
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/internal/codec/CpStateSnapshotCodec.java
+  h_468e49b2464523 1-365
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/node/CpRaftNode.java
+  h_468e49b2464523 1-103
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/node/JraftCpRaftNode.java
+  h_468e49b2464523 1-571
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/statemachine/CpApplyCompletion.java
+  h_468e49b2464523 1-27
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/statemachine/CpRaftStateMachine.java
+  h_468e49b2464523 1-386
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/statemachine/CpStateMachine.java
+  h_468e49b2464523 1-628
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/storage/FileLogStorage.java
+  h_468e49b2464523 1-662
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/storage/WeaverJRaftServiceFactory.java
+  h_468e49b2464523 1-57
+weaver-cp/weaver-cp-raft/src/test/java/com/meepio/middleware/weaver/cp/raft/idempotency/IdempotencyTableTest.java
+  h_468e49b2464523 1-116
+weaver-cp/weaver-cp-raft/src/test/java/com/meepio/middleware/weaver/cp/raft/internal/codec/CpCodecTest.java
+  h_468e49b2464523 1-167
+weaver-cp/weaver-cp-raft/src/test/java/com/meepio/middleware/weaver/cp/raft/internal/codec/CpStateSnapshotCodecTest.java
+  h_468e49b2464523 1-170
+weaver-cp/weaver-cp-raft/src/test/java/com/meepio/middleware/weaver/cp/raft/node/JraftCpRaftNodeTest.java
+  h_468e49b2464523 1-223
+weaver-cp/weaver-cp-raft/src/test/java/com/meepio/middleware/weaver/cp/raft/statemachine/CpRaftStateMachineTest.java
+  h_468e49b2464523 1-420
+weaver-cp/weaver-cp-raft/src/test/java/com/meepio/middleware/weaver/cp/raft/statemachine/CpStateMachinePolicyTest.java
+  h_468e49b2464523 1-211
+weaver-cp/weaver-cp-raft/src/test/java/com/meepio/middleware/weaver/cp/raft/statemachine/CpStateMachineTest.java
+  h_468e49b2464523 1-209
+weaver-cp/weaver-cp-raft/src/test/java/com/meepio/middleware/weaver/cp/raft/storage/FileLogStorageTest.java
+  h_468e49b2464523 1-155
+weaver-cp/weaver-cp-service/README.md
+  h_468e49b2464523 1-55
+weaver-cp/weaver-cp-service/pom.xml
+  h_468e49b2464523 1-51
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/DefaultCpControlService.java
+  h_468e49b2464523 1-76
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/api/CpControlService.java
+  h_468e49b2464523 1-46
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/api/CpReadInput.java
+  h_468e49b2464523 1-52
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/api/CpReadOutcome.java
+  h_468e49b2464523 1-62
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/api/CpWriteInput.java
+  h_468e49b2464523 1-83
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/api/CpWriteOutcome.java
+  h_468e49b2464523 1-48
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/api/package-info.java
+  h_468e49b2464523 1-7
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/catalog/ListServicesPage.java
+  h_468e49b2464523 1-53
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/catalog/ListServicesQuery.java
+  h_468e49b2464523 1-65
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/catalog/ServiceCatalogService.java
+  h_468e49b2464523 1-199
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/catalog/ServiceCatalogSource.java
+  h_468e49b2464523 1-56
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/catalog/ServiceListEntry.java
+  h_468e49b2464523 1-62
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/catalog/ServiceRef.java
+  h_468e49b2464523 1-115
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/read/CpQuery.java
+  h_468e49b2464523 1-134
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/read/CpQueryParser.java
+  h_468e49b2464523 1-88
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/read/CpReadPayloadCodec.java
+  h_468e49b2464523 1-299
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/read/CpReadService.java
+  h_468e49b2464523 1-147
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/write/CpOperationParser.java
+  h_468e49b2464523 1-39
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/write/CpRequestHash.java
+  h_468e49b2464523 1-47
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/write/CpWriteService.java
+  h_468e49b2464523 1-107
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/DefaultCpControlServiceTest.java
+  h_468e49b2464523 1-48
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/catalog/ServiceCatalogServiceTest.java
+  h_468e49b2464523 1-210
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/read/CpQueryParserTest.java
+  h_468e49b2464523 1-67
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/read/CpReadPayloadCodecTest.java
+  h_468e49b2464523 1-196
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/read/CpReadServiceTest.java
+  h_468e49b2464523 1-150
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/support/CpTestFixtures.java
+  h_468e49b2464523 1-63
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/support/FakeCpRaftNode.java
+  h_468e49b2464523 1-125
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/write/CpWriteServiceTest.java
+  h_468e49b2464523 1-107
+weaver-cp/weaver-cp-view/README.md
+  h_468e49b2464523 1-35
+weaver-cp/weaver-cp-view/pom.xml
+  h_468e49b2464523 1-38
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/api/CpProjectionView.java
+  h_468e49b2464523 1-85
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/api/CpViewReader.java
+  h_468e49b2464523 1-82
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/api/package-info.java
+  h_468e49b2464523 1-6
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/digest/CpViewDigest.java
+  h_468e49b2464523 1-58
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/projection/CpProjectionCache.java
+  h_468e49b2464523 1-187
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/projection/CpServiceProjection.java
+  h_468e49b2464523 1-118
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/projection/CpViewState.java
+  h_468e49b2464523 1-131
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/read/ConsistencyLevel.java
+  h_468e49b2464523 1-16
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/read/CpReadConsistencyPolicy.java
+  h_468e49b2464523 1-52
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/watch/CpViewChange.java
+  h_468e49b2464523 1-63
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/watch/CpViewListener.java
+  h_468e49b2464523 1-16
+weaver-cp/weaver-cp-view/src/test/java/com/meepio/middleware/weaver/cp/view/projection/CpProjectionCacheTest.java
+  h_468e49b2464523 1-198
+weaver-cp/weaver-cp-view/src/test/java/com/meepio/middleware/weaver/cp/view/read/CpReadConsistencyPolicyTest.java
+  h_468e49b2464523 1-40
+weaver-demo-spring-boot/README.md
+  h_468e49b2464523 1-53
+weaver-demo-spring-boot/pom.xml
+  h_468e49b2464523 1-30
+weaver-demo-spring-boot/src/main/java/com/meepio/middleware/weaver/demo/boot/DemoController.java
+  h_468e49b2464523 1-113
+weaver-demo-spring-boot/src/main/java/com/meepio/middleware/weaver/demo/boot/WeaverSpringBootDemoApplication.java
+  h_468e49b2464523 1-36
+weaver-demo-spring-boot/src/main/resources/application.properties
+  h_468e49b2464523 1-36
+weaver-demo/Dockerfile
+  h_468e49b2464523 1-15
+weaver-demo/README.md
+  h_468e49b2464523 1-131
+weaver-demo/bin/admin-demo.sh
+  h_468e49b2464523 1-41
+weaver-demo/bin/lib.sh
+  h_468e49b2464523 1-35
+weaver-demo/bin/run-all-demo.sh
+  h_468e49b2464523 1-80
+weaver-demo/bin/run-consumer.sh
+  h_468e49b2464523 1-6
+weaver-demo/bin/run-provider.sh
+  h_468e49b2464523 1-6
+weaver-demo/bin/run-server.sh
+  h_468e49b2464523 1-10
+weaver-demo/config/weaver-server-demo.properties
+  h_468e49b2464523 1-32
+weaver-demo/docker-compose.yml
+  h_468e49b2464523 1-164
+weaver-demo/http/admin-demo.http
+  h_468e49b2464523 1-110
+weaver-demo/pom.xml
+  h_468e49b2464523 1-38
+weaver-demo/src/main/java/com/meepio/middleware/weaver/demo/DemoConsumerMain.java
+  h_468e49b2464523 1-135
+weaver-demo/src/main/java/com/meepio/middleware/weaver/demo/DemoProviderMain.java
+  h_468e49b2464523 1-155
+weaver-demo/src/main/java/com/meepio/middleware/weaver/demo/DemoSupport.java
+  h_468e49b2464523 1-241
+weaver-demo/src/main/java/com/meepio/middleware/weaver/demo/package-info.java
+  h_468e49b2464523 1-9
+weaver-demo/src/test/java/com/meepio/middleware/weaver/demo/DemoSupportTest.java
+  h_468e49b2464523 1-68
+weaver-foundation/README.md
+  h_468e49b2464523 1-35
+weaver-foundation/pom.xml
+  h_468e49b2464523 1-37
+weaver-foundation/src/main/java/com/meepio/middleware/weaver/foundation/collection/PersistentMap.java
+  h_468e49b2464523 1-360
+weaver-foundation/src/main/java/com/meepio/middleware/weaver/foundation/hlc/Hlc.java
+  h_468e49b2464523 1-101
+weaver-foundation/src/main/java/com/meepio/middleware/weaver/foundation/hlc/HlcClock.java
+  h_468e49b2464523 1-104
+weaver-foundation/src/main/java/com/meepio/middleware/weaver/foundation/serialize/StableSerializer.java
+  h_468e49b2464523 1-84
+weaver-foundation/src/main/java/com/meepio/middleware/weaver/foundation/time/Clock.java
+  h_468e49b2464523 1-18
+weaver-foundation/src/main/java/com/meepio/middleware/weaver/foundation/time/SystemClock.java
+  h_468e49b2464523 1-27
+weaver-foundation/src/main/java/com/meepio/middleware/weaver/foundation/time/TickSource.java
+  h_468e49b2464523 1-17
+weaver-foundation/src/main/java/com/meepio/middleware/weaver/foundation/version/ViewVersion.java
+  h_468e49b2464523 1-112
+weaver-foundation/src/test/java/com/meepio/middleware/weaver/foundation/collection/PersistentMapTest.java
+  h_468e49b2464523 1-64
+weaver-foundation/src/test/java/com/meepio/middleware/weaver/foundation/hlc/HlcClockTest.java
+  h_468e49b2464523 1-101
+weaver-foundation/src/test/java/com/meepio/middleware/weaver/foundation/serialize/StableSerializerTest.java
+  h_468e49b2464523 1-39
+weaver-observability/README.md
+  h_468e49b2464523 1-34
+weaver-observability/pom.xml
+  h_468e49b2464523 1-27
+weaver-observability/src/main/java/com/meepio/middleware/weaver/observability/metric/Counter.java
+  h_468e49b2464523 1-33
+weaver-observability/src/main/java/com/meepio/middleware/weaver/observability/metric/Gauge.java
+  h_468e49b2464523 1-33
+weaver-observability/src/main/java/com/meepio/middleware/weaver/observability/metric/MetricNames.java
+  h_468e49b2464523 1-109
+weaver-observability/src/main/java/com/meepio/middleware/weaver/observability/metric/MetricsRegistry.java
+  h_468e49b2464523 1-105
+weaver-observability/src/main/java/com/meepio/middleware/weaver/observability/trace/TraceContext.java
+  h_468e49b2464523 1-31
+weaver-observability/src/test/java/com/meepio/middleware/weaver/observability/metric/MetricsRegistryTest.java
+  h_468e49b2464523 1-35
+weaver-proto/README.md
+  h_468e49b2464523 1-55
+weaver-proto/pom.xml
+  h_468e49b2464523 1-62
+weaver-proto/src/main/proto/service_discovery.proto
+  h_468e49b2464523 1-658
+weaver-runtime/README.md
+  h_468e49b2464523 1-33
+weaver-runtime/pom.xml
+  h_468e49b2464523 1-31
+weaver-runtime/src/main/java/com/meepio/middleware/weaver/runtime/executor/KeyedShardExecutor.java
+  h_468e49b2464523 1-228
+weaver-runtime/src/main/java/com/meepio/middleware/weaver/runtime/executor/NamedThreadFactory.java
+  h_468e49b2464523 1-45
+weaver-runtime/src/main/java/com/meepio/middleware/weaver/runtime/queue/BoundedQueue.java
+  h_468e49b2464523 1-78
+weaver-runtime/src/main/java/com/meepio/middleware/weaver/runtime/ratelimit/TokenBucket.java
+  h_468e49b2464523 1-87
+weaver-runtime/src/test/java/com/meepio/middleware/weaver/runtime/executor/KeyedShardExecutorTest.java
+  h_468e49b2464523 1-72
+weaver-runtime/src/test/java/com/meepio/middleware/weaver/runtime/queue/BoundedQueueTest.java
+  h_468e49b2464523 1-26
+weaver-runtime/src/test/java/com/meepio/middleware/weaver/runtime/ratelimit/TokenBucketTest.java
+  h_468e49b2464523 1-48
+weaver-sdk-spring-boot-starter/README.md
+  h_468e49b2464523 1-33
+weaver-sdk-spring-boot-starter/pom.xml
+  h_468e49b2464523 1-79
+weaver-sdk-spring-boot-starter/src/main/java/com/meepio/middleware/weaver/sdk/spring/boot/autoconfigure/WeaverDiscoveryAutoConfiguration.java
+  h_468e49b2464523 1-110
+weaver-sdk-spring-boot-starter/src/main/java/com/meepio/middleware/weaver/sdk/spring/boot/autoconfigure/WeaverDiscoveryHealthIndicator.java
+  h_468e49b2464523 1-46
+weaver-sdk-spring-boot-starter/src/main/resources/META-INF/spring.factories
+  h_468e49b2464523 1-2
+weaver-sdk-spring-boot-starter/src/test/java/com/meepio/middleware/weaver/sdk/spring/boot/autoconfigure/Boot2BytecodeCompatibilityTest.java
+  h_468e49b2464523 1-71
+weaver-sdk-spring-boot-starter/src/test/java/com/meepio/middleware/weaver/sdk/spring/boot/autoconfigure/WeaverDiscoveryAutoConfigurationTest.java
+  h_468e49b2464523 1-200
+weaver-sdk-spring-boot-starter/src/test/java/com/meepio/middleware/weaver/sdk/spring/boot/autoconfigure/WeaverInProcessServer.java
+  h_468e49b2464523 1-61
+weaver-sdk-spring-boot-starter/src/test/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServerTestSupport.java
+  h_468e49b2464523 1-19
+weaver-sdk-spring-boot3-starter/README.md
+  h_468e49b2464523 1-34
+weaver-sdk-spring-boot3-starter/pom.xml
+  h_468e49b2464523 1-102
+weaver-sdk-spring-boot3-starter/src/main/java/com/meepio/middleware/weaver/sdk/spring/boot3/autoconfigure/WeaverDiscoveryAutoConfiguration.java
+  h_468e49b2464523 1-107
+weaver-sdk-spring-boot3-starter/src/main/java/com/meepio/middleware/weaver/sdk/spring/boot3/autoconfigure/WeaverDiscoveryHealthIndicator.java
+  h_468e49b2464523 1-46
+weaver-sdk-spring-boot3-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  h_468e49b2464523 1
+weaver-sdk-spring-boot3-starter/src/test/java/com/meepio/middleware/weaver/sdk/spring/boot3/autoconfigure/Boot3BytecodeCompatibilityTest.java
+  h_468e49b2464523 1-71
+weaver-sdk-spring-boot3-starter/src/test/java/com/meepio/middleware/weaver/sdk/spring/boot3/autoconfigure/WeaverDiscoveryAutoConfigurationTest.java
+  h_468e49b2464523 1-203
+weaver-sdk-spring-boot3-starter/src/test/java/com/meepio/middleware/weaver/sdk/spring/boot3/autoconfigure/WeaverInProcessServer.java
+  h_468e49b2464523 1-61
+weaver-sdk-spring-boot3-starter/src/test/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServerTestSupport.java
+  h_468e49b2464523 1-19
+weaver-sdk-spring/README.md
+  h_468e49b2464523 1-48
+weaver-sdk-spring/pom.xml
+  h_468e49b2464523 1-70
+weaver-sdk-spring/src/main/java/com/meepio/middleware/weaver/sdk/spring/config/DiscoveryProperties.java
+  h_468e49b2464523 1-342
+weaver-sdk-spring/src/main/java/com/meepio/middleware/weaver/sdk/spring/config/RegistrationProperties.java
+  h_468e49b2464523 1-185
+weaver-sdk-spring/src/main/java/com/meepio/middleware/weaver/sdk/spring/config/WeaverClientConfiguration.java
+  h_468e49b2464523 1-82
+weaver-sdk-spring/src/main/java/com/meepio/middleware/weaver/sdk/spring/lifecycle/WeaverClientFactoryBean.java
+  h_468e49b2464523 1-129
+weaver-sdk-spring/src/main/java/com/meepio/middleware/weaver/sdk/spring/lifecycle/WeaverClientLifecycle.java
+  h_468e49b2464523 1-201
+weaver-sdk-spring/src/main/java/com/meepio/middleware/weaver/sdk/spring/support/DiscoveryEnabledCondition.java
+  h_468e49b2464523 1-38
+weaver-sdk-spring/src/main/java/com/meepio/middleware/weaver/sdk/spring/support/DiscoveryPropertyBinder.java
+  h_468e49b2464523 1-330
+weaver-sdk-spring/src/main/java/com/meepio/middleware/weaver/sdk/spring/support/WeaverCompatibility.java
+  h_468e49b2464523 1-211
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/sdk/spring/config/DiscoveryPropertiesTest.java
+  h_468e49b2464523 1-226
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/sdk/spring/config/RegistrationPropertiesTest.java
+  h_468e49b2464523 1-126
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/sdk/spring/config/WeaverClientConfigurationTest.java
+  h_468e49b2464523 1-151
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/sdk/spring/lifecycle/WeaverClientFactoryBeanTest.java
+  h_468e49b2464523 1-105
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/sdk/spring/lifecycle/WeaverClientLifecycleTest.java
+  h_468e49b2464523 1-113
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/sdk/spring/support/DiscoveryPropertyBinderTest.java
+  h_468e49b2464523 1-195
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/sdk/spring/support/SpringBytecodeCompatibilityTest.java
+  h_468e49b2464523 1-74
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/sdk/spring/support/WeaverCompatibilityTest.java
+  h_468e49b2464523 1-53
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/sdk/spring/support/WeaverInProcessServer.java
+  h_468e49b2464523 1-64
+weaver-sdk-spring/src/test/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServerTestSupport.java
+  h_468e49b2464523 1-19
+weaver-sdk/README.md
+  h_468e49b2464523 1-41
+weaver-sdk/pom.xml
+  h_468e49b2464523 1-73
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/ClientRuntime.java
+  h_468e49b2464523 1-244
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/WeaverClient.java
+  h_468e49b2464523 1-225
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/cache/ServiceViewCache.java
+  h_468e49b2464523 1-147
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/config/SdkOptions.java
+  h_468e49b2464523 1-401
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/config/package-info.java
+  h_468e49b2464523 1-6
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/disk/DiskSnapshotMetrics.java
+  h_468e49b2464523 1-67
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/disk/DiskSnapshotStats.java
+  h_468e49b2464523 1-96
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/disk/DiskSnapshotStore.java
+  h_468e49b2464523 1-615
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/disk/DiskSnapshotWriter.java
+  h_468e49b2464523 1-200
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/package-info.java
+  h_468e49b2464523 1-7
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/registration/RegistrationManager.java
+  h_468e49b2464523 1-259
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/session/SessionListener.java
+  h_468e49b2464523 1-62
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/session/SessionManager.java
+  h_468e49b2464523 1-898
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/subscription/ServiceSubscription.java
+  h_468e49b2464523 1-972
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/subscription/ServiceViewListener.java
+  h_468e49b2464523 1-26
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/subscription/SubscriptionHandle.java
+  h_468e49b2464523 1-24
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/subscription/SubscriptionManager.java
+  h_468e49b2464523 1-546
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/support/Backoff.java
+  h_468e49b2464523 1-85
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/support/SdkErrors.java
+  h_468e49b2464523 1-107
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/support/SdkKeys.java
+  h_468e49b2464523 1-128
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/support/SdkThreadFactory.java
+  h_468e49b2464523 1-37
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/transport/ChannelFactory.java
+  h_468e49b2464523 1-26
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/transport/NettyChannelFactory.java
+  h_468e49b2464523 1-32
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/view/ChunkAssembler.java
+  h_468e49b2464523 1-185
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/view/ServiceViewSnapshot.java
+  h_468e49b2464523 1-187
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/view/SnapshotIntegrityException.java
+  h_468e49b2464523 1-28
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/SdkDiskCacheIntegrationTest.java
+  h_468e49b2464523 1-239
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/ServiceSubscriptionResilienceTest.java
+  h_468e49b2464523 1-368
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/WeaverClientIntegrationTest.java
+  h_468e49b2464523 1-338
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/cache/ServiceViewCacheTest.java
+  h_468e49b2464523 1-172
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/config/SdkOptionsTest.java
+  h_468e49b2464523 1-160
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/disk/DiskSnapshotStoreTest.java
+  h_468e49b2464523 1-235
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/disk/DiskSnapshotWriterTest.java
+  h_468e49b2464523 1-64
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/support/BackoffTest.java
+  h_468e49b2464523 1-61
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/support/SdkKeysTest.java
+  h_468e49b2464523 1-62
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/view/ChunkAssemblerTest.java
+  h_468e49b2464523 1-146
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServerTestSupport.java
+  h_468e49b2464523 1-19
+weaver-server-admin/README.md
+  h_468e49b2464523 1-38
+weaver-server-admin/pom.xml
+  h_468e49b2464523 1-56
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/AdminPorts.java
+  h_468e49b2464523 1-217
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/audit/AdminAuditLog.java
+  h_468e49b2464523 1-38
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/audit/AdminAuditRecord.java
+  h_468e49b2464523 1-170
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/audit/AdminAuditRecorder.java
+  h_468e49b2464523 1-146
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/audit/FileAdminAuditLog.java
+  h_468e49b2464523 1-312
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/audit/InMemoryAdminAuditLog.java
+  h_468e49b2464523 1-71
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/auth/AdminAuthenticator.java
+  h_468e49b2464523 1-21
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/auth/AdminPrincipal.java
+  h_468e49b2464523 1-41
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/auth/AdminRole.java
+  h_468e49b2464523 1-57
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/auth/StaticBearerTokenAuthenticator.java
+  h_468e49b2464523 1-114
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cluster/ClusterOverview.java
+  h_468e49b2464523 1-296
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cluster/ClusterPort.java
+  h_468e49b2464523 1-33
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cluster/MemberView.java
+  h_468e49b2464523 1-100
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cluster/RaftOverview.java
+  h_468e49b2464523 1-70
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cluster/package-info.java
+  h_468e49b2464523 1-9
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/config/AdminServerConfig.java
+  h_468e49b2464523 1-297
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cp/CpAdminPort.java
+  h_468e49b2464523 1-37
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cp/CpAdminReadRequest.java
+  h_468e49b2464523 1-42
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cp/CpAdminReadResult.java
+  h_468e49b2464523 1-57
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cp/CpAdminWriteRequest.java
+  h_468e49b2464523 1-94
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cp/CpAdminWriteResult.java
+  h_468e49b2464523 1-89
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/cp/package-info.java
+  h_468e49b2464523 1-13
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/health/HealthPort.java
+  h_468e49b2464523 1-18
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/health/HealthView.java
+  h_468e49b2464523 1-107
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/health/package-info.java
+  h_468e49b2464523 1-8
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminAuditContext.java
+  h_468e49b2464523 1-18
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminConsolePage.java
+  h_468e49b2464523 1-89
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminCpHandlers.java
+  h_468e49b2464523 1-195
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminDispatcher.java
+  h_468e49b2464523 1-481
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminHttpRequest.java
+  h_468e49b2464523 1-258
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminHttpResponse.java
+  h_468e49b2464523 1-225
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminHttpServer.java
+  h_468e49b2464523 1-487
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminHttpSupport.java
+  h_468e49b2464523 1-252
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminJsonViews.java
+  h_468e49b2464523 1-635
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminQueryHandlers.java
+  h_468e49b2464523 1-430
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/AdminSyncHandlers.java
+  h_468e49b2464523 1-112
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/HttpErrorMapper.java
+  h_468e49b2464523 1-77
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/http/package-info.java
+  h_468e49b2464523 1-20
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/instance/InstanceQueryPort.java
+  h_468e49b2464523 1-41
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/instance/InstanceView.java
+  h_468e49b2464523 1-402
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/instance/InstanceViewMode.java
+  h_468e49b2464523 1-47
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/instance/package-info.java
+  h_468e49b2464523 1-8
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/metrics/MetricView.java
+  h_468e49b2464523 1-62
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/metrics/MetricsPort.java
+  h_468e49b2464523 1-19
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/package-info.java
+  h_468e49b2464523 1-13
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/push/PushStatusPort.java
+  h_468e49b2464523 1-17
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/push/PushStatusView.java
+  h_468e49b2464523 1-61
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/query/InstanceQuery.java
+  h_468e49b2464523 1-74
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/query/PageRequest.java
+  h_468e49b2464523 1-59
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/query/PageResult.java
+  h_468e49b2464523 1-96
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/query/ServiceQuery.java
+  h_468e49b2464523 1-45
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/service/ServiceCatalogPort.java
+  h_468e49b2464523 1-34
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/service/ServiceId.java
+  h_468e49b2464523 1-95
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/service/ServiceSummary.java
+  h_468e49b2464523 1-197
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/service/package-info.java
+  h_468e49b2464523 1-8
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/session/SessionQueryPort.java
+  h_468e49b2464523 1-29
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/session/SessionView.java
+  h_468e49b2464523 1-79
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/sync/SyncActionPort.java
+  h_468e49b2464523 1-29
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/sync/SyncActionResult.java
+  h_468e49b2464523 1-63
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/sync/SyncStatusPort.java
+  h_468e49b2464523 1-31
+weaver-server-admin/src/main/java/com/meepio/middleware/weaver/server/admin/sync/SyncStatusView.java
+  h_468e49b2464523 1-133
+weaver-server-admin/src/test/java/com/meepio/middleware/weaver/server/admin/audit/FileAdminAuditLogTest.java
+  h_468e49b2464523 1-80
+weaver-server-admin/src/test/java/com/meepio/middleware/weaver/server/admin/http/AdminDispatcherTest.java
+  h_468e49b2464523 1-823
+weaver-server-admin/src/test/java/com/meepio/middleware/weaver/server/admin/http/AdminHealthPrometheusAuditTest.java
+  h_468e49b2464523 1-266
+weaver-server-admin/src/test/java/com/meepio/middleware/weaver/server/admin/http/AdminHttpRequestTest.java
+  h_468e49b2464523 1-99
+weaver-server-admin/src/test/java/com/meepio/middleware/weaver/server/admin/http/AdminHttpServerTest.java
+  h_468e49b2464523 1-400
+weaver-server-admin/src/test/java/com/meepio/middleware/weaver/server/admin/http/AdminJsonViewsTest.java
+  h_468e49b2464523 1-251
+weaver-server-admin/src/test/java/com/meepio/middleware/weaver/server/admin/http/AdminTestFixtures.java
+  h_468e49b2464523 1-359
+weaver-server-admin/src/test/java/com/meepio/middleware/weaver/server/admin/http/HttpErrorMapperTest.java
+  h_468e49b2464523 1-97
+weaver-server-core/README.md
+  h_468e49b2464523 1-37
+weaver-server-core/pom.xml
+  h_468e49b2464523 1-130
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServer.java
+  h_468e49b2464523 1-539
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/bootstrap/NodeEpochBootstrap.java
+  h_468e49b2464523 1-68
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/bootstrap/NodeEpochStore.java
+  h_468e49b2464523 1-408
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/bootstrap/ServerOptions.java
+  h_468e49b2464523 1-557
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/cluster/ClusterRuntime.java
+  h_468e49b2464523 1-795
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/cluster/SeedNode.java
+  h_468e49b2464523 1-155
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/cp/ApServiceCatalogSource.java
+  h_468e49b2464523 1-63
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/cp/CpRuntime.java
+  h_468e49b2464523 1-148
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/metrics/NodeMetricsCollector.java
+  h_468e49b2464523 1-123
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/metrics/package-info.java
+  h_468e49b2464523 1-6
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/schedule/MaintenanceScheduler.java
+  h_468e49b2464523 1-116
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminClusterAdapter.java
+  h_468e49b2464523 1-275
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminHealthAdapter.java
+  h_468e49b2464523 1-113
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminInstanceQueryAdapter.java
+  h_468e49b2464523 1-318
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminMetricsAdapter.java
+  h_468e49b2464523 1-100
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminPortsFactory.java
+  h_468e49b2464523 1-118
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminPushStatusAdapter.java
+  h_468e49b2464523 1-72
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminServiceCatalogAdapter.java
+  h_468e49b2464523 1-192
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminSessionQueryAdapter.java
+  h_468e49b2464523 1-93
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminSnapshotSupport.java
+  h_468e49b2464523 1-146
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminSyncActionAdapter.java
+  h_468e49b2464523 1-167
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminSyncStatusAdapter.java
+  h_468e49b2464523 1-246
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/CpAdminPayloadMapper.java
+  h_468e49b2464523 1-540
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/CpAdminPortAdapter.java
+  h_468e49b2464523 1-154
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/package-info.java
+  h_468e49b2464523 1-14
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServerAdminTest.java
+  h_468e49b2464523 1-307
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServerCpTest.java
+  h_468e49b2464523 1-143
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServerProbeTest.java
+  h_468e49b2464523 1-57
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServerTest.java
+  h_468e49b2464523 1-194
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/bootstrap/NodeEpochStoreTest.java
+  h_468e49b2464523 1-175
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/cluster/ClusterRuntimeIntegrationTest.java
+  h_468e49b2464523 1-504
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/cluster/SeedNodeTest.java
+  h_468e49b2464523 1-78
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/cp/ApServiceCatalogSourceTest.java
+  h_468e49b2464523 1-44
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/cp/CpRuntimeTest.java
+  h_468e49b2464523 1-107
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/metrics/NodeMetricsCollectorTest.java
+  h_468e49b2464523 1-99
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/schedule/MaintenanceSchedulerTest.java
+  h_468e49b2464523 1-77
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/wiring/AdminClusterAdapterTest.java
+  h_468e49b2464523 1-171
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/wiring/AdminHealthAdapterTest.java
+  h_468e49b2464523 1-76
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/wiring/AdminPortAdaptersTest.java
+  h_468e49b2464523 1-417
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/wiring/AdminSyncAdaptersTest.java
+  h_468e49b2464523 1-248
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/wiring/CpAdminPayloadMapperTest.java
+  h_468e49b2464523 1-383
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/wiring/CpAdminPortAdapterTest.java
+  h_468e49b2464523 1-300
+weaver-server-grpc/README.md
+  h_468e49b2464523 1-38
+weaver-server-grpc/pom.xml
+  h_468e49b2464523 1-95
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/error/GrpcErrorMapper.java
+  h_468e49b2464523 1-88
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/mapping/ClientViewProtoMapper.java
+  h_468e49b2464523 1-213
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/mapping/ClusterProtoMapper.java
+  h_468e49b2464523 1-682
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/mapping/CpProtoMapper.java
+  h_468e49b2464523 1-144
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/mapping/ProtoConverter.java
+  h_468e49b2464523 1-105
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/policy/DataPlanePolicyGuard.java
+  h_468e49b2464523 1-207
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/policy/PolicyDecision.java
+  h_468e49b2464523 1-59
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/policy/package-info.java
+  h_468e49b2464523 1-9
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/service/ClusterServiceImpl.java
+  h_468e49b2464523 1-571
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/service/DiscoveryServiceImpl.java
+  h_468e49b2464523 1-382
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/session/SessionFrameHandler.java
+  h_468e49b2464523 1-533
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/stream/PushStreamSession.java
+  h_468e49b2464523 1-405
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/transport/ClusterPeerResolver.java
+  h_468e49b2464523 1-72
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/transport/DefaultClusterPeerResolver.java
+  h_468e49b2464523 1-181
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/transport/GrpcMembershipTransport.java
+  h_468e49b2464523 1-216
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/transport/GrpcSyncTransport.java
+  h_468e49b2464523 1-513
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/transport/PeerEndpoint.java
+  h_468e49b2464523 1-76
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/transport/PingForwarder.java
+  h_468e49b2464523 1-20
+weaver-server-grpc/src/main/java/com/meepio/middleware/weaver/server/grpc/transport/SyncPushFailureListener.java
+  h_468e49b2464523 1-20
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/error/GrpcErrorMapperTest.java
+  h_468e49b2464523 1-60
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/mapping/ClientViewProtoMapperTest.java
+  h_468e49b2464523 1-205
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/mapping/ClusterProtoMapperTest.java
+  h_468e49b2464523 1-199
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/mapping/CpProtoMapperTest.java
+  h_468e49b2464523 1-90
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/mapping/ProtoConverterTest.java
+  h_468e49b2464523 1-107
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/policy/DataPlanePolicyGuardTest.java
+  h_468e49b2464523 1-138
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/service/ClusterServiceImplTest.java
+  h_468e49b2464523 1-446
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/service/DiscoveryServiceImplCpTest.java
+  h_468e49b2464523 1-253
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/service/DiscoveryServiceImplTest.java
+  h_468e49b2464523 1-444
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/session/SessionFrameHandlerPolicyTest.java
+  h_468e49b2464523 1-92
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/stream/PushStreamSessionTest.java
+  h_468e49b2464523 1-188
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/support/RecordingObserver.java
+  h_468e49b2464523 1-36
+weaver-server-grpc/src/test/java/com/meepio/middleware/weaver/server/grpc/transport/GrpcSyncTransportTest.java
+  h_468e49b2464523 1-363
+weaver-server-probe/README.md
+  h_468e49b2464523 1-45
+weaver-server-probe/pom.xml
+  h_468e49b2464523 1-89
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/DefaultProbeTransport.java
+  h_468e49b2464523 1-56
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/GlobalProbePolicy.java
+  h_468e49b2464523 1-146
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/GrpcHealthProbeTransport.java
+  h_468e49b2464523 1-330
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/HttpProbeTransport.java
+  h_468e49b2464523 1-104
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/ProbeResult.java
+  h_468e49b2464523 1-55
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/ProbeScheduler.java
+  h_468e49b2464523 1-723
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/ProbeTarget.java
+  h_468e49b2464523 1-121
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/ProbeTransport.java
+  h_468e49b2464523 1-24
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/RendezvousHash.java
+  h_468e49b2464523 1-92
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/TcpProbeTransport.java
+  h_468e49b2464523 1-61
+weaver-server-probe/src/main/java/com/meepio/middleware/weaver/server/probe/package-info.java
+  h_468e49b2464523 1-15
+weaver-server-probe/src/test/java/com/meepio/middleware/weaver/server/probe/GrpcHealthProbeTransportTest.java
+  h_468e49b2464523 1-178
+weaver-server-probe/src/test/java/com/meepio/middleware/weaver/server/probe/ProbeSchedulerTest.java
+  h_468e49b2464523 1-521
+weaver-server-spring-boot-starter/README.md
+  h_468e49b2464523 1-36
+weaver-server-spring-boot-starter/pom.xml
+  h_468e49b2464523 1-55
+weaver-server-spring-boot-starter/src/main/java/com/meepio/middleware/weaver/server/spring/boot/autoconfigure/WeaverServerAutoConfiguration.java
+  h_468e49b2464523 1-103
+weaver-server-spring-boot-starter/src/main/resources/META-INF/spring.factories
+  h_468e49b2464523 1-2
+weaver-server-spring-boot-starter/src/test/java/com/meepio/middleware/weaver/server/spring/boot/autoconfigure/WeaverServerAutoConfigurationTest.java
+  h_468e49b2464523 1-120
+weaver-server-spring-boot3-starter/README.md
+  h_468e49b2464523 1-39
+weaver-server-spring-boot3-starter/pom.xml
+  h_468e49b2464523 1-78
+weaver-server-spring-boot3-starter/src/main/java/com/meepio/middleware/weaver/server/spring/boot3/autoconfigure/WeaverServerAutoConfiguration.java
+  h_468e49b2464523 1-97
+weaver-server-spring-boot3-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  h_468e49b2464523 1
+weaver-server-spring-boot3-starter/src/test/java/com/meepio/middleware/weaver/server/spring/boot3/autoconfigure/WeaverServerAutoConfigurationTest.java
+  h_468e49b2464523 1-118
+weaver-server-spring/README.md
+  h_468e49b2464523 1-51
+weaver-server-spring/pom.xml
+  h_468e49b2464523 1-51
+weaver-server-spring/src/main/java/com/meepio/middleware/weaver/server/spring/config/WeaverServerConfiguration.java
+  h_468e49b2464523 1-100
+weaver-server-spring/src/main/java/com/meepio/middleware/weaver/server/spring/config/WeaverServerProperties.java
+  h_468e49b2464523 1-400
+weaver-server-spring/src/main/java/com/meepio/middleware/weaver/server/spring/lifecycle/WeaverServerLifecycle.java
+  h_468e49b2464523 1-124
+weaver-server-spring/src/main/java/com/meepio/middleware/weaver/server/spring/support/ServerEnabledCondition.java
+  h_468e49b2464523 1-40
+weaver-server-spring/src/main/java/com/meepio/middleware/weaver/server/spring/support/ServerPropertyBinder.java
+  h_468e49b2464523 1-234
+weaver-server-spring/src/main/java/com/meepio/middleware/weaver/server/spring/support/WeaverServerCompatibility.java
+  h_468e49b2464523 1-132
+weaver-server-spring/src/test/java/com/meepio/middleware/weaver/server/spring/config/WeaverServerConfigurationTest.java
+  h_468e49b2464523 1-112
+weaver-server-spring/src/test/java/com/meepio/middleware/weaver/server/spring/config/WeaverServerPropertiesTest.java
+  h_468e49b2464523 1-102
+weaver-server-spring/src/test/java/com/meepio/middleware/weaver/server/spring/support/ServerPropertyBinderTest.java
+  h_468e49b2464523 1-143
+weaver-server/README.md
+  h_468e49b2464523 1-38
+weaver-server/pom.xml
+  h_468e49b2464523 1-47
+weaver-server/src/main/java/com/meepio/middleware/weaver/server/WeaverServerMain.java
+  h_468e49b2464523 1-87
+weaver-server/src/main/java/com/meepio/middleware/weaver/server/bootstrap/ServerArgs.java
+  h_468e49b2464523 1-313
+weaver-server/src/main/java/com/meepio/middleware/weaver/server/bootstrap/ServerConfigFile.java
+  h_468e49b2464523 1-324
+weaver-server/src/test/java/com/meepio/middleware/weaver/server/bootstrap/ServerArgsTest.java
+  h_468e49b2464523 1-289
+weaver-server/src/test/java/com/meepio/middleware/weaver/server/bootstrap/ServerConfigFileTest.java
+  h_468e49b2464523 1-220
+weaver-testing/README.md
+  h_468e49b2464523 1-30
+weaver-testing/pom.xml
+  h_468e49b2464523 1-22
+weaver-testing/src/main/java/com/meepio/middleware/weaver/testing/clock/ManualClock.java
+  h_468e49b2464523 1-62
+weaver-testing/src/main/java/com/meepio/middleware/weaver/testing/fixture/InstanceFixtures.java
+  h_468e49b2464523 1-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0614ae19b2280a85e4831abd6f690c724558b253",
+  "prompts": {},
+  "humans": {
+    "h_468e49b2464523": {
+      "author": "linzixiang199141 <linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
