@@ -49,7 +49,7 @@
 ## 3. 工程坐标
 
 - 基础包名：`com.meepio.middleware.weaver`（**禁止任何包名包含 `jd`**）
-- 根 POM：`groupId=com.meepio.middleware`，`artifactId=weaver`，`version=0.1.0-SNAPSHOT`
+- 根 POM：`groupId=com.meepio.middleware`，`artifactId=weaver`，`version=0.1.0`
 - 构建：Maven 多模块，`maven.compiler.release=8`；`weaver-sdk-spring-boot3-starter` 与 `weaver-server-spring-boot3-starter` 独立 target 17（Spring Boot 3 硬约束）
 - 验证：在仓库根目录 `weaver/` 执行 `mvn -o test`（JUnit 5 + AssertJ；离线仓库验证，模块级验证用 `-pl <module> -am`）
 - 快速演示：见 [weaver-demo/README.md](../weaver-demo/README.md)（一键脚本 `bash weaver-demo/bin/run-all-demo.sh`：启动单节点服务端 → Provider 注册 → Consumer 订阅；另含管理 HTTP 示例与 3 节点 Docker Compose）

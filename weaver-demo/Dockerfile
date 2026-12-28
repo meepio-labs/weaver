@@ -11,5 +11,5 @@ RUN mvn -q -Dmaven.test.skip=true install \
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /tmp/lib /app/lib
-COPY --from=build /workspace/weaver-server/target/weaver-server-0.1.0-SNAPSHOT.jar /app/app.jar
+COPY --from=build /workspace/weaver-server/target/weaver-server-0.1.0.jar /app/app.jar
 ENTRYPOINT ["java", "-cp", "/app/app.jar:/app/lib/*", "com.meepio.middleware.weaver.server.WeaverServerMain"]
