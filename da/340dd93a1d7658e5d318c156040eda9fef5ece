@@ -1,0 +1,150 @@
+CHANGELOG.md
+  h_468e49b2464523 3-28
+docs/README.md
+  h_468e49b2464523 34,52
+docs/architecture.md
+  h_468e49b2464523 68,70
+docs/integration-guide.md
+  h_468e49b2464523 9,70,78,88,98,109,141,251,323,391,400
+pom.xml
+  h_468e49b2464523 9,153-157
+weaver-ap/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-bridge/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-core/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-membership/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-model/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-push/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-sync/pom.xml
+  h_468e49b2464523 9
+weaver-common/pom.xml
+  h_468e49b2464523 9
+weaver-console/pom.xml
+  h_468e49b2464523 9
+weaver-cp/pom.xml
+  h_468e49b2464523 9,17
+weaver-cp/weaver-cp-codec/pom.xml
+  h_468e49b2464523 1-29
+weaver-cp/weaver-cp-codec/src/main/java/com/meepio/middleware/weaver/cp/codec/CpBinaryIO.java
+  h_468e49b2464523 1,25-26,28,30,32,34,40,51,68,89,106,120,134,142,151,163,174,191,209,214,219,224
+weaver-cp/weaver-cp-codec/src/main/java/com/meepio/middleware/weaver/cp/codec/CpPayloadCodec.java
+  h_468e49b2464523 1
+weaver-cp/weaver-cp-codec/src/main/java/com/meepio/middleware/weaver/cp/codec/CpWritePayloadCodec.java
+  h_468e49b2464523 1,9-11
+weaver-cp/weaver-cp-codec/src/test/java/com/meepio/middleware/weaver/cp/codec/CpWritePayloadCodecTest.java
+  h_468e49b2464523 1-56
+weaver-cp/weaver-cp-model/pom.xml
+  h_468e49b2464523 9
+weaver-cp/weaver-cp-raft/pom.xml
+  h_468e49b2464523 9,21-24
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/internal/codec/CpCommandCodec.java
+  h_468e49b2464523 3-5
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/internal/codec/CpStateSnapshotCodec.java
+  h_468e49b2464523 3-4
+weaver-cp/weaver-cp-raft/src/main/java/com/meepio/middleware/weaver/cp/raft/statemachine/CpStateMachine.java
+  h_468e49b2464523 32
+weaver-cp/weaver-cp-raft/src/test/java/com/meepio/middleware/weaver/cp/raft/internal/codec/CpCodecTest.java
+  h_468e49b2464523 3-4
+weaver-cp/weaver-cp-service/pom.xml
+  h_468e49b2464523 9,19-22
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/catalog/ServiceCatalogService.java
+  h_468e49b2464523 95-100
+weaver-cp/weaver-cp-service/src/main/java/com/meepio/middleware/weaver/cp/service/write/CpWriteService.java
+  h_468e49b2464523 9
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/DefaultCpControlServiceTest.java
+  h_468e49b2464523 8
+weaver-cp/weaver-cp-service/src/test/java/com/meepio/middleware/weaver/cp/service/write/CpWriteServiceTest.java
+  h_468e49b2464523 10
+weaver-cp/weaver-cp-view/pom.xml
+  h_468e49b2464523 9
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/projection/CpProjectionCache.java
+  h_468e49b2464523 74-76,134-140
+weaver-cp/weaver-cp-view/src/main/java/com/meepio/middleware/weaver/cp/view/projection/CpServiceProjection.java
+  h_468e49b2464523 84-103,134-145
+weaver-cp/weaver-cp-view/src/test/java/com/meepio/middleware/weaver/cp/view/projection/CpProjectionCacheTest.java
+  h_468e49b2464523 96,98,105-110,146,149-151
+weaver-demo-spring-boot/pom.xml
+  h_468e49b2464523 9
+weaver-demo/Dockerfile
+  h_468e49b2464523 14
+weaver-demo/pom.xml
+  h_468e49b2464523 9
+weaver-foundation/pom.xml
+  h_468e49b2464523 9
+weaver-observability/pom.xml
+  h_468e49b2464523 9
+weaver-proto/pom.xml
+  h_468e49b2464523 9
+weaver-runtime/pom.xml
+  h_468e49b2464523 9
+weaver-sdk-spring-boot-starter/pom.xml
+  h_468e49b2464523 9
+weaver-sdk-spring-boot3-starter/pom.xml
+  h_468e49b2464523 9
+weaver-sdk-spring/pom.xml
+  h_468e49b2464523 9
+weaver-sdk/pom.xml
+  h_468e49b2464523 9,28-35
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/ClientRuntime.java
+  h_468e49b2464523 5,70-71,115,239-243
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/WeaverClient.java
+  h_468e49b2464523 8-9,30-31,124-189
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/cp/CpControlManager.java
+  h_468e49b2464523 1-173
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/cp/CpWriteAck.java
+  h_468e49b2464523 1-59
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/cp/PersistentInstanceRegistration.java
+  h_468e49b2464523 1-275
+weaver-sdk/src/main/java/com/meepio/middleware/weaver/sdk/session/SessionManager.java
+  h_468e49b2464523 7-8,225-252
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/WeaverClientCpIntegrationTest.java
+  h_468e49b2464523 1-276
+weaver-sdk/src/test/java/com/meepio/middleware/weaver/sdk/cp/PersistentInstanceRegistrationTest.java
+  h_468e49b2464523 1-76
+weaver-server-admin/pom.xml
+  h_468e49b2464523 9
+weaver-server-core/pom.xml
+  h_468e49b2464523 9,60-63
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminServiceCatalogAdapter.java
+  h_468e49b2464523 95-101
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/AdminSnapshotSupport.java
+  h_468e49b2464523 122-124
+weaver-server-core/src/main/java/com/meepio/middleware/weaver/server/wiring/CpAdminPortAdapter.java
+  h_468e49b2464523 8
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/bootstrap/DiscoveryNodeServerCpTest.java
+  h_468e49b2464523 5
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/cp/CpRuntimeTest.java
+  h_468e49b2464523 6
+weaver-server-core/src/test/java/com/meepio/middleware/weaver/server/wiring/CpAdminPortAdapterTest.java
+  h_468e49b2464523 8
+weaver-server-grpc/pom.xml
+  h_468e49b2464523 9
+weaver-server-probe/pom.xml
+  h_468e49b2464523 9
+weaver-server-spring-boot-starter/pom.xml
+  h_468e49b2464523 9
+weaver-server-spring-boot3-starter/pom.xml
+  h_468e49b2464523 9
+weaver-server-spring/pom.xml
+  h_468e49b2464523 9
+weaver-server/pom.xml
+  h_468e49b2464523 9
+weaver-testing/pom.xml
+  h_468e49b2464523 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "da340dd93a1d7658e5d318c156040eda9fef5ece",
+  "prompts": {},
+  "humans": {
+    "h_468e49b2464523": {
+      "author": "linzixiang199141 <linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
