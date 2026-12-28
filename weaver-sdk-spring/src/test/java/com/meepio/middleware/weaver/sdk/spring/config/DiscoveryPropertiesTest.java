@@ -194,7 +194,7 @@ class DiscoveryPropertiesTest {
         assertThat(registrations.get(0).getMetadataMap()).containsEntry("tier", "core");
         assertThat(registrations.get(1).getServiceKey().getServiceName()).isEqualTo("pay");
         assertThat(registrations.get(1).getServiceKey().getNamespace()).isEqualTo("default");
-        assertThat(registrations.get(1).getServiceKey().getCluster()).isEqualTo("default");
+        assertThat(registrations.get(1).getCluster()).isEqualTo("default");
     }
 
     @Test

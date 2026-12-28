@@ -29,8 +29,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class WeaverDiscoveryAutoConfigurationTest {
     /** 测试服务键：default/orders/default。 */
-    private static final ServiceKey ORDERS = ServiceKey.newBuilder()
-            .setNamespace("default").setServiceName("orders").setCluster("default").build();
+    private static final ServiceKey ORDERS = ServiceKey.newBuilder().setGroup("default")
+            .setNamespace("default").setServiceName("orders").build();
 
     /** 真实 in-process Discovery Node 测试夹具。 */
     private WeaverInProcessServer server;

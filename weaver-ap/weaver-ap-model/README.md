@@ -10,7 +10,7 @@
 
 | 包 | 核心类 | 职责 |
 |---|---|---|
-| `ap.model.instance` | `ServiceKey`、`InstanceKey`、`InstanceRegistration`、`InstanceRecord`、`EventVersion`、`Durability`、`DeleteReason` | 服务坐标与实例唯一键；注册请求体；权威记录（含归属 `sourceNodeId/epoch/sessionId`、事件版本、HLC、墓碑与删除原因）；持久性枚举 |
+| `ap.model.instance` | `ServiceKey`（`namespace/group/serviceName`，group 必填非空；cluster 为实例属性）、`InstanceKey`、`InstanceRegistration`（含必填 `cluster`）、`InstanceRecord`（含 `cluster`）、`EventVersion`、`Durability`、`DeleteReason` | 服务坐标与实例唯一键；注册请求体；权威记录（含归属 `sourceNodeId/epoch/sessionId`、事件版本、HLC、墓碑与删除原因）；持久性枚举 |
 | `ap.model.health` | `HealthKey`、`HealthRecord`、`HealthStatus`、`HealthConvergence` | 健康 overlay：按「实例键 + 探测来源节点」记录 HLC 与状态；`HealthConvergence` 负责多来源收敛（HLC 最新优先，同 HLC 按来源节点 ID 字典序 tie-break） |
 | `ap.model.change` | `ChangeId`、`ChangeType`、`ChangeEvent` | 变更事件模型：`ChangeId=(epoch, seq)`；`ChangeType` 标识注册/注销/健康翻转等；`ChangeEvent` 携带来源、版本、记录/墓碑信息，用于同步与增量拉取 |
 | `ap.model.anchor` | `SourceAnchor` | 单个 source 在单个服务上的 `(sourceNodeId, epoch, appliedChangeId)` 锚点，也是内部快照的组成部分 |

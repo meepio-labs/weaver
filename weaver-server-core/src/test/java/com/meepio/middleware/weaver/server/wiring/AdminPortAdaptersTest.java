@@ -56,13 +56,13 @@ class AdminPortAdaptersTest {
     /** 测试命名空间。 */
     private static final String NS = "ns";
     /** AP 侧 orders 服务（cluster=default）。 */
-    private static final ServiceKey ORDERS = ServiceKey.of(NS, "orders", "default");
+    private static final ServiceKey ORDERS = ServiceKey.of(NS, "default", "orders");
     /** AP 侧 payments 服务（仅测试目录并集）。 */
-    private static final ServiceKey PAYMENTS = ServiceKey.of(NS, "payments", "default");
+    private static final ServiceKey PAYMENTS = ServiceKey.of(NS, "default", "payments");
     /** 管理面 orders 标识。 */
-    private static final ServiceId ORDERS_ID = ServiceId.of(NS, "orders", "default");
+    private static final ServiceId ORDERS_ID = ServiceId.of(NS, "default", "orders");
     /** 管理面 payments 标识。 */
-    private static final ServiceId PAYMENTS_ID = ServiceId.of(NS, "payments", "default");
+    private static final ServiceId PAYMENTS_ID = ServiceId.of(NS, "default", "payments");
 
     /** 本用例虚拟时钟。 */
     private final ManualClock clock = new ManualClock(START_MS);
@@ -128,8 +128,43 @@ class AdminPortAdaptersTest {
         // describe：支持 CP 空 cluster 回退匹配；不存在服务返回 null。
         assertThat(adapter.describe(PAYMENTS_ID)).isNotNull();
         assertThat(adapter.describe(PAYMENTS_ID).cpRev()).isEqualTo(55L);
-        assertThat(adapter.describe(ServiceId.of(NS, "missing", "default"))).isNull();
+        assertThat(adapter.describe(ServiceId.of(NS, "default", "missing"))).isNull();
         assertThat(engine.serviceKeys()).containsExactly(ORDERS);
+    }
+
+    /**
+     * 场景：同一 serviceName/cluster 下不同 group 在服务目录、实例列表与详情中完全隔离。
+     */
+    @Test
+    void isolatesGroupsInCatalogAndInstanceQueries() {
+        SessionInfo session = engine.openSession();
+        engine.register(session.sessionId(), InstanceRegistration.of(ORDERS, "10.0.0.1", 8080,
+                Collections.<String, String>emptyMap(), "http", "zone-a", "region-a", "1.0.0", "default"));
+        ServiceKey gray = ServiceKey.of(NS, "gray", "orders");
+        engine.register(session.sessionId(), InstanceRegistration.of(gray, "10.0.0.2", 8081,
+                Collections.<String, String>emptyMap(), "http", "zone-a", "region-a", "1.0.0", "default"));
+
+        AdminServiceCatalogAdapter catalog = new AdminServiceCatalogAdapter(engine, null, clock);
+        PageResult<ServiceSummary> all = catalog.list(
+                new ServiceQuery("", "", PageRequest.of(1, 50, 50, 200)));
+        assertThat(all.total()).isEqualTo(2L);
+        PageResult<ServiceSummary> grayOnly = catalog.list(
+                new ServiceQuery(NS, "gray", "", PageRequest.of(1, 50, 50, 200)));
+        assertThat(grayOnly.total()).isEqualTo(1L);
+        assertThat(grayOnly.items().get(0).service())
+                .isEqualTo(ServiceId.of(NS, "gray", "orders"));
+        assertThat(grayOnly.items().get(0).service().path()).isEqualTo("ns/gray/orders");
+        assertThat(catalog.describe(ServiceId.of(NS, "gray", "orders")).instanceCount())
+                .isEqualTo(1L);
+
+        AdminInstanceQueryAdapter instances = new AdminInstanceQueryAdapter(engine, null, clock);
+        PageResult<InstanceView> defaultViews = instances.list(
+                new InstanceQuery(NS, "default", "orders", "default", false, PageRequest.of(1, 50, 50, 200)), InstanceViewMode.CLIENT_MERGED);
+        assertThat(defaultViews.items()).extracting(InstanceView::host).containsExactly("10.0.0.1");
+        PageResult<InstanceView> grayViews = instances.list(
+                new InstanceQuery(NS, "gray", "orders", "default", false, PageRequest.of(1, 50, 50, 200)), InstanceViewMode.CLIENT_MERGED);
+        assertThat(grayViews.items()).extracting(InstanceView::host).containsExactly("10.0.0.2");
+        assertThat(grayViews.items().get(0).service().group()).isEqualTo("gray");
     }
 
     /**
@@ -147,8 +182,7 @@ class AdminPortAdaptersTest {
                     }
                 }, clock);
 
-        PageResult<InstanceView> page = adapter.list(new InstanceQuery(NS, "orders", "default", false,
-                PageRequest.of(1, 50, 50, 200)), InstanceViewMode.CLIENT_MERGED);
+        PageResult<InstanceView> page = adapter.list(new InstanceQuery(NS, "default", "orders", "default", false, PageRequest.of(1, 50, 50, 200)), InstanceViewMode.CLIENT_MERGED);
         assertThat(page.total()).isEqualTo(2L);
         assertThat(page.items()).extracting(InstanceView::host).containsExactly("10.0.0.1", "10.0.0.2");
 
@@ -190,8 +224,7 @@ class AdminPortAdaptersTest {
         assertThat(cpOnly.sourceNodeId()).isEmpty();
 
         // 即使误传 includeTombstones=true，合并视图也不输出墓碑。
-        PageResult<InstanceView> withTombstones = adapter.list(new InstanceQuery(NS, "orders", "default", true,
-                PageRequest.of(1, 50, 50, 200)), InstanceViewMode.CLIENT_MERGED);
+        PageResult<InstanceView> withTombstones = adapter.list(new InstanceQuery(NS, "default", "orders", "default", true, PageRequest.of(1, 50, 50, 200)), InstanceViewMode.CLIENT_MERGED);
         assertThat(withTombstones.total()).isEqualTo(2L);
         assertThat(withTombstones.items()).extracting(InstanceView::host).doesNotContain("10.0.0.9");
 
@@ -216,8 +249,7 @@ class AdminPortAdaptersTest {
         String sessionId = registerBaseApInstances();
         AdminInstanceQueryAdapter adapter = new AdminInstanceQueryAdapter(engine, null, clock);
 
-        PageResult<InstanceView> aliveOnly = adapter.list(new InstanceQuery(NS, "orders", "default", false,
-                PageRequest.of(1, 50, 50, 200)), InstanceViewMode.INTERNAL_DEBUG);
+        PageResult<InstanceView> aliveOnly = adapter.list(new InstanceQuery(NS, "default", "orders", "default", false, PageRequest.of(1, 50, 50, 200)), InstanceViewMode.INTERNAL_DEBUG);
         assertThat(aliveOnly.total()).isEqualTo(1L);
         InstanceView internal = aliveOnly.items().get(0);
         assertThat(internal.host()).isEqualTo("10.0.0.1");
@@ -239,8 +271,7 @@ class AdminPortAdaptersTest {
         assertThat(internal.deleteReason()).isEmpty();
         assertThat(internal.viewMode()).isEqualTo(InstanceViewMode.INTERNAL_DEBUG.name());
 
-        PageResult<InstanceView> withTombstones = adapter.list(new InstanceQuery(NS, "orders", "default", true,
-                PageRequest.of(1, 50, 50, 200)), InstanceViewMode.INTERNAL_DEBUG);
+        PageResult<InstanceView> withTombstones = adapter.list(new InstanceQuery(NS, "default", "orders", "default", true, PageRequest.of(1, 50, 50, 200)), InstanceViewMode.INTERNAL_DEBUG);
         assertThat(withTombstones.total()).isEqualTo(2L);
         assertThat(withTombstones.items()).extracting(InstanceView::host)
                 .containsExactly("10.0.0.1", "10.0.0.9");
@@ -258,8 +289,7 @@ class AdminPortAdaptersTest {
                 InstanceViewMode.INTERNAL_DEBUG);
         assertThat(describedTombstone).isNotNull();
         assertThat(describedTombstone.deleted()).isTrue();
-        assertThat(adapter.list(new InstanceQuery(NS, "payments", "default", false,
-                PageRequest.of(1, 50, 50, 200)), InstanceViewMode.INTERNAL_DEBUG).total()).isEqualTo(0L);
+        assertThat(adapter.list(new InstanceQuery(NS, "default", "payments", "default", false, PageRequest.of(1, 50, 50, 200)), InstanceViewMode.INTERNAL_DEBUG).total()).isEqualTo(0L);
         // 查询不存在的服务不创建 AP 状态。
         assertThat(engine.serviceKeys()).containsExactly(ORDERS);
     }
@@ -358,9 +388,9 @@ class AdminPortAdaptersTest {
         apMetadata.put("tier", "ap");
         apMetadata.put("keep", "yes");
         engine.register(session.sessionId(), InstanceRegistration.of(ORDERS, "10.0.0.1", 8080,
-                apMetadata, "http", "ap-zone", "ap-region", "1.0.0"));
+                apMetadata, "http", "ap-zone", "ap-region", "1.0.0", "default"));
         engine.register(session.sessionId(), InstanceRegistration.of(ORDERS, "10.0.0.9", 8080,
-                Collections.<String, String>emptyMap(), "http", "ap-zone", "ap-region", "1.0.0"));
+                Collections.<String, String>emptyMap(), "http", "ap-zone", "ap-region", "1.0.0", "default"));
         InstanceRecord tombstone = engine.deregister(session.sessionId(), InstanceKey.of(ORDERS, "10.0.0.9", 8080));
         assertThat(tombstone).isNotNull();
         assertThat(tombstone.deleted()).isTrue();
@@ -375,27 +405,27 @@ class AdminPortAdaptersTest {
      * @return 不可变 CP 视图状态
      */
     private static CpViewState cpState() {
-        CpServiceKey cpOrders = CpServiceKey.of(NS, "orders", "");
+        CpServiceKey cpOrders = CpServiceKey.of(NS, "default", "orders");
         Map<CpInstanceKey, PersistentInstance> orderInstances = new HashMap<CpInstanceKey, PersistentInstance>();
         CpInstanceKey order1Key = CpInstanceKey.of(cpOrders, "10.0.0.1", 8080);
         orderInstances.put(order1Key, PersistentInstance.of(order1Key,
                 PersistentInstanceSpec.of("cp-orders-1", true, 50,
-                        Collections.singletonMap("tier", "gold"), "https", "cp-zone", "cp-region", "2.0.0"),
+                        Collections.singletonMap("tier", "gold"), "https", "cp-zone", "cp-region", "2.0.0", "default"),
                 "rv-1", 900L));
         CpInstanceKey order2Key = CpInstanceKey.of(cpOrders, "10.0.0.2", 8080);
         orderInstances.put(order2Key, PersistentInstance.of(order2Key,
                 PersistentInstanceSpec.of("cp-orders-2", true, 0,
-                        Collections.<String, String>emptyMap(), "http", "cp-zone", "cp-region", "2.0.0"),
+                        Collections.<String, String>emptyMap(), "http", "cp-zone", "cp-region", "2.0.0", "default"),
                 "rv-2", 900L));
         CpServiceProjection ordersProjection = CpServiceProjection.of(cpOrders, 42L, orderInstances,
                 ServicePolicy.of(cpOrders, 20, Collections.<String, String>emptyMap(), 500L), null, null);
 
-        CpServiceKey cpPayments = CpServiceKey.of(NS, "payments", "");
+        CpServiceKey cpPayments = CpServiceKey.of(NS, "default", "payments");
         Map<CpInstanceKey, PersistentInstance> paymentInstances = new HashMap<CpInstanceKey, PersistentInstance>();
         CpInstanceKey paymentKey = CpInstanceKey.of(cpPayments, "10.0.0.3", 9090);
         paymentInstances.put(paymentKey, PersistentInstance.of(paymentKey,
                 PersistentInstanceSpec.of("cp-payments-1", true, 7,
-                        Collections.<String, String>emptyMap(), "http", "zone-p", "region-p", "1.0.0"),
+                        Collections.<String, String>emptyMap(), "http", "zone-p", "region-p", "1.0.0", "default"),
                 "rv-3", 900L));
         CpServiceProjection paymentsProjection = CpServiceProjection.of(cpPayments, 55L, paymentInstances,
                 null, null, null);

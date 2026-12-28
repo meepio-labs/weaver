@@ -74,7 +74,7 @@ bash weaver-demo/bin/run-provider.sh --instances 2 --duration-seconds 30
 bash weaver-demo/bin/run-consumer.sh --duration-seconds 15
 ```
 
-可用参数：`--endpoint`、`--namespace`、`--service`、`--cluster`、`--duration-seconds`、`--client-id`、`--cache-dir`（可选开启 SDK 本地磁盘缓存），`--help` 查看完整说明。
+可用参数：`--endpoint`、`--namespace`、`--group`、`--service`、`--duration-seconds`、`--client-id`、`--cache-dir`（可选开启 SDK 本地磁盘缓存），`--help` 查看完整说明；订阅视图包含服务全部 cluster 的实例（可在打印结果中查看实例 cluster）。
 
 Consumer 会先输出一次主动拉取快照与本地缓存视图，然后持续打印推送变更。
 

@@ -317,7 +317,7 @@ func startFakeServer(t *testing.T, fake *fakeDiscoveryServer) string {
 }
 
 func testServiceKey() *weaverv1.ServiceKey {
-	return &weaverv1.ServiceKey{Namespace: "default", ServiceName: "orders", Cluster: "default"}
+	return &weaverv1.ServiceKey{Namespace: "default", Group: "default", ServiceName: "orders"}
 }
 
 func testSnapshotView(key *weaverv1.ServiceKey) *weaverv1.ServiceView {

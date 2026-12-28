@@ -31,7 +31,7 @@ class ApServiceCatalogSourceTest {
         InstanceRegistration registration = InstanceFixtures.registration(service, "10.0.0.1", 8080);
         engine.register(session.sessionId(), registration);
 
-        ServiceRef ref = ServiceRef.of("default", "orders", "default");
+        ServiceRef ref = ServiceRef.of("default", "default", "orders");
         assertThat(source.serviceRefs()).containsExactly(ref);
         assertThat(source.apRev(ref)).isEqualTo(engine.apRev(service)).isPositive();
     }
@@ -39,6 +39,6 @@ class ApServiceCatalogSourceTest {
     /** 不存在的服务 apRev 返回 0，不抛异常。 */
     @Test
     void returnsZeroForUnknownService() {
-        assertThat(source.apRev(ServiceRef.of("default", "missing"))).isZero();
+        assertThat(source.apRev(ServiceRef.of("default", "default", "missing"))).isZero();
     }
 }

@@ -134,7 +134,7 @@ class DiscoveryServiceImplCpTest {
 
         RecordingObserver<CpReadResponse> out = new RecordingObserver<CpReadResponse>();
         service.cpRead(CpReadRequest.newBuilder()
-                .setQuery("service/prod/orders")
+                .setQuery("service/prod/orders/default")
                 .setConsistency(ConsistencyMode.LOCAL_CACHE)
                 .setProtocolVersion(1)
                 .build(), out);
@@ -147,7 +147,7 @@ class DiscoveryServiceImplCpTest {
         assertThat(response.getCpRev()).isEqualTo(33L);
         assertThat(response.getServedConsistency()).isEqualTo(ConsistencyMode.READ_INDEX);
 
-        assertThat(cp.lastRead.query()).isEqualTo("service/prod/orders");
+        assertThat(cp.lastRead.query()).isEqualTo("service/prod/orders/default");
         assertThat(cp.lastRead.consistency()).isEqualTo(ConsistencyLevel.LOCAL_CACHE_READ);
     }
 
@@ -155,8 +155,8 @@ class DiscoveryServiceImplCpTest {
     @Test
     void listServicesMapsEntriesAndNextToken() {
         cp.listServicesPage = ListServicesPage.of(Arrays.asList(
-                ServiceListEntry.of(ServiceRef.of("prod", "orders", "default"), 5L, 0L),
-                ServiceListEntry.of(ServiceRef.of("prod", "pay", ""), 0L, 21L)), "next-token");
+                ServiceListEntry.of(ServiceRef.of("prod", "default", "orders"), 5L, 0L),
+                ServiceListEntry.of(ServiceRef.of("prod", "default", "pay"), 0L, 21L)), "next-token");
 
         RecordingObserver<ListServicesResponse> out = new RecordingObserver<ListServicesResponse>();
         service.listServices(ListServicesRequest.newBuilder()
@@ -174,7 +174,7 @@ class DiscoveryServiceImplCpTest {
         assertThat(response.getServices(0).getServiceKey().getServiceName()).isEqualTo("orders");
         assertThat(response.getServices(0).getApRev()).isEqualTo(5L);
         assertThat(response.getServices(0).getCpRev()).isEqualTo(0L);
-        assertThat(response.getServices(1).getServiceKey().getCluster()).isEqualTo("default");
+        assertThat(response.getServices(1).getServiceKey().getGroup()).isEqualTo("default");
         assertThat(response.getServices(1).getCpRev()).isEqualTo(21L);
 
         assertThat(cp.lastListQuery.namespace()).isEqualTo("prod");

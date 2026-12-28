@@ -14,6 +14,7 @@ import com.meepio.middleware.weaver.ap.model.instance.Durability;
 import com.meepio.middleware.weaver.ap.model.instance.EventVersion;
 import com.meepio.middleware.weaver.ap.model.instance.InstanceKey;
 import com.meepio.middleware.weaver.ap.model.instance.InstanceRecord;
+import com.meepio.middleware.weaver.ap.model.instance.InstanceRegistration;
 import com.meepio.middleware.weaver.ap.model.instance.ServiceKey;
 import com.meepio.middleware.weaver.ap.model.snapshot.InternalApSnapshot;
 import com.meepio.middleware.weaver.ap.sync.api.EpochAnnounceAck;
@@ -250,6 +251,7 @@ public final class ClusterProtoMapper {
                         .setZone(record.zone())
                         .setRegion(record.region())
                         .setVersion(record.version())
+                        .setCluster(record.cluster())
                         .setEventVersion(toProto(record.eventVersion()))
                         .setCreatedAtMs(record.createdAtMs())
                         .setDeleteReason(toProto(record.deleteReason()));
@@ -282,7 +284,7 @@ public final class ClusterProtoMapper {
         Map<String, String> metadata = new LinkedHashMap<String, String>(record.getMetadataMap());
         return InstanceRecord.restore(key, instanceId, sourceNodeId, record.getEpoch(), record.getSeq(),
                 record.getSessionId(), fromProto(record.getDurability()), metadata, record.getProtocol(),
-                record.getZone(), record.getRegion(), record.getVersion(), eventVersion,
+                record.getZone(), record.getRegion(), record.getVersion(), record.getCluster(), eventVersion,
                 record.getCreatedAtMs(), deleted, fromProto(record.getDeleteReason()));
     }
 
@@ -333,7 +335,7 @@ public final class ClusterProtoMapper {
             DeleteReason reason = fromProto(event.getDeleteReason());
             record = InstanceRecord.restore(key, sourceNodeId + ":" + event.getEpoch() + ":" + event.getSeq(),
                     sourceNodeId, event.getEpoch(), event.getSeq(), event.getSessionId(), Durability.EPHEMERAL,
-                    Collections.<String, String>emptyMap(), "", "", "", "", version,
+                    Collections.<String, String>emptyMap(), "", "", "", "", InstanceRegistration.DEFAULT_CLUSTER, version,
                     event.getCreatedAtMs(), deleted, reason);
         }
         return ChangeEvent.forRecord(sourceNodeId, event.getEpoch(), event.getSeq(), changeType, record);
@@ -463,7 +465,7 @@ public final class ClusterProtoMapper {
         DeleteReason reason = fromProto(entry.getDeleteReason());
         return InstanceRecord.restore(key, sourceNodeId + ":" + entry.getEpoch() + ":" + entry.getSeq(),
                 sourceNodeId, entry.getEpoch(), entry.getSeq(), "", Durability.EPHEMERAL,
-                Collections.<String, String>emptyMap(), "", "", "", "", version,
+                Collections.<String, String>emptyMap(), "", "", "", "", InstanceRegistration.DEFAULT_CLUSTER, version,
                 entry.getLogTimeMs(), deleted, reason);
     }
 

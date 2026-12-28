@@ -1,5 +1,6 @@
 package com.meepio.middleware.weaver.sdk.view;
 
+
 import com.meepio.middleware.weaver.foundation.version.ViewVersion;
 import com.meepio.middleware.weaver.proto.InstanceView;
 import com.meepio.middleware.weaver.proto.ServiceKey;
@@ -180,7 +181,7 @@ public final class ServiceViewSnapshot {
     @Override
     public String toString() {
         return "ServiceViewSnapshot{service=" + view.getServiceKey().getNamespace() + "/"
-                + view.getServiceKey().getServiceName() + "/" + view.getServiceKey().getCluster()
+                + view.getServiceKey().getGroup() + "/" + view.getServiceKey().getServiceName()
                 + ", version=" + version + ", instances=" + view.getInstancesCount()
                 + ", source=" + source + ", stale=" + isStale() + "}";
     }

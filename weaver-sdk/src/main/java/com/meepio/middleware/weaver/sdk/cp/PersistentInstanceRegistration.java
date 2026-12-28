@@ -16,8 +16,9 @@ import java.util.TreeMap;
  *
  * <p>字段约定：</p>
  * <ul>
- *   <li>{@code serviceKey}：namespace / serviceName / cluster 均必填（与 AP SDK 一致；默认集群写
- *       {@code default}）；</li>
+ *   <li>{@code serviceKey}：namespace / group / serviceName 均必填（group 必须显式携带）；</li>
+ *   <li>{@code cluster}：实例所属集群，必填非空（默认集群写 {@code default}）；cluster 是实例属性，
+ *       不属于服务键；</li>
  *   <li>{@code host} / {@code port}：实例端点，port 范围 1..65535；</li>
  *   <li>{@code instanceId}：实例稳定标识，必填非空（用于 Weaver CP 模型与合并视图）；</li>
  *   <li>{@code weight}：非负整数；0 表示“未显式配置”，Weaver 视图回落到服务策略默认权重；</li>
@@ -27,7 +28,7 @@ import java.util.TreeMap;
  * <p>线程安全：构造后不可变，可跨线程安全共享。</p>
  */
 public final class PersistentInstanceRegistration {
-    /** 服务键（namespace/serviceName/cluster 均非空）。 */
+    /** 服务键（namespace/group/serviceName 均非空）。 */
     private final ServiceKey serviceKey;
     /** 主机地址（非空）。 */
     private final String host;
@@ -49,6 +50,8 @@ public final class PersistentInstanceRegistration {
     private final String region;
     /** 实例版本（空串表示未指定）。 */
     private final String version;
+    /** 实例所属集群（必填非空）。 */
+    private final String cluster;
 
     private PersistentInstanceRegistration(Builder builder) {
         SdkKeys.validateServiceKey(builder.serviceKey);
@@ -69,6 +72,7 @@ public final class PersistentInstanceRegistration {
         this.zone = nullToEmpty(builder.zone);
         this.region = nullToEmpty(builder.region);
         this.version = nullToEmpty(builder.version);
+        this.cluster = requireNonEmpty(trim(builder.cluster), "cluster");
     }
 
     /**
@@ -135,10 +139,16 @@ public final class PersistentInstanceRegistration {
         return version;
     }
 
+    /** @return 实例所属集群 */
+    public String cluster() {
+        return cluster;
+    }
+
     /**
      * {@link PersistentInstanceRegistration} 可变构造器。
      *
-     * <p>默认值：{@code enabled=true}、{@code weight=0}、metadata 空、protocol/zone/region/version 空串。</p>
+     * <p>默认值：{@code enabled=true}、{@code weight=0}、metadata 空、protocol/zone/region/version 空串；
+     * {@code cluster} 必填。</p>
      */
     public static final class Builder {
         /** 服务键（必填）。 */
@@ -163,6 +173,8 @@ public final class PersistentInstanceRegistration {
         private String region = "";
         /** 实例版本，默认空串。 */
         private String version = "";
+        /** 实例所属集群（必填）。 */
+        private String cluster;
 
         private Builder() {
         }
@@ -230,6 +242,12 @@ public final class PersistentInstanceRegistration {
         /** 设置实例版本，默认空串。 */
         public Builder version(String version) {
             this.version = version;
+            return this;
+        }
+
+        /** 设置实例所属集群（必填，如 default、blue、green）。 */
+        public Builder cluster(String cluster) {
+            this.cluster = cluster;
             return this;
         }
 

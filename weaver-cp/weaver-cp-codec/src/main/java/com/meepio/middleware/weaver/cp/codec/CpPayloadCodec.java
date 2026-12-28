@@ -27,6 +27,9 @@ import java.util.Map;
  * 可直接作为 Raft 日志条目载荷与幂等 {@code requestHash} 的计算输入。
  * 所有解码失败统一抛出 {@link IllegalArgumentException}，由状态机转换为
  * 全副本一致的 {@code INVALID_ARGUMENT} 业务结果，避免解析异常导致状态分叉。</p>
+ *
+ * <p>服务键字段布局：namespace、serviceName、group（group 必填非空）。
+ * cluster 已下沉为实例属性（编码在实例属性中）。当前版本不做旧格式兼容，直接按新字段布局确定性编码。</p>
  */
 public final class CpPayloadCodec {
     private CpPayloadCodec() {
@@ -124,7 +127,7 @@ public final class CpPayloadCodec {
     }
 
     /**
-     * 编码持久实例写入载荷：服务键、实例键（host/port）、实例属性（含有序元数据）。
+     * 编码持久实例写入载荷：服务键（四字段）、实例键（host/port）、实例属性（含有序元数据）。
      *
      * @param payload 载荷
      * @return 确定性字节
@@ -151,7 +154,7 @@ public final class CpPayloadCodec {
     }
 
     /**
-     * 编码持久实例删除载荷：服务键 + host + port。
+     * 编码持久实例删除载荷：服务键（四字段）+ host + port。
      *
      * @param payload 载荷
      * @return 确定性字节
@@ -175,7 +178,7 @@ public final class CpPayloadCodec {
     }
 
     /**
-     * 编码服务策略写入载荷：服务键、默认权重、有序属性 Map。
+     * 编码服务策略写入载荷：服务键（四字段）、默认权重、有序属性 Map。
      *
      * @param payload 载荷
      * @return 确定性字节
@@ -257,7 +260,7 @@ public final class CpPayloadCodec {
     }
 
     /**
-     * 编码服务级探测策略写入载荷：服务键、启用开关、探测类型、路径、端口、gRPC 服务名、
+     * 编码服务级探测策略写入载荷：服务键（四字段）、启用开关、探测类型、路径、端口、gRPC 服务名、
      * 间隔/超时与成功/失败阈值。
      *
      * @param payload 载荷，不能为空
@@ -297,22 +300,22 @@ public final class CpPayloadCodec {
         });
     }
 
-    /** 写入服务键三字段（namespace、serviceName、cluster），作为实例键/策略键的公共前缀。 */
+    /** 写入服务键三字段（namespace、serviceName、group），group 必填非空。 */
     private static void writeServiceKey(DataOutputStream out, CpServiceKey key) throws IOException {
         CpBinaryIO.writeRequiredString(out, key.namespace(), "namespace");
         CpBinaryIO.writeRequiredString(out, key.serviceName(), "serviceName");
-        CpBinaryIO.writeRequiredString(out, key.cluster(), "cluster");
+        CpBinaryIO.writeRequiredString(out, key.group(), "group");
     }
 
     /** 读取服务键三字段并还原 {@link CpServiceKey}。 */
     private static CpServiceKey readServiceKey(DataInputStream in) throws IOException {
         String namespace = CpBinaryIO.readRequiredString(in, "namespace");
         String serviceName = CpBinaryIO.readRequiredString(in, "serviceName");
-        String cluster = CpBinaryIO.readRequiredString(in, "cluster");
-        return CpServiceKey.of(namespace, serviceName, cluster);
+        String group = CpBinaryIO.readRequiredString(in, "group");
+        return CpServiceKey.of(namespace, group, serviceName);
     }
 
-    /** 写入实例属性全部字段：instanceId、enabled、weight、metadata、protocol、zone、region、version。 */
+    /** 写入实例属性全部字段：instanceId、enabled、weight、metadata、protocol、zone、region、version、cluster。 */
     private static void writeInstanceSpec(DataOutputStream out, PersistentInstanceSpec spec) throws IOException {
         CpBinaryIO.writeRequiredString(out, spec.instanceId(), "instanceId");
         out.writeBoolean(spec.enabled());
@@ -322,6 +325,7 @@ public final class CpPayloadCodec {
         CpBinaryIO.writeRequiredString(out, spec.zone(), "zone");
         CpBinaryIO.writeRequiredString(out, spec.region(), "region");
         CpBinaryIO.writeRequiredString(out, spec.version(), "version");
+        CpBinaryIO.writeRequiredString(out, spec.cluster(), "cluster");
     }
 
     /** 读取实例属性全部字段并还原 {@link PersistentInstanceSpec}。 */
@@ -334,6 +338,8 @@ public final class CpPayloadCodec {
         String zone = CpBinaryIO.readRequiredString(in, "zone");
         String region = CpBinaryIO.readRequiredString(in, "region");
         String version = CpBinaryIO.readRequiredString(in, "version");
-        return PersistentInstanceSpec.of(instanceId, enabled, weight, metadata, protocol, zone, region, version);
+        String cluster = CpBinaryIO.readRequiredString(in, "cluster");
+        return PersistentInstanceSpec.of(instanceId, enabled, weight, metadata, protocol, zone, region, version,
+                cluster);
     }
 }

@@ -47,8 +47,8 @@ public final class ServiceDigestCalculator {
     public static String digest(InternalApSnapshot snapshot) {
         StringBuilder canonical = new StringBuilder(256);
         ServiceKey serviceKey = snapshot.serviceKey();
-        appendField(canonical, "service", serviceKey.namespace() + "/" + serviceKey.serviceName()
-                + "/" + serviceKey.cluster());
+        // ServiceKey.toString() 在默认 group 时保持历史格式（摘要不变），非默认 group 追加 #group 参与摘要。
+        appendField(canonical, "service", serviceKey.toString());
         // 实例记录：按 InstanceKey 字典序排列；字段顺序与序列化格式固定。
         List<Map.Entry<InstanceKey, InstanceRecord>> records =
                 new ArrayList<Map.Entry<InstanceKey, InstanceRecord>>(snapshot.records().entries());
@@ -90,6 +90,7 @@ public final class ServiceDigestCalculator {
         appendField(sb, record.zone());
         appendField(sb, record.region());
         appendField(sb, record.version());
+        appendField(sb, record.cluster());
         appendField(sb, String.valueOf(record.eventVersion().physicalMs()));
         appendField(sb, String.valueOf(record.eventVersion().logical()));
         appendField(sb, record.eventVersion().sourceNodeId());

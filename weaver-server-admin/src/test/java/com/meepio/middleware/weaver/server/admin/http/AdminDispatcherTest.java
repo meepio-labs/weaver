@@ -53,7 +53,7 @@ class AdminDispatcherTest {
     /** 管理 API 固定前缀。 */
     private static final String BASE = "/weaver/admin/v1";
     /** 测试用服务标识。 */
-    private static final ServiceId SERVICE = ServiceId.of("ns", "svc", "default");
+    private static final ServiceId SERVICE = ServiceId.of("ns", "default", "svc");
 
     /** Fake 领域端口。 */
     private final FakeBackend backend = new FakeBackend();
@@ -129,6 +129,7 @@ class AdminDispatcherTest {
         ObjectNode payload = body.putObject("payload");
         payload.put("namespace", "ns");
         payload.put("serviceName", "svc");
+        payload.put("group", "default");
         payload.put("cluster", "default");
         payload.put("host", "10.0.0.1");
         payload.put("port", 8080);
@@ -142,6 +143,7 @@ class AdminDispatcherTest {
         ObjectNode service = body.putObject("service");
         service.put("namespace", "ns");
         service.put("serviceName", "svc");
+        service.put("group", "default");
         service.put("cluster", "default");
         body.put("reason", "manual check");
         return body;
@@ -275,11 +277,21 @@ class AdminDispatcherTest {
         backend.serviceSummary = null;
         AdminDispatcher dispatcher = defaultDispatcher();
         AdminHttpResponse response = dispatcher.handle(AdminTestFixtures.request(
-                "GET", BASE + "/services/ns/svc/default", null, VIEWER_TOKEN, null, "req-desc", 1_000L));
+                "GET", BASE + "/services/ns/svc", null, VIEWER_TOKEN, null, "req-desc", 1_000L));
 
         assertThat(response.code()).isEqualTo(ErrorCode.NOT_FOUND);
         assertThat(response.status()).isEqualTo(404);
         assertThat(backend.lastDescribedService).isEqualTo(SERVICE);
+    }
+
+    /** 服务标识接口必须显式携带 group 查询参数，缺失返回 400 INVALID_ARGUMENT。 */
+    @Test
+    void serviceEndpointsRequireExplicitGroupQueryParameter() {
+        AdminDispatcher dispatcher = defaultDispatcher();
+        AdminHttpResponse response = dispatcher.handle(AdminTestFixtures.requestWithoutGroup(
+                "GET", BASE + "/services/ns/svc", null, VIEWER_TOKEN, null, "req-no-group", 1_000L));
+        assertThat(response.code()).isEqualTo(ErrorCode.INVALID_ARGUMENT);
+        assertThat(response.status()).isEqualTo(400);
     }
 
     /** 业务合并视图必须隐藏内部账本字段与墓碑字段。 */
@@ -290,7 +302,7 @@ class AdminDispatcherTest {
         AdminDispatcher dispatcher = defaultDispatcher();
 
         AdminHttpResponse response = dispatcher.handle(AdminTestFixtures.request(
-                "GET", BASE + "/services/ns/svc/default/instances", "view=merged",
+                "GET", BASE + "/services/ns/svc/instances", "view=merged",
                 VIEWER_TOKEN, null, "req-inst-merged", 1_000L));
 
         assertThat(response.code()).isEqualTo(ErrorCode.OK);
@@ -314,7 +326,7 @@ class AdminDispatcherTest {
         AdminDispatcher dispatcher = defaultDispatcher();
 
         AdminHttpResponse response = dispatcher.handle(AdminTestFixtures.request(
-                "GET", BASE + "/services/ns/svc/default/instances",
+                "GET", BASE + "/services/ns/svc/instances",
                 "view=internal&includeTombstones=true", VIEWER_TOKEN, null, "req-inst-debug", 1_000L));
 
         assertThat(response.code()).isEqualTo(ErrorCode.OK);
@@ -333,7 +345,7 @@ class AdminDispatcherTest {
     void includeTombstonesRejectedForMergedView() {
         AdminDispatcher dispatcher = defaultDispatcher();
         AdminHttpResponse response = dispatcher.handle(AdminTestFixtures.request(
-                "GET", BASE + "/services/ns/svc/default/instances", "includeTombstones=true",
+                "GET", BASE + "/services/ns/svc/instances", "includeTombstones=true",
                 VIEWER_TOKEN, null, "req-inst-bad", 1_000L));
 
         assertThat(response.code()).isEqualTo(ErrorCode.INVALID_ARGUMENT);
@@ -346,18 +358,18 @@ class AdminDispatcherTest {
     void describeInstanceValidatesPortAndMode() {
         AdminDispatcher dispatcher = defaultDispatcher();
         AdminHttpResponse badPort = dispatcher.handle(AdminTestFixtures.request(
-                "GET", BASE + "/services/ns/svc/default/instances/10.0.0.1/notaport", "view=merged",
+                "GET", BASE + "/services/ns/svc/instances/10.0.0.1/notaport", "view=merged",
                 VIEWER_TOKEN, null, "req-inst-port", 1_000L));
         assertThat(badPort.code()).isEqualTo(ErrorCode.INVALID_ARGUMENT);
 
         AdminHttpResponse badView = dispatcher.handle(AdminTestFixtures.request(
-                "GET", BASE + "/services/ns/svc/default/instances/10.0.0.1/8080", "view=weird",
+                "GET", BASE + "/services/ns/svc/instances/10.0.0.1/8080", "view=weird",
                 VIEWER_TOKEN, null, "req-inst-view", 1_000L));
         assertThat(badView.code()).isEqualTo(ErrorCode.INVALID_ARGUMENT);
 
         backend.instanceView = FakeBackend.sampleInstance(SERVICE);
         AdminHttpResponse ok = dispatcher.handle(AdminTestFixtures.request(
-                "GET", BASE + "/services/ns/svc/default/instances/10.0.0.1/8080", "view=debug",
+                "GET", BASE + "/services/ns/svc/instances/10.0.0.1/8080", "view=debug",
                 VIEWER_TOKEN, null, "req-inst-ok", 1_000L));
         assertThat(ok.code()).isEqualTo(ErrorCode.OK);
         assertThat(backend.lastInstanceDescribeHost).isEqualTo("10.0.0.1");
@@ -414,7 +426,7 @@ class AdminDispatcherTest {
         assertThat(record.principalId()).isEqualTo("operator");
         assertThat(record.role()).isEqualTo("OPERATOR");
         assertThat(record.action()).isEqualTo("cp.write");
-        assertThat(record.target()).isEqualTo("ns/svc/default");
+        assertThat(record.target()).isEqualTo("ns/default/svc");
         assertThat(record.reason()).isEqualTo("add node");
         assertThat(record.confirm()).isFalse();
         assertThat(record.errorCode()).isEqualTo("OK");
@@ -639,7 +651,7 @@ class AdminDispatcherTest {
         AdminAuditRecord successRecord = auditLog.latest(1).get(0);
         assertThat(successRecord.outcome()).isEqualTo(AdminAuditRecord.Outcome.SUCCESS);
         assertThat(successRecord.action()).isEqualTo("sync.digest-check");
-        assertThat(successRecord.target()).isEqualTo("ns/svc/default");
+        assertThat(successRecord.target()).isEqualTo("ns/default/svc");
 
         backend.syncActionResult = new SyncActionResult("snapshot-sync", SERVICE, false, 0, "busy");
         AdminHttpResponse rejected = dispatcher.handle(AdminTestFixtures.request(
@@ -736,7 +748,7 @@ class AdminDispatcherTest {
                 .isEqualTo("LIVE");
 
         AdminHttpResponse syncDetail = dispatcher.handle(AdminTestFixtures.request(
-                "GET", BASE + "/sync/status/node-a/ns/svc/default", null,
+                "GET", BASE + "/sync/status/node-a/ns/svc", null,
                 VIEWER_TOKEN, null, "r9", 1_000L));
         assertThat(envelope(syncDetail).get("data").get("sourceNodeId").asText()).isEqualTo("node-a");
 

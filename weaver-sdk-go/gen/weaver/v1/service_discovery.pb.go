@@ -597,11 +597,16 @@ func (DeleteReason) EnumDescriptor() ([]byte, []int) {
 	return file_service_discovery_proto_rawDescGZIP(), []int{9}
 }
 
+// 服务唯一标识：namespace + group + service_name。
+// group 为必填逻辑分组/别名（如 default、gray、tenant-a）；服务端/SDK 要求非空，
+// 不做缺省填充（默认分组也需显式传 "default"）；AP/CP/管理面都以三元组作为服务隔离边界。
+// cluster 不再是服务键的一部分：它下沉为实例级属性（InstanceRegistration/InstanceView/InstanceRecord），
+// 同一服务可包含多个 cluster 的实例，消费者可在订阅/拉取时按 cluster 做可选过滤。
 type ServiceKey struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Namespace     string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
 	ServiceName   string                 `protobuf:"bytes,2,opt,name=service_name,json=serviceName,proto3" json:"service_name,omitempty"`
-	Cluster       string                 `protobuf:"bytes,3,opt,name=cluster,proto3" json:"cluster,omitempty"`
+	Group         string                 `protobuf:"bytes,3,opt,name=group,proto3" json:"group,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -650,9 +655,9 @@ func (x *ServiceKey) GetServiceName() string {
 	return ""
 }
 
-func (x *ServiceKey) GetCluster() string {
+func (x *ServiceKey) GetGroup() string {
 	if x != nil {
-		return x.Cluster
+		return x.Group
 	}
 	return ""
 }
@@ -718,15 +723,17 @@ func (x *InstanceKey) GetPort() int32 {
 }
 
 type InstanceRegistration struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ServiceKey    *ServiceKey            `protobuf:"bytes,1,opt,name=service_key,json=serviceKey,proto3" json:"service_key,omitempty"`
-	Host          string                 `protobuf:"bytes,2,opt,name=host,proto3" json:"host,omitempty"`
-	Port          int32                  `protobuf:"varint,3,opt,name=port,proto3" json:"port,omitempty"`
-	Metadata      map[string]string      `protobuf:"bytes,4,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Protocol      string                 `protobuf:"bytes,5,opt,name=protocol,proto3" json:"protocol,omitempty"`
-	Zone          string                 `protobuf:"bytes,6,opt,name=zone,proto3" json:"zone,omitempty"`
-	Region        string                 `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
-	Version       string                 `protobuf:"bytes,8,opt,name=version,proto3" json:"version,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	ServiceKey *ServiceKey            `protobuf:"bytes,1,opt,name=service_key,json=serviceKey,proto3" json:"service_key,omitempty"`
+	Host       string                 `protobuf:"bytes,2,opt,name=host,proto3" json:"host,omitempty"`
+	Port       int32                  `protobuf:"varint,3,opt,name=port,proto3" json:"port,omitempty"`
+	Metadata   map[string]string      `protobuf:"bytes,4,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Protocol   string                 `protobuf:"bytes,5,opt,name=protocol,proto3" json:"protocol,omitempty"`
+	Zone       string                 `protobuf:"bytes,6,opt,name=zone,proto3" json:"zone,omitempty"`
+	Region     string                 `protobuf:"bytes,7,opt,name=region,proto3" json:"region,omitempty"`
+	Version    string                 `protobuf:"bytes,8,opt,name=version,proto3" json:"version,omitempty"`
+	// 实例所属集群（必填非空，如 default、blue、green），属于实例属性而非服务键。
+	Cluster       string `protobuf:"bytes,9,opt,name=cluster,proto3" json:"cluster,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -817,6 +824,13 @@ func (x *InstanceRegistration) GetVersion() string {
 	return ""
 }
 
+func (x *InstanceRegistration) GetCluster() string {
+	if x != nil {
+		return x.Cluster
+	}
+	return ""
+}
+
 type InstanceView struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Key            *InstanceKey           `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
@@ -831,8 +845,10 @@ type InstanceView struct {
 	Region         string                 `protobuf:"bytes,10,opt,name=region,proto3" json:"region,omitempty"`
 	Version        string                 `protobuf:"bytes,11,opt,name=version,proto3" json:"version,omitempty"`
 	EphemeralAlive bool                   `protobuf:"varint,12,opt,name=ephemeral_alive,json=ephemeralAlive,proto3" json:"ephemeral_alive,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// 实例所属集群（非空）。
+	Cluster       string `protobuf:"bytes,13,opt,name=cluster,proto3" json:"cluster,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *InstanceView) Reset() {
@@ -947,6 +963,13 @@ func (x *InstanceView) GetEphemeralAlive() bool {
 		return x.EphemeralAlive
 	}
 	return false
+}
+
+func (x *InstanceView) GetCluster() string {
+	if x != nil {
+		return x.Cluster
+	}
+	return ""
 }
 
 // CP policy projection (reserved; populated in M2).
@@ -2054,8 +2077,10 @@ type SubscribeRequest struct {
 	ClientId        string                 `protobuf:"bytes,4,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	KnownApRev      uint64                 `protobuf:"varint,5,opt,name=known_ap_rev,json=knownApRev,proto3" json:"known_ap_rev,omitempty"`
 	KnownCpRev      uint64                 `protobuf:"varint,6,opt,name=known_cp_rev,json=knownCpRev,proto3" json:"known_cp_rev,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// 可选集群过滤：非空时只下发该 cluster 的实例，空串表示不按 cluster 过滤（全部集群）。
+	Cluster       string `protobuf:"bytes,7,opt,name=cluster,proto3" json:"cluster,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SubscribeRequest) Reset() {
@@ -2128,6 +2153,13 @@ func (x *SubscribeRequest) GetKnownCpRev() uint64 {
 		return x.KnownCpRev
 	}
 	return 0
+}
+
+func (x *SubscribeRequest) GetCluster() string {
+	if x != nil {
+		return x.Cluster
+	}
+	return ""
 }
 
 type SnapshotFrame struct {
@@ -2518,8 +2550,10 @@ type FetchServiceSnapshotRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	ServiceKey      *ServiceKey            `protobuf:"bytes,1,opt,name=service_key,json=serviceKey,proto3" json:"service_key,omitempty"`
 	ProtocolVersion uint32                 `protobuf:"varint,2,opt,name=protocol_version,json=protocolVersion,proto3" json:"protocol_version,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// 可选集群过滤：非空时只返回该 cluster 的实例，空串表示不按 cluster 过滤（全部集群）。
+	Cluster       string `protobuf:"bytes,3,opt,name=cluster,proto3" json:"cluster,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FetchServiceSnapshotRequest) Reset() {
@@ -2564,6 +2598,13 @@ func (x *FetchServiceSnapshotRequest) GetProtocolVersion() uint32 {
 		return x.ProtocolVersion
 	}
 	return 0
+}
+
+func (x *FetchServiceSnapshotRequest) GetCluster() string {
+	if x != nil {
+		return x.Cluster
+	}
+	return ""
 }
 
 type ServiceSnapshotChunk struct {
@@ -2971,11 +3012,13 @@ func (x *CpReadResponse) GetServedConsistency() ConsistencyMode {
 }
 
 type ListServicesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Namespace     string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	Prefix        string                 `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
-	PageSize      uint32                 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string                 `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Namespace string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	Prefix    string                 `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
+	PageSize  uint32                 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// 可选逻辑分组过滤（精确匹配）；空串表示不按 group 过滤。
+	Group         string `protobuf:"bytes,5,opt,name=group,proto3" json:"group,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3034,6 +3077,13 @@ func (x *ListServicesRequest) GetPageSize() uint32 {
 func (x *ListServicesRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListServicesRequest) GetGroup() string {
+	if x != nil {
+		return x.Group
 	}
 	return ""
 }
@@ -3222,6 +3272,8 @@ type InstanceRecord struct {
 	CreatedAtMs   int64                  `protobuf:"varint,14,opt,name=created_at_ms,json=createdAtMs,proto3" json:"created_at_ms,omitempty"`
 	DeleteReason  DeleteReason           `protobuf:"varint,15,opt,name=delete_reason,json=deleteReason,proto3,enum=weaver.v1.DeleteReason" json:"delete_reason,omitempty"`
 	DeleteVersion *EventVersion          `protobuf:"bytes,16,opt,name=delete_version,json=deleteVersion,proto3" json:"delete_version,omitempty"`
+	// 实例所属集群（非空）。
+	Cluster       string `protobuf:"bytes,17,opt,name=cluster,proto3" json:"cluster,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3366,6 +3418,13 @@ func (x *InstanceRecord) GetDeleteVersion() *EventVersion {
 		return x.DeleteVersion
 	}
 	return nil
+}
+
+func (x *InstanceRecord) GetCluster() string {
+	if x != nil {
+		return x.Cluster
+	}
+	return ""
 }
 
 // One entry per (source, instanceKey) in an InternalServiceSnapshot.
@@ -5056,17 +5115,17 @@ var File_service_discovery_proto protoreflect.FileDescriptor
 
 const file_service_discovery_proto_rawDesc = "" +
 	"\n" +
-	"\x17service_discovery.proto\x12\tweaver.v1\"g\n" +
+	"\x17service_discovery.proto\x12\tweaver.v1\"c\n" +
 	"\n" +
 	"ServiceKey\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12!\n" +
-	"\fservice_name\x18\x02 \x01(\tR\vserviceName\x12\x18\n" +
-	"\acluster\x18\x03 \x01(\tR\acluster\"m\n" +
+	"\fservice_name\x18\x02 \x01(\tR\vserviceName\x12\x14\n" +
+	"\x05group\x18\x03 \x01(\tR\x05group\"m\n" +
 	"\vInstanceKey\x126\n" +
 	"\vservice_key\x18\x01 \x01(\v2\x15.weaver.v1.ServiceKeyR\n" +
 	"serviceKey\x12\x12\n" +
 	"\x04host\x18\x02 \x01(\tR\x04host\x12\x12\n" +
-	"\x04port\x18\x03 \x01(\x05R\x04port\"\xe0\x02\n" +
+	"\x04port\x18\x03 \x01(\x05R\x04port\"\xfa\x02\n" +
 	"\x14InstanceRegistration\x126\n" +
 	"\vservice_key\x18\x01 \x01(\v2\x15.weaver.v1.ServiceKeyR\n" +
 	"serviceKey\x12\x12\n" +
@@ -5076,10 +5135,11 @@ const file_service_discovery_proto_rawDesc = "" +
 	"\bprotocol\x18\x05 \x01(\tR\bprotocol\x12\x12\n" +
 	"\x04zone\x18\x06 \x01(\tR\x04zone\x12\x16\n" +
 	"\x06region\x18\a \x01(\tR\x06region\x12\x18\n" +
-	"\aversion\x18\b \x01(\tR\aversion\x1a;\n" +
+	"\aversion\x18\b \x01(\tR\aversion\x12\x18\n" +
+	"\acluster\x18\t \x01(\tR\acluster\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xfe\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x98\x04\n" +
 	"\fInstanceView\x12(\n" +
 	"\x03key\x18\x01 \x01(\v2\x16.weaver.v1.InstanceKeyR\x03key\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
@@ -5096,7 +5156,8 @@ const file_service_discovery_proto_rawDesc = "" +
 	"\x06region\x18\n" +
 	" \x01(\tR\x06region\x12\x18\n" +
 	"\aversion\x18\v \x01(\tR\aversion\x12'\n" +
-	"\x0fephemeral_alive\x18\f \x01(\bR\x0eephemeralAlive\x1a;\n" +
+	"\x0fephemeral_alive\x18\f \x01(\bR\x0eephemeralAlive\x12\x18\n" +
+	"\acluster\x18\r \x01(\tR\acluster\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc9\x01\n" +
@@ -5187,7 +5248,7 @@ const file_service_discovery_proto_rawDesc = "" +
 	"\x0ederegister_ack\x18\x03 \x01(\v2\x18.weaver.v1.DeregisterAckH\x00R\rderegisterAck\x12>\n" +
 	"\rheartbeat_ack\x18\x04 \x01(\v2\x17.weaver.v1.HeartbeatAckH\x00R\fheartbeatAck\x12-\n" +
 	"\x05error\x18\x05 \x01(\v2\x15.weaver.v1.ErrorFrameH\x00R\x05errorB\t\n" +
-	"\apayload\"\x88\x02\n" +
+	"\apayload\"\xa2\x02\n" +
 	"\x10SubscribeRequest\x126\n" +
 	"\vservice_key\x18\x01 \x01(\v2\x15.weaver.v1.ServiceKeyR\n" +
 	"serviceKey\x12)\n" +
@@ -5197,7 +5258,8 @@ const file_service_discovery_proto_rawDesc = "" +
 	"\fknown_ap_rev\x18\x05 \x01(\x04R\n" +
 	"knownApRev\x12 \n" +
 	"\fknown_cp_rev\x18\x06 \x01(\x04R\n" +
-	"knownCpRev\"\xa8\x01\n" +
+	"knownCpRev\x12\x18\n" +
+	"\acluster\x18\a \x01(\tR\acluster\"\xa8\x01\n" +
 	"\rSnapshotFrame\x12\x1f\n" +
 	"\vsnapshot_id\x18\x01 \x01(\tR\n" +
 	"snapshotId\x12\x1f\n" +
@@ -5236,11 +5298,12 @@ const file_service_discovery_proto_rawDesc = "" +
 	"viewDigest\x126\n" +
 	"\bsnapshot\x18\b \x01(\v2\x18.weaver.v1.SnapshotFrameH\x00R\bsnapshot\x12-\n" +
 	"\x05delta\x18\t \x01(\v2\x15.weaver.v1.DeltaFrameH\x00R\x05deltaB\x06\n" +
-	"\x04body\"\x80\x01\n" +
+	"\x04body\"\x9a\x01\n" +
 	"\x1bFetchServiceSnapshotRequest\x126\n" +
 	"\vservice_key\x18\x01 \x01(\v2\x15.weaver.v1.ServiceKeyR\n" +
 	"serviceKey\x12)\n" +
-	"\x10protocol_version\x18\x02 \x01(\rR\x0fprotocolVersion\"\xb6\x02\n" +
+	"\x10protocol_version\x18\x02 \x01(\rR\x0fprotocolVersion\x12\x18\n" +
+	"\acluster\x18\x03 \x01(\tR\acluster\"\xb6\x02\n" +
 	"\x14ServiceSnapshotChunk\x126\n" +
 	"\vservice_key\x18\x01 \x01(\v2\x15.weaver.v1.ServiceKeyR\n" +
 	"serviceKey\x12\x1f\n" +
@@ -5278,13 +5341,14 @@ const file_service_discovery_proto_rawDesc = "" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x18\n" +
 	"\apayload\x18\x03 \x01(\fR\apayload\x12\x15\n" +
 	"\x06cp_rev\x18\x04 \x01(\x04R\x05cpRev\x12I\n" +
-	"\x12served_consistency\x18\x05 \x01(\x0e2\x1a.weaver.v1.ConsistencyModeR\x11servedConsistency\"\x87\x01\n" +
+	"\x12served_consistency\x18\x05 \x01(\x0e2\x1a.weaver.v1.ConsistencyModeR\x11servedConsistency\"\x9d\x01\n" +
 	"\x13ListServicesRequest\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x16\n" +
 	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\rR\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tR\tpageToken\"v\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05group\x18\x05 \x01(\tR\x05group\"v\n" +
 	"\x0eServiceSummary\x126\n" +
 	"\vservice_key\x18\x01 \x01(\v2\x15.weaver.v1.ServiceKeyR\n" +
 	"serviceKey\x12\x15\n" +
@@ -5296,7 +5360,7 @@ const file_service_discovery_proto_rawDesc = "" +
 	"\fEventVersion\x12\x1f\n" +
 	"\vphysical_ms\x18\x01 \x01(\x03R\n" +
 	"physicalMs\x12\x18\n" +
-	"\alogical\x18\x02 \x01(\x05R\alogical\"\xc3\x05\n" +
+	"\alogical\x18\x02 \x01(\x05R\alogical\"\xdd\x05\n" +
 	"\x0eInstanceRecord\x12(\n" +
 	"\x03key\x18\x01 \x01(\v2\x16.weaver.v1.InstanceKeyR\x03key\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
@@ -5318,7 +5382,8 @@ const file_service_discovery_proto_rawDesc = "" +
 	"\revent_version\x18\r \x01(\v2\x17.weaver.v1.EventVersionR\feventVersion\x12\"\n" +
 	"\rcreated_at_ms\x18\x0e \x01(\x03R\vcreatedAtMs\x12<\n" +
 	"\rdelete_reason\x18\x0f \x01(\x0e2\x17.weaver.v1.DeleteReasonR\fdeleteReason\x12>\n" +
-	"\x0edelete_version\x18\x10 \x01(\v2\x17.weaver.v1.EventVersionR\rdeleteVersion\x1a;\n" +
+	"\x0edelete_version\x18\x10 \x01(\v2\x17.weaver.v1.EventVersionR\rdeleteVersion\x12\x18\n" +
+	"\acluster\x18\x11 \x01(\tR\acluster\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe7\x02\n" +

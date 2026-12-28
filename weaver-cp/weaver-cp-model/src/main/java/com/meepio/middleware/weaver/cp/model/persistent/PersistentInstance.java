@@ -95,6 +95,11 @@ public final class PersistentInstance {
         return spec.version();
     }
 
+    /** @return 实例所属集群 */
+    public String cluster() {
+        return spec.cluster();
+    }
+
     /** @return 资源版本 */
     public String resourceVersion() {
         return resourceVersion;

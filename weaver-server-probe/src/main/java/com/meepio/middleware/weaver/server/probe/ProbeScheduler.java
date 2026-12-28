@@ -505,29 +505,13 @@ public final class ProbeScheduler {
         return candidates;
     }
 
-    /**
-     * 查找 AP 服务对应的 CP 服务级探测策略。
-     *
-     * <p>匹配口径与 {@link CpServiceKeyAdapter#lookup} 保持一致：先按 AP cluster 精确匹配，
-     * AP 默认集群 {@code "default"} 未命中时回退 CP 默认空 cluster 策略。</p>
-     *
-     * @param cpState CP 不可变视图状态，可为 null
-     * @param apKey   AP 服务键，不能为空
-     * @return 服务级探测策略；未配置或未启用 CP 时返回 null
-     */
+    /** 查找 AP 服务对应的 CP 服务级探测策略（三元组精确匹配；未配置返回 null）。 */
     private static ServiceProbePolicy resolveServiceProbePolicy(CpViewState cpState, ServiceKey apKey) {
         if (cpState == null) {
             return null;
         }
-        ServiceProbePolicy exact = cpState.probePolicies().get(
-                CpServiceKey.of(apKey.namespace(), apKey.serviceName(), apKey.cluster()));
-        if (exact != null) {
-            return exact;
-        }
-        if ("default".equals(apKey.cluster())) {
-            return cpState.probePolicies().get(CpServiceKey.of(apKey.namespace(), apKey.serviceName(), ""));
-        }
-        return null;
+        return cpState.probePolicies().get(
+                CpServiceKey.of(apKey.namespace(), apKey.group(), apKey.serviceName()));
     }
 
     /**

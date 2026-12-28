@@ -26,13 +26,13 @@ public final class CpTestFixtures {
                                               long updatedAtMs) {
         CpInstanceKey key = CpInstanceKey.of(serviceKey, host, port);
         PersistentInstanceSpec spec = PersistentInstanceSpec.of(instanceId, true, weight, metadata,
-                "grpc", "az1", "cn-north", "v1");
+                "grpc", "az1", "cn-north", "v1", "default");
         return PersistentInstance.of(key, spec, "rv-" + updatedAtMs, updatedAtMs);
     }
 
     /** 构造包含单服务完整数据（策略/实例/命名空间/配额/ACL）的快照。 */
     public static CpStateSnapshot richSnapshot(long appliedIndex) {
-        CpServiceKey order = CpServiceKey.of("prod", "order", "");
+        CpServiceKey order = CpServiceKey.of("prod", "default", "order");
         Map<String, String> meta = new HashMap<String, String>();
         meta.put("env", "prod");
         meta.put("version", "1.0");

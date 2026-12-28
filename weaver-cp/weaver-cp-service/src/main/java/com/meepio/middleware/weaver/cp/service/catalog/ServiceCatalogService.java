@@ -20,9 +20,10 @@ import java.util.TreeSet;
  *
  * <p>实现要点：</p>
  * <ol>
- *   <li><b>合并去重</b>：AP 侧服务引用与 CP 侧服务投影按 {@link ServiceRef} 求并集；
- *       CP 侧空 cluster 归一化为 {@link ServiceRef#DEFAULT_CLUSTER}，与 AP 默认 cluster 对齐；</li>
- *   <li><b>稳定排序</b>：按 {@link ServiceRef#compareTo(ServiceRef)} 全序排序（namespace → serviceName → cluster）；</li>
+ *   <li><b>合并去重</b>：AP 侧服务引用与 CP 侧服务投影按 {@link ServiceRef} 三元组求并集；
+ *       group 在两侧统一要求必填非空；cluster 已下沉为实例属性，不参与服务目录合并；</li>
+ *   <li><b>稳定排序</b>：按 {@link ServiceRef#compareTo(ServiceRef)} 全序排序
+ *       （namespace → group → serviceName）；</li>
  *   <li><b>游标分页</b>：{@code pageToken} 编码“上一页最后一条服务引用”，下一页从该游标之后继续，
  *       翻页过程不依赖 offset，避免并发新增/删除造成重复或漏项；</li>
  *   <li><b>同帧版本一致</b>：CP 投影在方法开始时读取一次 {@link CpProjectionCache#state()} 不可变引用，
@@ -36,8 +37,8 @@ public final class ServiceCatalogService {
     public static final int DEFAULT_PAGE_SIZE = 100;
     /** 每页条数上限：超过上限直接拒绝，避免一次拉取过多服务拖慢节点。 */
     public static final int MAX_PAGE_SIZE = 1000;
-    /** 分页令牌版本前缀；未来令牌格式变更时用于兼容识别。 */
-    private static final String TOKEN_VERSION = "v1";
+    /** 分页令牌版本前缀（三元组服务引用）。 */
+    private static final String TOKEN_VERSION = "v3";
 
     /** AP 服务目录数据源（由服务端注入适配），不能为空。 */
     private final ServiceCatalogSource apSource;
@@ -100,6 +101,7 @@ public final class ServiceCatalogService {
             merged.add(toServiceRef(entry.getKey()));
         }
         String namespaceFilter = query.namespace();
+        String groupFilter = query.group();
         String prefixFilter = query.prefix();
         List<ServiceListEntry> entries = new ArrayList<ServiceListEntry>(Math.min(pageSize, merged.size()));
         boolean hasMore = false;
@@ -108,6 +110,9 @@ public final class ServiceCatalogService {
                 continue;
             }
             if (!namespaceFilter.isEmpty() && !ref.namespace().equals(namespaceFilter)) {
+                continue;
+            }
+            if (!groupFilter.isEmpty() && !ref.group().equals(groupFilter)) {
                 continue;
             }
             if (!prefixFilter.isEmpty() && !ref.serviceName().startsWith(prefixFilter)) {
@@ -126,44 +131,20 @@ public final class ServiceCatalogService {
         return ListServicesPage.of(entries, nextToken);
     }
 
-    /**
-     * 把 CP 服务键转换为统一服务引用：空 cluster 归一化为默认集群。
-     *
-     * @param key CP 服务键，不能为空
-     * @return 统一服务引用
-     */
+    /** 把 CP 服务键转换为统一服务引用。 */
     static ServiceRef toServiceRef(CpServiceKey key) {
-        return ServiceRef.of(key.namespace(), key.serviceName(), key.cluster());
+        return ServiceRef.of(key.namespace(), key.group(), key.serviceName());
     }
 
-    /**
-     * 解析服务引用对应的 CP 版本。
-     *
-     * <p>查找顺序：先按显式 cluster 精确查找；若引用是默认集群（{@code "default"}），
-     * 再回退查找 CP 的空 cluster 投影（CP 默认 cluster 为空串）。未找到返回 0。</p>
-     *
-     * @param state CP 视图状态，不能为空
-     * @param ref   服务引用，不能为空
-     * @return CP 版本，未找到时为 0
-     */
+    /** 解析服务引用对应的 CP 版本；未找到返回 0。 */
     private static long cpRevOf(CpViewState state, ServiceRef ref) {
         CpServiceProjection projection = state.services().get(
-                CpServiceKey.of(ref.namespace(), ref.serviceName(), ref.cluster()));
-        if (projection != null) {
-            return projection.cpRev();
-        }
-        if (ServiceRef.DEFAULT_CLUSTER.equals(ref.cluster())) {
-            CpServiceProjection defaultProjection = state.services().get(
-                    CpServiceKey.of(ref.namespace(), ref.serviceName(), ""));
-            if (defaultProjection != null) {
-                return defaultProjection.cpRev();
-            }
-        }
-        return 0L;
+                CpServiceKey.of(ref.namespace(), ref.group(), ref.serviceName()));
+        return projection == null ? 0L : projection.cpRev();
     }
 
     /**
-     * 编码分页游标：{@code base64url(v1 + NUL + namespace + NUL + serviceName + NUL + cluster)}。
+     * 编码分页游标：{@code base64url(v3 + NUL + namespace + NUL + group + NUL + serviceName)}。
      *
      * <p>使用 NUL 分隔字段：服务名/命名空间来自业务标识，不含 NUL；base64url 去掉填充符，
      * 可直接放入 proto string 字段与 HTTP query 参数。</p>
@@ -172,8 +153,8 @@ public final class ServiceCatalogService {
      * @return 分页令牌（非空）
      */
     private static String encodeToken(ServiceRef ref) {
-        String raw = TOKEN_VERSION + '\u0000' + ref.namespace() + '\u0000' + ref.serviceName()
-                + '\u0000' + ref.cluster();
+        String raw = TOKEN_VERSION + '\u0000' + ref.namespace() + '\u0000' + ref.group() + '\u0000'
+                + ref.serviceName();
         return Base64.getUrlEncoder().withoutPadding()
                 .encodeToString(raw.getBytes(StandardCharsets.UTF_8));
     }

@@ -41,7 +41,7 @@ class ProbeSchedulerTest {
     /** 固定起始时间。 */
     private static final long START_MS = 1_000_000L;
     /** 测试服务键。 */
-    private static final ServiceKey ORDERS = ServiceKey.of("ns", "orders", "default");
+    private static final ServiceKey ORDERS = ServiceKey.of("ns", "default", "orders");
 
     /** 本用例虚拟时钟。 */
     private final ManualClock clock = new ManualClock(START_MS);
@@ -193,11 +193,11 @@ class ProbeSchedulerTest {
     /** 无 ALIVE 节点时保持最后状态不探测；CP-only 持久实例没有 AP 记录也可写健康 overlay。 */
     @Test
     void noAliveNodesKeepStateAndCpOnlyPersistentInstanceCanBeProbed() {
-        CpServiceKey cpService = CpServiceKey.of("ns", "orders", "");
+        CpServiceKey cpService = CpServiceKey.of("ns", "default", "orders");
         CpInstanceKey cpKey = CpInstanceKey.of(cpService, "10.0.0.5", 9090);
         PersistentInstance persistent = PersistentInstance.of(cpKey,
                 PersistentInstanceSpec.of("cp-1", true, 10, Collections.<String, String>emptyMap(),
-                        "http", "zone-a", "region-a", "1.0.0"), "rv-1", 100L);
+                        "http", "zone-a", "region-a", "1.0.0", "default"), "rv-1", 100L);
         Map<CpInstanceKey, PersistentInstance> instances = new TreeMap<CpInstanceKey, PersistentInstance>();
         instances.put(cpKey, persistent);
         TreeMap<CpServiceKey, CpServiceProjection> services = new TreeMap<CpServiceKey, CpServiceProjection>();
@@ -277,7 +277,7 @@ class ProbeSchedulerTest {
     @Test
     void cpServiceProbePolicyCanDisableAndReEnableProbing() {
         InstanceKey key = registerInstance("10.0.0.10", 8080, Collections.<String, String>emptyMap());
-        CpServiceKey cpService = CpServiceKey.of("ns", "orders", "");
+        CpServiceKey cpService = CpServiceKey.of("ns", "default", "orders");
         final TreeMap<CpServiceKey, ServiceProbePolicy> probePolicies =
                 new TreeMap<CpServiceKey, ServiceProbePolicy>();
         probePolicies.put(cpService, ServiceProbePolicy.withDefaults(cpService, false, "tcp", "/", 10L));
@@ -323,7 +323,7 @@ class ProbeSchedulerTest {
         metadata.put(ProbeTarget.METADATA_PROBE_TYPE, "tcp");
         metadata.put(ProbeTarget.METADATA_PROBE_PATH, "/old");
         InstanceKey key = registerInstance("10.0.0.11", 8080, metadata);
-        CpServiceKey cpService = CpServiceKey.of("ns", "orders", "");
+        CpServiceKey cpService = CpServiceKey.of("ns", "default", "orders");
         TreeMap<CpServiceKey, ServiceProbePolicy> probePolicies =
                 new TreeMap<CpServiceKey, ServiceProbePolicy>();
         probePolicies.put(cpService, ServiceProbePolicy.of(cpService, true, "grpc", "/healthz", 9091,
@@ -370,7 +370,7 @@ class ProbeSchedulerTest {
     private InstanceKey registerInstance(String host, int port, Map<String, String> metadata) {
         String sessionId = engine.openSession().sessionId();
         InstanceRegistration registration = InstanceRegistration.of(ORDERS, host, port, metadata,
-                "http", "zone-a", "region-a", "1.0.0");
+                "http", "zone-a", "region-a", "1.0.0", "default");
         engine.register(sessionId, registration);
         return InstanceKey.of(ORDERS, host, port);
     }

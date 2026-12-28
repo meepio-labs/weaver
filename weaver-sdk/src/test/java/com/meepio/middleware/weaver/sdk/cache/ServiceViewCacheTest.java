@@ -13,8 +13,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class ServiceViewCacheTest {
     /** 默认服务键：default/orders/default。 */
-    private static final ServiceKey ORDERS = ServiceKey.newBuilder()
-            .setNamespace("default").setServiceName("orders").setCluster("default").build();
+    private static final ServiceKey ORDERS = ServiceKey.newBuilder().setGroup("default")
+            .setNamespace("default").setServiceName("orders").build();
 
     /** 更新版本被接受，重复与旧版本被拒绝且不覆盖当前值。 */
     @Test
@@ -43,8 +43,8 @@ class ServiceViewCacheTest {
     @Test
     void keepsIndependentStatePerService() {
         ServiceViewCache cache = new ServiceViewCache();
-        ServiceKey payments = ServiceKey.newBuilder()
-                .setNamespace("default").setServiceName("payments").setCluster("default").build();
+        ServiceKey payments = ServiceKey.newBuilder().setGroup("default")
+                .setNamespace("default").setServiceName("payments").build();
         ServiceViewSnapshot ordersSnapshot = snapshot(ORDERS, 5L, 0L);
         ServiceViewSnapshot paymentsSnapshot = snapshot(payments, 1L, 0L);
 

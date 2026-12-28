@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * <p>演示流程：</p>
  * <ol>
- *   <li>解析命令行参数（endpoint / namespace / service / cluster / host / port / instances / duration）；</li>
+ *   <li>解析命令行参数（endpoint / namespace / group / service / cluster / host / port / instances / duration）；</li>
  *   <li>用公开 SDK 启动会话（OpenSession + Hello）；</li>
  *   <li>批量注册 N 个临时实例并打印逐条回执（accepted/code/message）；</li>
  *   <li>运行期间 SDK 后台按服务端下发的心跳间隔自动续租；</li>
@@ -61,6 +61,7 @@ public final class DemoProviderMain {
                 "WEAVER_ENDPOINT", DemoSupport.DEFAULT_ENDPOINT));
         String namespace = DemoSupport.arg(args, "--namespace", DemoSupport.DEFAULT_NAMESPACE);
         String serviceName = DemoSupport.arg(args, "--service", DemoSupport.DEFAULT_SERVICE);
+        String group = DemoSupport.arg(args, "--group", DemoSupport.DEFAULT_GROUP);
         String cluster = DemoSupport.arg(args, "--cluster", DemoSupport.DEFAULT_CLUSTER);
         String host = DemoSupport.arg(args, "--host", DemoSupport.DEFAULT_HOST);
         int basePort = DemoSupport.intArg(args, "--port", DemoSupport.DEFAULT_PORT, 1, 65535);
@@ -68,7 +69,7 @@ public final class DemoProviderMain {
         long durationSeconds = DemoSupport.nonNegativeLongArg(args, "--duration-seconds", 0L);
         String clientId = DemoSupport.arg(args, "--client-id", "weaver-demo-provider");
 
-        final ServiceKey serviceKey = DemoSupport.serviceKey(namespace, serviceName, cluster);
+        final ServiceKey serviceKey = DemoSupport.serviceKey(namespace, serviceName, group);
         final List<InstanceKey> registeredKeys = new ArrayList<InstanceKey>();
         final List<InstanceRegistration> registrations = new ArrayList<InstanceRegistration>();
         for (int i = 0; i < instanceCount; i++) {
@@ -80,6 +81,7 @@ public final class DemoProviderMain {
                     .setServiceKey(serviceKey)
                     .setHost(host)
                     .setPort(port)
+                    .setCluster(cluster)
                     .setProtocol("http")
                     .setZone("demo-az")
                     .setRegion("demo-region")
@@ -128,7 +130,7 @@ public final class DemoProviderMain {
         }
 
         System.out.println("[DemoProvider] 已注册 " + instanceCount + " 个实例，服务="
-                + namespace + "/" + serviceName + "/" + cluster + "，SDK 心跳自动续租；"
+                + namespace + "/" + group + "/" + serviceName + "，cluster=" + cluster + "，SDK 心跳自动续租；"
                 + (durationSeconds > 0L ? "运行 " + durationSeconds + " 秒后自动退出" : "按 Ctrl+C 停止"));
         if (durationSeconds > 0L) {
             Thread.sleep(durationSeconds * 1000L);
@@ -143,6 +145,7 @@ public final class DemoProviderMain {
         System.out.println("用法: DemoProviderMain [选项]");
         System.out.println("  --endpoint <host:port>      注册中心 gRPC 地址（默认 127.0.0.1:9090 或环境变量 WEAVER_ENDPOINT）");
         System.out.println("  --namespace <ns>            命名空间（默认 default）");
+        System.out.println("  --group <group>             逻辑分组/别名（默认 default）");
         System.out.println("  --service <name>            服务名（默认 demo-orders）");
         System.out.println("  --cluster <cluster>         集群（默认 default）");
         System.out.println("  --host <host>               注册实例主机（默认 127.0.0.1）");

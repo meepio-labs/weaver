@@ -72,7 +72,8 @@ public final class CpProtoMapper {
         if (unsignedPageSize > Integer.MAX_VALUE) {
             throw new IllegalArgumentException("page_size out of range: " + unsignedPageSize);
         }
-        return ListServicesQuery.of(request.getNamespace(), request.getPrefix(), (int) unsignedPageSize,
+        return ListServicesQuery.of(request.getNamespace(), request.getGroup(), request.getPrefix(),
+                (int) unsignedPageSize,
                 request.getPageToken());
     }
 
@@ -137,8 +138,8 @@ public final class CpProtoMapper {
         }
         return com.meepio.middleware.weaver.proto.ServiceKey.newBuilder()
                 .setNamespace(ref.namespace())
+                .setGroup(ref.group())
                 .setServiceName(ref.serviceName())
-                .setCluster(ref.cluster())
                 .build();
     }
 }

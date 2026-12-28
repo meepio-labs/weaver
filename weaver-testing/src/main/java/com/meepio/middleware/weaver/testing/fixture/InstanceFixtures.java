@@ -11,7 +11,7 @@ import java.util.TreeMap;
 /**
  * AP/SDK 集成测试共享夹具：快速构造 ServiceKey、InstanceRegistration 及变更后的注册信息。
  *
- * <p>默认命名空间/集群/分区均为 "default"，默认协议 http、zone-a、region-a、版本 1.0.0。
+ * <p>默认命名空间/分组/集群均为 "default"，默认协议 http、zone-a、region-a、版本 1.0.0。
  * 仅用于测试代码，生产模块禁止依赖本类。</p>
  */
 public final class InstanceFixtures {
@@ -22,10 +22,10 @@ public final class InstanceFixtures {
      * 构造默认命名空间下的服务标识。
      *
      * @param name 服务名
-     * @return ServiceKey(namespace=default, service=name, cluster=default)
+     * @return ServiceKey(namespace=default, group=default, service=name)
      */
     public static ServiceKey service(String name) {
-        return ServiceKey.of("default", name, "default");
+        return ServiceKey.of("default", "default", name);
     }
 
     /**
@@ -52,7 +52,8 @@ public final class InstanceFixtures {
      */
     public static InstanceRegistration registration(ServiceKey serviceKey, String host, int port,
                                                     String version, Map<String, String> metadata) {
-        return InstanceRegistration.of(serviceKey, host, port, metadata, "http", "zone-a", "region-a", version);
+        return InstanceRegistration.of(serviceKey, host, port, metadata, "http", "zone-a", "region-a", version,
+                InstanceRegistration.DEFAULT_CLUSTER);
     }
 
     /**
@@ -68,7 +69,7 @@ public final class InstanceFixtures {
         Map<String, String> metadata = new TreeMap<String, String>(base.metadata());
         metadata.put(key, value);
         return InstanceRegistration.of(base.serviceKey(), base.host(), base.port(), metadata,
-                base.protocol(), base.zone(), base.region(), base.version());
+                base.protocol(), base.zone(), base.region(), base.version(), base.cluster());
     }
 
     /**

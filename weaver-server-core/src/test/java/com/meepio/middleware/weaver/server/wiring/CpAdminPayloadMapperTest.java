@@ -77,12 +77,11 @@ class CpAdminPayloadMapperTest {
     void putPersistentInstanceAppliesDefaults() {
         PersistentInstanceWrite write = (PersistentInstanceWrite) CpAdminPayloadMapper.map(
                 CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
-                        "port", Integer.valueOf(8080), "instanceId", "orders-1"));
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "host", "10.0.0.1",
+                        "cluster", "default", "port", Integer.valueOf(8080), "instanceId", "orders-1"));
 
         assertThat(write.key().serviceKey().namespace()).isEqualTo("prod");
         assertThat(write.key().serviceKey().serviceName()).isEqualTo("orders");
-        assertThat(write.key().serviceKey().cluster()).isEmpty();
         assertThat(write.key().host()).isEqualTo("10.0.0.1");
         assertThat(write.key().port()).isEqualTo(8080);
         PersistentInstanceSpec spec = write.spec();
@@ -94,6 +93,7 @@ class CpAdminPayloadMapperTest {
         assertThat(spec.zone()).isEmpty();
         assertThat(spec.region()).isEmpty();
         assertThat(spec.version()).isEmpty();
+        assertThat(spec.cluster()).isEqualTo("default");
     }
 
     /** 所有可选字段应完整映射，metadata 保留字符串键值并由模型稳定排序。 */
@@ -105,14 +105,14 @@ class CpAdminPayloadMapperTest {
 
         PersistentInstanceWrite write = (PersistentInstanceWrite) CpAdminPayloadMapper.map(
                 CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "cluster", "blue",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "cluster", "blue",
                         "host", "10.0.0.1", "port", Integer.valueOf(8443), "instanceId", "orders-1",
                         "enabled", Boolean.FALSE, "weight", Integer.valueOf(50), "metadata", metadata,
                         "protocol", "grpc", "zone", "zone-a", "region", "cn-north", "version", "v1"));
 
-        assertThat(write.key().serviceKey().cluster()).isEqualTo("blue");
         assertThat(write.key().port()).isEqualTo(8443);
         PersistentInstanceSpec spec = write.spec();
+        assertThat(spec.cluster()).isEqualTo("blue");
         assertThat(spec.enabled()).isFalse();
         assertThat(spec.weight()).isEqualTo(50);
         assertThat(spec.metadata()).containsEntry("a", "1").containsEntry("b", "2");
@@ -127,17 +127,17 @@ class CpAdminPayloadMapperTest {
     // DELETE_PERSISTENT_INSTANCE
     // ------------------------------------------------------------------
 
-    /** 删除载荷只需要定位实例的自然键，cluster 缺省为空串。 */
+    /** 删除载荷只需要定位实例的自然键（服务三元组 + host + port）。 */
     @Test
     void deletePersistentInstanceMapsNaturalKey() {
         PersistentInstanceDelete delete = (PersistentInstanceDelete) CpAdminPayloadMapper.map(
                 CpOperation.DELETE_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "cluster", "green",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default",
                         "host", "10.0.0.2", "port", Integer.valueOf(9090)));
 
         assertThat(delete.key().serviceKey().namespace()).isEqualTo("prod");
         assertThat(delete.key().serviceKey().serviceName()).isEqualTo("orders");
-        assertThat(delete.key().serviceKey().cluster()).isEqualTo("green");
+        assertThat(delete.key().serviceKey().group()).isEqualTo("default");
         assertThat(delete.key().host()).isEqualTo("10.0.0.2");
         assertThat(delete.key().port()).isEqualTo(9090);
     }
@@ -153,12 +153,12 @@ class CpAdminPayloadMapperTest {
         attributes.put("canary", "true");
 
         ServicePolicyWrite write = (ServicePolicyWrite) CpAdminPayloadMapper.map(CpOperation.PUT_SERVICE_POLICY,
-                payload("namespace", "prod", "serviceName", "orders", "cluster", "blue",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default",
                         "defaultWeight", Integer.valueOf(80), "attributes", attributes));
 
         assertThat(write.serviceKey().namespace()).isEqualTo("prod");
         assertThat(write.serviceKey().serviceName()).isEqualTo("orders");
-        assertThat(write.serviceKey().cluster()).isEqualTo("blue");
+        assertThat(write.serviceKey().group()).isEqualTo("default");
         assertThat(write.defaultWeight()).isEqualTo(80);
         assertThat(write.attributes()).containsEntry("canary", "true");
     }
@@ -167,7 +167,7 @@ class CpAdminPayloadMapperTest {
     @Test
     void putServicePolicyRequiresDefaultWeight() {
         assertInvalid(CpOperation.PUT_SERVICE_POLICY,
-                payload("namespace", "prod", "serviceName", "orders"), ErrorCode.INVALID_ARGUMENT);
+                payload("namespace", "prod", "serviceName", "orders", "group", "default"), ErrorCode.INVALID_ARGUMENT);
     }
 
     // ------------------------------------------------------------------
@@ -249,11 +249,11 @@ class CpAdminPayloadMapperTest {
         assertInvalid(CpOperation.PUT_NAMESPACE,
                 payload("namespace", Integer.valueOf(123)), ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "host", "10.0.0.1",
                         "port", "8080", "instanceId", "orders-1"),
                 ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "host", "10.0.0.1",
                         "port", Integer.valueOf(8080), "instanceId", "orders-1", "enabled", "true"),
                 ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_ACL_ENTRY,
@@ -265,11 +265,11 @@ class CpAdminPayloadMapperTest {
     @Test
     void rejectsInvalidModelValues() {
         assertInvalid(CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "host", "10.0.0.1",
                         "port", Integer.valueOf(70000), "instanceId", "orders-1"),
                 ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "host", "10.0.0.1",
                         "port", Integer.valueOf(8080), "instanceId", "orders-1", "weight", Integer.valueOf(-1)),
                 ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_NAMESPACE,
@@ -283,21 +283,21 @@ class CpAdminPayloadMapperTest {
         Map<String, Object> nested = new LinkedHashMap<String, Object>();
         nested.put("inner", payload("k", "v"));
         assertInvalid(CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "host", "10.0.0.1",
                         "port", Integer.valueOf(8080), "instanceId", "orders-1", "metadata", nested),
                 ErrorCode.INVALID_ARGUMENT);
 
         Map<String, Object> nonStringValue = new LinkedHashMap<String, Object>();
         nonStringValue.put("k", Integer.valueOf(1));
         assertInvalid(CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "host", "10.0.0.1",
                         "port", Integer.valueOf(8080), "instanceId", "orders-1", "metadata", nonStringValue),
                 ErrorCode.INVALID_ARGUMENT);
 
         Map<String, Object> blankKey = new LinkedHashMap<String, Object>();
         blankKey.put("   ", "v");
         assertInvalid(CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "host", "10.0.0.1",
                         "port", Integer.valueOf(8080), "instanceId", "orders-1", "metadata", blankKey),
                 ErrorCode.INVALID_ARGUMENT);
     }
@@ -308,8 +308,27 @@ class CpAdminPayloadMapperTest {
         assertInvalid(CpOperation.PUT_NAMESPACE,
                 payload("namespace", "prod", "description", null), ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_PERSISTENT_INSTANCE,
-                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "host", "10.0.0.1",
                         "port", Integer.valueOf(8080), "instanceId", "orders-1", "metadata", null),
+                ErrorCode.INVALID_ARGUMENT);
+    }
+
+    /** 服务键相关 CP 写载荷必须显式携带非空 group，缺失 group 直接拒绝。 */
+    @Test
+    void serviceKeyPayloadsRequireExplicitGroup() {
+        assertInvalid(CpOperation.PUT_PERSISTENT_INSTANCE,
+                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                        "port", Integer.valueOf(8080), "instanceId", "orders-1"),
+                ErrorCode.INVALID_ARGUMENT);
+        assertInvalid(CpOperation.DELETE_PERSISTENT_INSTANCE,
+                payload("namespace", "prod", "serviceName", "orders", "host", "10.0.0.1",
+                        "port", Integer.valueOf(8080)),
+                ErrorCode.INVALID_ARGUMENT);
+        assertInvalid(CpOperation.PUT_SERVICE_POLICY,
+                payload("namespace", "prod", "serviceName", "orders", "defaultWeight", Integer.valueOf(10)),
+                ErrorCode.INVALID_ARGUMENT);
+        assertInvalid(CpOperation.PUT_PROBE_POLICY,
+                payload("namespace", "prod", "serviceName", "orders"),
                 ErrorCode.INVALID_ARGUMENT);
     }
 
@@ -321,11 +340,11 @@ class CpAdminPayloadMapperTest {
     @Test
     void putProbePolicyAppliesDefaults() {
         ProbePolicyWrite write = (ProbePolicyWrite) CpAdminPayloadMapper.map(CpOperation.PUT_PROBE_POLICY,
-                payload("namespace", "  prod ", "serviceName", " orders "));
+                payload("namespace", "  prod ", "serviceName", " orders ", "group", " default "));
 
         assertThat(write.serviceKey().namespace()).isEqualTo("prod");
         assertThat(write.serviceKey().serviceName()).isEqualTo("orders");
-        assertThat(write.serviceKey().cluster()).isEmpty();
+        assertThat(write.serviceKey().group()).isEqualTo("default");
         assertThat(write.enabled()).isTrue();
         assertThat(write.probeType()).isEqualTo("tcp");
         assertThat(write.path()).isEqualTo("/");
@@ -341,13 +360,13 @@ class CpAdminPayloadMapperTest {
     @Test
     void putProbePolicyMapsAllFieldsAndNormalizes() {
         ProbePolicyWrite write = (ProbePolicyWrite) CpAdminPayloadMapper.map(CpOperation.PUT_PROBE_POLICY,
-                payload("namespace", "prod", "serviceName", "orders", "cluster", "gray",
+                payload("namespace", "prod", "serviceName", "orders", "group", "default",
                         "enabled", Boolean.FALSE, "probeType", " gRPC ", "path", "healthz",
                         "port", Integer.valueOf(9090), "grpcService", " orders.Orders ",
                         "intervalMs", Long.valueOf(2000), "timeoutMs", Integer.valueOf(300),
                         "failureThreshold", Integer.valueOf(4), "successThreshold", Integer.valueOf(2)));
 
-        assertThat(write.serviceKey().cluster()).isEqualTo("gray");
+        assertThat(write.serviceKey().group()).isEqualTo("default");
         assertThat(write.enabled()).isFalse();
         assertThat(write.probeType()).isEqualTo("grpc");
         assertThat(write.path()).isEqualTo("/healthz");
@@ -363,21 +382,21 @@ class CpAdminPayloadMapperTest {
     @Test
     void putProbePolicyRejectsInvalidFields() {
         assertInvalid(CpOperation.PUT_PROBE_POLICY,
-                payload("namespace", "prod", "serviceName", "orders", "probeType", "udp"),
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "probeType", "udp"),
                 ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_PROBE_POLICY,
-                payload("namespace", "prod", "serviceName", "orders", "port", Integer.valueOf(70000)),
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "port", Integer.valueOf(70000)),
                 ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_PROBE_POLICY,
-                payload("namespace", "prod", "serviceName", "orders", "intervalMs", Integer.valueOf(0)),
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "intervalMs", Integer.valueOf(0)),
                 ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_PROBE_POLICY,
-                payload("namespace", "prod", "serviceName", "orders", "unknown", "x"),
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "unknown", "x"),
                 ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_PROBE_POLICY,
-                payload("namespace", "prod", "serviceName", "orders", "timeoutMs", "1000"),
+                payload("namespace", "prod", "serviceName", "orders", "group", "default", "timeoutMs", "1000"),
                 ErrorCode.INVALID_ARGUMENT);
         assertInvalid(CpOperation.PUT_PROBE_POLICY,
-                payload("serviceName", "orders"), ErrorCode.INVALID_ARGUMENT);
+                payload("serviceName", "orders", "group", "default"), ErrorCode.INVALID_ARGUMENT);
     }
 }

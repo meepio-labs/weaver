@@ -70,11 +70,12 @@ func main() {
 		panic(err)
 	}
 
-	key := &weaverv1.ServiceKey{Namespace: "default", ServiceName: "orders", Cluster: "default"}
+	key := &weaverv1.ServiceKey{Namespace: "default", Group: "default", ServiceName: "orders"}
 	acks, err := client.Register(ctx, []*weaverv1.InstanceRegistration{{
 		ServiceKey: key,
 		Host:       "10.0.0.1",
 		Port:       8080,
+		Cluster:    "default",
 		Metadata:   map[string]string{"language": "go", "tier": "core"},
 		Version:    "v1",
 	}})
@@ -88,7 +89,7 @@ func main() {
 ### 3.2 Consumer（订阅并读取 metadata）
 
 ```go
-key := &weaverv1.ServiceKey{Namespace: "default", ServiceName: "orders", Cluster: "default"}
+key := &weaverv1.ServiceKey{Namespace: "default", Group: "default", ServiceName: "orders"}
 sub, err := client.Subscribe(context.Background(), key)
 if err != nil {
 	panic(err)
@@ -159,7 +160,7 @@ go run ./examples/provider --endpoint 127.0.0.1:9090 --service demo-go-orders --
 go run ./examples/consumer --endpoint 127.0.0.1:9090 --service demo-go-orders --duration 30s
 ```
 
-常用参数：`--namespace`、`--service`、`--cluster`、`--client-id`；Provider 另支持 `--host`、`--port`（起始端口）、`--instances`；均支持 `--duration`（0 表示直到 Ctrl+C）。
+常用参数：`--namespace`、`--service`、`--client-id`（`ServiceKey.Group` 必填非空，示例与客户端显式携带 `default`）；Provider 另支持 `--host`、`--port`（起始端口）、`--instances`、`--cluster`（实例 cluster 属性）；均支持 `--duration`（0 表示直到 Ctrl+C）。
 
 ## 7. 测试
 

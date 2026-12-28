@@ -21,7 +21,6 @@ func main() {
 	endpoint := flag.String("endpoint", "127.0.0.1:9090", "Weaver Server gRPC 地址")
 	namespace := flag.String("namespace", "default", "命名空间")
 	serviceName := flag.String("service", "demo-go-orders", "服务名")
-	cluster := flag.String("cluster", "default", "集群")
 	duration := flag.Duration("duration", 0, "运行时长；0 表示直到 Ctrl+C")
 	clientID := flag.String("client-id", "weaver-go-consumer", "客户端标识")
 	flag.Parse()
@@ -44,7 +43,7 @@ func main() {
 	}
 	fmt.Printf("connected: endpoint=%s session=%s\n", *endpoint, client.SessionID())
 
-	key := &weaverv1.ServiceKey{Namespace: *namespace, ServiceName: *serviceName, Cluster: *cluster}
+	key := &weaverv1.ServiceKey{Namespace: *namespace, Group: "default", ServiceName: *serviceName}
 	snapshot, err := client.FetchServiceSnapshot(ctx, key)
 	if err != nil {
 		log.Fatalf("fetch initial snapshot failed: %v", err)

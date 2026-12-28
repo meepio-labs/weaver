@@ -183,9 +183,10 @@ final class AdminHttpSupport {
         }
         String namespace = textValue(source.get("namespace"));
         String serviceName = textValue(source.get("serviceName"));
-        String cluster = textValue(source.get("cluster"));
-        if (!namespace.isEmpty() && !serviceName.isEmpty() && !cluster.isEmpty()) {
-            return namespace + "/" + serviceName + "/" + cluster;
+        String group = textValue(source.get("group"));
+        if (!namespace.isEmpty() && !serviceName.isEmpty() && !group.isEmpty()) {
+            // 服务三元组口径：namespace/group/serviceName，与 ServiceId.path() 保持一致。
+            return namespace + "/" + group + "/" + serviceName;
         }
         if (!namespace.isEmpty() && !serviceName.isEmpty()) {
             return namespace + "/" + serviceName;

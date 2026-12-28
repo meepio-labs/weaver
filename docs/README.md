@@ -42,14 +42,14 @@
 | Spring 集成（`weaver-sdk-spring`） | 已实现 | Spring Framework 5.3.x / 6.x：`discovery.*` 配置绑定（`DiscoveryProperties` / `RegistrationProperties` / `DiscoveryPropertyBinder`）、`WeaverClientConfiguration`、`WeaverClientLifecycle`（`SmartLifecycle` 自动启停与可选自动注册）、`WeaverClientFactoryBean`、`WeaverCompatibility` 启动期版本校验 |
 | Boot 2 starter（`weaver-sdk-spring-boot-starter`） | 已实现 | Boot 2.x + JDK 8 target：`spring.factories` 自动装配、`@ConditionalOnMissingBean` 覆盖、可选 Actuator 健康指示、Boot 主版本守卫 |
 | Boot 3 starter（`weaver-sdk-spring-boot3-starter`） | 已实现 | Boot 3.x + 独立 target 17：`AutoConfiguration.imports` 自动装配、独立包名避免与 Boot 2 冲突、启动校验 Boot 3 / JDK 17+ |
-| 主动健康探测（`weaver-server-probe` / `server.probe`） | 已实现（含 CP 服务级策略 + gRPC） | `ProbeScheduler`：全局策略总开关（默认关闭）、rendezvous hash 指派、TCP / HTTP(S) / gRPC 健康协议探测、CP 服务级 `ServiceProbePolicy` 覆盖（`enabled=false` 跳过，启用时覆盖类型/路径/端口/gRPC 服务名/间隔/超时/阈值）、成功/失败阈值防抖、指数退避 + 抖动、接管保持最后状态、无 ALIVE 节点不误摘、删除竞态丢弃、`probe_*`/`health_flip_total` 指标；探测结果只走 AP overlay，探测策略写走 CP Raft（快照 v2 持久化，兼容解码 v1） |
+| 主动健康探测（`weaver-server-probe` / `server.probe`） | 已实现（含 CP 服务级策略 + gRPC） | `ProbeScheduler`：全局策略总开关（默认关闭）、rendezvous hash 指派、TCP / HTTP(S) / gRPC 健康协议探测、CP 服务级 `ServiceProbePolicy` 覆盖（`enabled=false` 跳过，启用时覆盖类型/路径/端口/gRPC 服务名/间隔/超时/阈值）、成功/失败阈值防抖、指数退避 + 抖动、接管保持最后状态、无 ALIVE 节点不误摘、删除竞态丢弃、`probe_*`/`health_flip_total` 指标；探测结果只走 AP overlay，探测策略写走 CP Raft（快照 v4 持久化，服务键为三元组 + 实例级 cluster） |
 | 策略执行（ACL / 配额 / 命名空间 / 探测策略） | 已实现基础版 | `AclMatcher` + `CpStateMachine`：CP 写路径 ACL（拒绝优先、白名单默认拒绝）、命名空间禁用拒绝、持久实例/服务数 CP 配额、探测策略写 ADMIN 校验；`DataPlanePolicyGuard`：数据面注册/订阅/快照拉取的命名空间启停与本地近似配额校验（批量注册逐实例部分成功）；数据面 ACL 待 Token/mTLS 认证后扩展 |
 | MASS_CHURN、DELTA、压测 | 未实现 | `RegistryConfig` 已预留参数与默认开关（`disableDeltaPush=true`）；AP+CP 合并视图已接入推送（快照推送模式）；真实多节点/发版风暴压测与故障注入待补 |
 
 ## 3. 工程坐标
 
 - 基础包名：`com.meepio.middleware.weaver`（**禁止任何包名包含 `jd`**）
-- 根 POM：`groupId=com.meepio.middleware`，`artifactId=weaver`，`version=0.2.0`
+- 根 POM：`groupId=com.meepio.middleware`，`artifactId=weaver`，`version=0.3.0`
 - 构建：Maven 多模块，`maven.compiler.release=8`；`weaver-sdk-spring-boot3-starter` 与 `weaver-server-spring-boot3-starter` 独立 target 17（Spring Boot 3 硬约束）
 - 验证：在仓库根目录 `weaver/` 执行 `mvn -o test`（JUnit 5 + AssertJ；离线仓库验证，模块级验证用 `-pl <module> -am`）
 - 快速演示：见 [weaver-demo/README.md](../weaver-demo/README.md)（一键脚本 `bash weaver-demo/bin/run-all-demo.sh`：启动单节点服务端 → Provider 注册 → Consumer 订阅；另含管理 HTTP 示例与 3 节点 Docker Compose）

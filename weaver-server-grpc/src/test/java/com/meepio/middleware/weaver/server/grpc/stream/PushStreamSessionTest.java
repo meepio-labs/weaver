@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class PushStreamSessionTest {
     /** 测试服务键。 */
-    private static final ServiceKey SERVICE = ServiceKey.of("ns", "orders", "c1");
+    private static final ServiceKey SERVICE = ServiceKey.of("ns", "default", "orders");
 
     /** 手动执行的线程池：把任务收集起来由测试显式触发，保证发送时机完全确定。 */
     private static final class ManualExecutor implements Executor {

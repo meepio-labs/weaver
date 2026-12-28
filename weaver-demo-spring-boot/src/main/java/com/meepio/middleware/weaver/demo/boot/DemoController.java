@@ -37,18 +37,18 @@ public class DemoController {
      *
      * @param client      自动装配的 SDK 客户端
      * @param namespace   演示命名空间
+     * @param group       演示逻辑分组/别名
      * @param serviceName 演示服务名
-     * @param cluster     演示集群
      */
     public DemoController(WeaverClient client,
                           @Value("${weaver.demo.namespace:default}") String namespace,
-                          @Value("${weaver.demo.service-name:demo-boot-service}") String serviceName,
-                          @Value("${weaver.demo.cluster:default}") String cluster) {
+                          @Value("${weaver.demo.group:default}") String group,
+                          @Value("${weaver.demo.service-name:demo-boot-service}") String serviceName) {
         this.client = client;
         this.serviceKey = ServiceKey.newBuilder()
                 .setNamespace(namespace)
+                .setGroup(group)
                 .setServiceName(serviceName)
-                .setCluster(cluster)
                 .build();
         // 允许在 start() 之前订阅：客户端启动并收到首帧快照后填充本地视图缓存，供 /view 展示。
         this.client.subscribe(this.serviceKey, new ServiceViewListener() {
@@ -71,7 +71,8 @@ public class DemoController {
         result.put("framework", "Spring Boot 2");
         result.put("sessionId", client.sessionId());
         result.put("ready", Boolean.valueOf(client.isReady()));
-        result.put("service", serviceKey.getNamespace() + "/" + serviceKey.getServiceName() + "/" + serviceKey.getCluster());
+        result.put("service", serviceKey.getNamespace() + "/" + serviceKey.getGroup() + "/"
+                + serviceKey.getServiceName());
         result.put("hint", "访问 /view 查看订阅到的服务实例；管理控制台 http://127.0.0.1:19091/");
         return result;
     }
@@ -85,7 +86,8 @@ public class DemoController {
     public Map<String, Object> view() {
         Map<String, Object> result = new LinkedHashMap<String, Object>();
         ServiceViewSnapshot snapshot = client.getServiceView(serviceKey);
-        result.put("service", serviceKey.getNamespace() + "/" + serviceKey.getServiceName() + "/" + serviceKey.getCluster());
+        result.put("service", serviceKey.getNamespace() + "/" + serviceKey.getGroup() + "/"
+                + serviceKey.getServiceName());
         if (snapshot == null) {
             result.put("available", Boolean.FALSE);
             result.put("instances", new ArrayList<Map<String, Object>>());

@@ -45,7 +45,7 @@ class CpReadServiceTest {
 
     @Test
     void serviceQueryReturnsPerServiceProjectionAndUsesReadIndexByDefault() {
-        CpReadOutcome outcome = service.read(CpReadInput.of("service/prod/order", null));
+        CpReadOutcome outcome = service.read(CpReadInput.of("service/prod/order/default", null));
 
         assertThat(node.readIndexCount).isEqualTo(1);
         assertThat(node.lastReadLevel).isEqualTo(ConsistencyLevel.READ_INDEX);
@@ -53,17 +53,17 @@ class CpReadServiceTest {
         assertThat(outcome.servedConsistency()).isEqualTo(ConsistencyLevel.READ_INDEX);
         assertThat(outcome.cpRev()).isEqualTo(42L);
         CpViewState state = node.projectionCache().state();
-        CpServiceProjection projection = state.projection(CpServiceKey.of("prod", "order", ""));
+        CpServiceProjection projection = state.projection(CpServiceKey.of("prod", "default", "order"));
         assertThat(outcome.payload())
                 .isEqualTo(CpReadPayloadCodec.encodeServiceProjection(projection));
     }
 
     @Test
     void missingServiceReturnsEmptyProjectionWithZeroRev() {
-        CpReadOutcome outcome = service.read(CpReadInput.of("service/prod/missing", null));
+        CpReadOutcome outcome = service.read(CpReadInput.of("service/prod/missing/default", null));
         assertThat(outcome.cpRev()).isZero();
         assertThat(outcome.payload()).isEqualTo(CpReadPayloadCodec.encodeServiceProjection(
-                CpServiceProjection.empty(CpServiceKey.of("prod", "missing", ""))));
+                CpServiceProjection.empty(CpServiceKey.of("prod", "default", "missing"))));
     }
 
     @Test
@@ -107,12 +107,12 @@ class CpReadServiceTest {
         assertThat(acl.payload()).isEqualTo(CpReadPayloadCodec.encodeAclEntries(state.aclEntries().values()));
         assertThat(acl.cpRev()).isEqualTo(42L);
 
-        CpReadOutcome probe = service.read(CpReadInput.of("probe/prod/order", null));
+        CpReadOutcome probe = service.read(CpReadInput.of("probe/prod/order/default", null));
         assertThat(probe.payload()).isEqualTo(CpReadPayloadCodec.encodeProbePolicy(
-                state.probePolicies().get(CpServiceKey.of("prod", "order", ""))));
+                state.probePolicies().get(CpServiceKey.of("prod", "default", "order"))));
         assertThat(probe.cpRev()).isEqualTo(42L);
 
-        CpReadOutcome missingProbe = service.read(CpReadInput.of("probe/prod/missing", null));
+        CpReadOutcome missingProbe = service.read(CpReadInput.of("probe/prod/missing/default", null));
         assertThat(missingProbe.payload()).isEqualTo(CpReadPayloadCodec.encodeProbePolicy(null));
         assertThat(missingProbe.cpRev()).isEqualTo(42L);
     }

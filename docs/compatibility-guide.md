@@ -30,7 +30,7 @@
 | Spring 集成 | Spring Framework 5.3.x / 6.x | 仅使用两版共有稳定 API；`spring-context` 为 `provided` |
 | AP 内部快照 | `InternalApSnapshot`（内存不可变模型 + proto 传输） | 仅内部 RPC；永不下发 SDK；O(1) 不可变引用捕获 |
 | CP 日志编码 | `CpCommandCodec` magic `WVPC`，version `1` | 固定大端布局，确定性编码 |
-| CP 状态机快照 | `CpStateSnapshotCodec`：v1，v2 末尾追加 `probePolicies`（兼容解码 v1） | 独立二进制格式，与 AP/客户端/SDK 快照严格隔离 |
+| CP 状态机快照 | `CpStateSnapshotCodec`：当前 v3（服务键含必填 group，不做旧版兼容） | 独立二进制格式，与 AP/客户端/SDK 快照严格隔离 |
 | SDK 磁盘快照 | `DiskSnapshotStore`：magic `WEAVSDK1`，`FORMAT_VERSION=1` | 文件头含 checksum、bodyLength；payload 为 `StableSerializer.serialize(ServiceView)` |
 | 配置模型 | `RegistryConfig` 8 个不可变分段 | `ServerConfigFile` 目前仅反射支持 `long/int/boolean` setter（新增其它类型需同步改绑定器） |
 | 管理 HTTP | JSON 协议，前缀 `/weaver/admin/v1` | 新增字段/路由采用加法；会话视图永不输出 `resumeToken` |
@@ -119,14 +119,14 @@ CP 侧使用**自定义确定性二进制**，不直接使用 protobuf 默认序
 
 - 命令：`cp.raft.internal.codec.CpCommandCodec`（magic `WVPC`，version `1`，固定大端布局：`magic/version/operation/principal/idempotencyKey/requestHash/proposedAtMs/payload`）；
 - 载荷：`CpPayloadCodec` / `CpWritePayloadCodec`；
-- 快照：`CpStateSnapshotCodec`（v1；v2 末尾追加 `probePolicies`，兼容解码 v1）；
+- 快照：`CpStateSnapshotCodec`（当前 v3；服务键含必填 group，不做旧版兼容）；
 - 状态机：`CpStateMachine` / `CpRaftStateMachine`，要求**确定性**（禁止本地时钟、随机数、非确定集合顺序）。
 
 **强制规则**：
 
 1. **`CpOperation` 只追加不重排**：枚举序号参与确定性日志编解码与状态机分支；禁止删除/重排/修改已有枚举语义；新增操作放末尾并在状态机显式处理；
 2. **日志/载荷布局变更必须升版本**：递增对应 codec 的 `VERSION`，保留旧版本解码能力；禁止修改已有字段布局/顺序/含义；
-3. **状态机快照变更必须版本化**：新增字段/结构升级 v3（保留 v1/v2 解码）；兼容解码旧快照必须通过测试；
+3. **状态机快照变更必须版本化**：当前为 v3（服务键含必填 group），后续字段/结构变更继续递增版本号；
 4. **确定性校验**：幂等表 GC 只能使用日志内 `proposedAtMs`，不得读本地时钟；集合遍历/字段顺序必须确定；
 5. **幂等保护**：幂等键、请求哈希、首次响应语义不能破坏；响应体仍受 64KB 上限 + 两级校验约束（`IdempotencyResponseGuard`）；
 6. **快照隔离**：CP 状态机快照独立二进制格式，禁止复用 `InternalApSnapshot` / 客户端 proto / SDK 磁盘快照结构；
@@ -136,7 +136,7 @@ CP 侧使用**自定义确定性二进制**，不直接使用 protobuf 默认序
 ### 3.6 CP 查询与写载荷解析（`weaver-cp-service`）
 
 - 操作解析：`CpOperationParser`、`CpWritePayload` 各类载荷；新增操作字段需同步状态机校验、管理面 JSON 映射、客户端文档；
-- 读查询：`CpQueryParser` 当前语法：`service/{ns}/{svc}[/{cluster}]`、`namespace/{ns}`、`quota/{ns}/{svc}`、`acl`、`probe/{ns}/{svc}[/{cluster}]`；新增查询前缀时保留旧语法，不改变已有返回结构语义；
+- 读查询：`CpQueryParser` 当前语法：`service/{ns}/{svc}/{group}`、`namespace/{ns}`、`quota/{ns}/{svc}`、`acl`、`probe/{ns}/{svc}/{group}`；新增查询前缀时保留旧语法，不改变已有返回结构语义；
 - 载荷编码：`CpReadPayloadCodec`，变更读载荷需保持确定性并补 round-trip 测试；
 - 服务目录：`ServiceCatalogService`（AP 源 `ApServiceCatalogSource` + CP 投影合并），分页/过滤字段变更需兼容旧管理客户端。
 
@@ -189,7 +189,7 @@ CP 侧使用**自定义确定性二进制**，不直接使用 protobuf 默认序
 | proto 新增字段 | `service_discovery.proto`、`server-grpc/mapping/*`、`sdk` 解析/视图（若客户端可见）、`docs` | proto↔模型 round-trip、确定性摘要、旧客户端忽略新字段 |
 | AP 领域模型/内部快照 | `ap-model`、`ap-core`、`ap-sync`、`ap-push`、`server-grpc/mapping`、`server-core` 装配 | 快照捕获/安装/回放、Gap/摘要对齐、旧快照兼容、O(1) 捕获评审 |
 | AP 状态机语义 | `ap-core`、`ap-sync`、`ap-membership`、`server-core`、`docs/registry-design.md`、`flowcharts.md` | 条件删除、心跳零事件、epoch reset、SWIM 裁决、故障注入 |
-| CP 新增操作/字段/快照 | `cp-model`、`cp-raft` codecs/state machine/idempotency、`cp-service`、`cp-view`、`server-grpc`、`server-admin`（若暴露） | 确定性 apply、幂等重放/GC、旧版本解码/golden bytes、快照 v1/v2 兼容、混合版本滚动升级 |
+| CP 新增操作/字段/快照 | `cp-model`、`cp-raft` codecs/state machine/idempotency、`cp-service`、`cp-view`、`server-grpc`、`server-admin`（若暴露） | 确定性 apply、幂等重放/GC、golden bytes、当前快照版本编解码与损坏拒绝 |
 | CP 查询语法 | `cp-service/read`、`server-admin`、`docs/integration-guide.md` | 查询解析、确定性编码、旧查询兼容 |
 | SDK 磁盘快照格式 | `sdk.disk`、`docs` | 魔数/版本/校验和、损坏/旧版本安全处理、stale 语义、关闭刷盘 |
 | 管理 HTTP 路由/字段 | `server-admin/http`、`server.wiring` 适配器、`weaver-console`（页面）、`docs` | 鉴权/角色/限流/审计、错误码映射、旧字段兼容、不泄漏 `resumeToken` |
@@ -309,3 +309,12 @@ CP 侧使用**自定义确定性二进制**，不直接使用 protobuf 默认序
 | 配置文件绑定 | [architecture.md §12](architecture.md#12-配置项与默认值registryconfig) | `weaver-server/.../ServerConfigFile.java` |
 | SDK 磁盘快照 | — | `weaver-sdk/.../sdk/disk/DiskSnapshotStore.java` |
 | 管理 HTTP | [integration-guide.md §7](integration-guide.md) | `weaver-server-admin/.../http/*` |
+
+## ServiceKey.group 规范
+
+- proto `ServiceKey` 字段 4 `group` 为必填非空字段；服务端、SDK、CP、管理面入口统一拒绝空 group，不做隐式 `default` 回退（默认分组需显式传 `default`）；
+- 当前项目尚未投入生产，不保留旧三字段协议、旧 CP 编解码、旧管理查询格式或旧分页令牌的兼容分支；升级 Weaver 服务端、SDK、RaceRPC、Kaer 时需同步使用携带 group 的新版本；
+- CP 写载荷与 CP 快照直接采用包含 group 的新布局（快照版本 v3 仅支持当前布局）；CP 读载荷 v2 在服务键中携带 group；
+- 管理 HTTP 服务标识接口要求显式 `?group=`；服务目录支持可选 `group` 过滤；CP 查询语法为 `service/{ns}/{svc}/{group}` 与 `probe/{ns}/{svc}/{group}`；cluster 已下沉为实例属性（管理实例列表支持可选 `?cluster=` 过滤）；
+- RaceRPC Weaver 适配要求 serviceKey 为 `group/interface:version` 且 group 非空，group 写入 Weaver `ServiceKey.group`，`serviceName` 只保留 `interface:version`；
+- Kaer 的 Weaver 注册器/发现客户端通过 `kaer.weaver.group` / `kaer.discovery.weaver.group` 显式携带 group（默认 `default`）。

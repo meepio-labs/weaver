@@ -24,6 +24,8 @@ final class DemoSupport {
     static final String DEFAULT_ENDPOINT = "127.0.0.1:9090";
     /** 默认命名空间。 */
     static final String DEFAULT_NAMESPACE = "default";
+    /** 默认逻辑分组/别名。 */
+    static final String DEFAULT_GROUP = "default";
     /** 默认服务名。 */
     static final String DEFAULT_SERVICE = "demo-orders";
     /** 默认集群。 */
@@ -161,17 +163,17 @@ final class DemoSupport {
      *
      * @param namespace   命名空间，非空
      * @param serviceName 服务名，非空
-     * @param cluster     集群，非空
+     * @param group       逻辑分组/别名，空值归一化为 default
      * @return 服务键
      */
-    static ServiceKey serviceKey(String namespace, String serviceName, String cluster) {
+    static ServiceKey serviceKey(String namespace, String serviceName, String group) {
         requireText(namespace, "namespace");
         requireText(serviceName, "serviceName");
-        requireText(cluster, "cluster");
+        String normalizedGroup = group == null || group.trim().isEmpty() ? DEFAULT_GROUP : group.trim();
         return ServiceKey.newBuilder()
                 .setNamespace(namespace)
+                .setGroup(normalizedGroup)
                 .setServiceName(serviceName)
-                .setCluster(cluster)
                 .build();
     }
 
@@ -198,7 +200,8 @@ final class DemoSupport {
         for (InstanceAck ack : acks) {
             InstanceKey key = ack.getKey();
             System.out.println("  - " + key.getServiceKey().getNamespace() + "/"
-                    + key.getServiceKey().getServiceName() + "/" + key.getServiceKey().getCluster()
+                    + key.getServiceKey().getGroup() + "/"
+                    + key.getServiceKey().getServiceName()
                     + " @ " + key.getHost() + ":" + key.getPort()
                     + " accepted=" + ack.getAccepted()
                     + " code=" + ack.getCode()
@@ -219,13 +222,15 @@ final class DemoSupport {
             return;
         }
         ServiceKey key = snapshot.serviceKey();
-        System.out.println(label + ": service=" + key.getNamespace() + "/" + key.getServiceName() + "/"
-                + key.getCluster() + " apRev=" + snapshot.apRev() + " cpRev=" + snapshot.cpRev()
+        System.out.println(label + ": service=" + key.getNamespace() + "/" + key.getGroup() + "/"
+                + key.getServiceName()
+                + " apRev=" + snapshot.apRev() + " cpRev=" + snapshot.cpRev()
                 + " instances=" + snapshot.instances().size() + " stale=" + snapshot.isStale());
         for (InstanceView instance : snapshot.instances()) {
             InstanceKey instanceKey = instance.getKey();
             System.out.println("  - " + instanceKey.getHost() + ":" + instanceKey.getPort()
                     + " instanceId=" + instance.getInstanceId()
+                    + " cluster=" + instance.getCluster()
                     + " health=" + instance.getHealth()
                     + " weight=" + instance.getWeight()
                     + " protocol=" + instance.getProtocol());

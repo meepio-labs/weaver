@@ -61,7 +61,7 @@ public final class ClientSnapshotAssembler {
      * @return 客户端可见合并快照
      */
     public static ClientServiceSnapshot assemble(InternalApSnapshot internal, long cpRev) {
-        return assemble(internal, cpRev, null);
+        return assemble(internal, cpRev, null, "");
     }
 
     /**
@@ -74,9 +74,22 @@ public final class ClientSnapshotAssembler {
      */
     public static ClientServiceSnapshot assemble(InternalApSnapshot internal, long cpRev,
                                                  CpServiceProjection cpProjection) {
+        return assemble(internal, cpRev, cpProjection, "");
+    }
+
+    /**
+     * 基于内部 AP 快照与 CP 服务投影执行合并投影，并按可选 cluster 过滤实例。
+     *
+     * @param internal      内部 AP 快照，不能为空
+     * @param cpRev         该服务 CP 投影版本（无 CP 投影时传 0）
+     * @param cpProjection  CP 服务投影，可为 null
+     * @param clusterFilter 可选集群过滤；null 或空串表示不过滤（输出全部集群实例）
+     * @return 客户端可见合并快照（摘要按过滤后的实例列表重新计算）
+     */
+    public static ClientServiceSnapshot assemble(InternalApSnapshot internal, long cpRev,
+                                                 CpServiceProjection cpProjection, String clusterFilter) {
         ClientServicePolicy policy = resolvePolicy(cpProjection);
-        // CP 持久实例按端点索引：AP 侧 InstanceKey 与 CP 侧 CpInstanceKey 的 cluster 口径不同，
-        // 因此不使用完整键匹配，而是统一按 host:port 端点匹配（同一服务的实例唯一标识）。
+        // CP 持久实例按端点索引：AP 临时实例与 CP 持久实例共享同一服务三元组，按 host:port 对齐合并。
         TreeMap<Endpoint, PersistentInstance> cpByEndpoint = indexPersistentInstances(cpProjection);
         // 合并结果用有序 Map 承载：TreeMap 天然按 InstanceKey 全序输出，保证跨节点顺序与摘要稳定。
         TreeMap<InstanceKey, ClientInstanceView> merged = new TreeMap<InstanceKey, ClientInstanceView>();
@@ -108,7 +121,14 @@ public final class ClientSnapshotAssembler {
             }
         }
 
-        List<ClientInstanceView> views = new ArrayList<ClientInstanceView>(merged.values());
+        String filter = clusterFilter == null ? "" : clusterFilter;
+        List<ClientInstanceView> views = new ArrayList<ClientInstanceView>(merged.size());
+        for (ClientInstanceView view : merged.values()) {
+            if (!filter.isEmpty() && !filter.equals(view.cluster())) {
+                continue;
+            }
+            views.add(view);
+        }
         String digest = digest(internal, cpRev, policy, views);
         return new ClientServiceSnapshot(internal.serviceKey(), internal.apRev(), cpRev, views, policy, digest);
     }
@@ -128,7 +148,7 @@ public final class ClientSnapshotAssembler {
             // 纯 AP 临时实例：权重取 CP 服务默认权重（AP 不承载权重），启用位受服务策略控制。
             return new ClientInstanceView(record.key(), record.instanceId(), record.durability(), health,
                     policy.defaultWeight(), policy.enabled(), record.metadata(), record.protocol(),
-                    record.zone(), record.region(), record.version(), true);
+                    record.zone(), record.region(), record.version(), record.cluster(), true);
         }
         // 同端点同时存在持久实例与临时实例：只输出一条，durability=PERSISTENT，保留 ephemeralAlive=true。
         TreeMap<String, String> metadata = new TreeMap<String, String>(record.metadata());
@@ -139,7 +159,8 @@ public final class ClientSnapshotAssembler {
                 preferNonEmpty(cpInstance.protocol(), record.protocol()),
                 preferNonEmpty(cpInstance.zone(), record.zone()),
                 preferNonEmpty(cpInstance.region(), record.region()),
-                preferNonEmpty(cpInstance.version(), record.version()), true);
+                preferNonEmpty(cpInstance.version(), record.version()),
+                preferNonEmpty(cpInstance.cluster(), record.cluster()), true);
     }
 
     /**
@@ -156,7 +177,7 @@ public final class ClientSnapshotAssembler {
         return new ClientInstanceView(key, cpInstance.instanceId(), Durability.PERSISTENT, health,
                 resolveWeight(cpInstance, policy), policy.enabled() && cpInstance.enabled(),
                 cpInstance.metadata(), cpInstance.protocol(), cpInstance.zone(), cpInstance.region(),
-                cpInstance.version(), false);
+                cpInstance.version(), cpInstance.cluster(), false);
     }
 
     /**
@@ -238,6 +259,7 @@ public final class ClientSnapshotAssembler {
                     .append(view.weight()).append('|').append(view.enabled()).append('|')
                     .append(view.protocol()).append('|').append(view.zone()).append('|')
                     .append(view.region()).append('|').append(view.version()).append('|')
+                    .append(view.cluster()).append('|')
                     .append(view.ephemeralAlive());
             for (Map.Entry<String, String> meta : view.metadata().entrySet()) {
                 sb.append('|').append(meta.getKey()).append('=').append(meta.getValue());

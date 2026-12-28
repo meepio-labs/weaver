@@ -116,7 +116,7 @@ final class CpAdminPayloadMapper {
      * 映射 {@code PUT_PERSISTENT_INSTANCE} 载荷。
      *
      * <p>必填：{@code namespace}、{@code serviceName}、{@code host}、{@code port}、{@code instanceId}；
-     * 可选：{@code cluster}（默认空串）、{@code enabled}（默认 true）、{@code weight}（默认 100）、
+     * 必填：{@code group}、{@code cluster}；可选：{@code enabled}（默认 true）、{@code weight}（默认 100）、
      * {@code metadata}（默认空对象）、{@code protocol}/{@code zone}/{@code region}/{@code version}（默认空串）。</p>
      *
      * @param fields 通用 JSON 字段
@@ -124,11 +124,12 @@ final class CpAdminPayloadMapper {
      */
     private static PersistentInstanceWrite mapPersistentInstanceWrite(Map<String, Object> fields) {
         requireOnlyFields(fields, "PUT_PERSISTENT_INSTANCE",
-                "namespace", "serviceName", "cluster", "host", "port", "instanceId", "enabled", "weight",
+                "namespace", "serviceName", "group", "cluster", "host", "port", "instanceId", "enabled", "weight",
                 "metadata", "protocol", "zone", "region", "version");
         String namespace = requiredText(fields, "namespace");
         String serviceName = requiredText(fields, "serviceName");
-        String cluster = optionalText(fields, "cluster", "");
+        String group = requiredText(fields, "group");
+        String cluster = requiredText(fields, "cluster");
         String host = requiredText(fields, "host");
         int port = requiredInt(fields, "port");
         String instanceId = requiredText(fields, "instanceId");
@@ -139,52 +140,52 @@ final class CpAdminPayloadMapper {
         String zone = optionalText(fields, "zone", "");
         String region = optionalText(fields, "region", "");
         String version = optionalText(fields, "version", "");
-        CpServiceKey serviceKey = CpServiceKey.of(namespace, serviceName, cluster);
+        CpServiceKey serviceKey = CpServiceKey.of(namespace, group, serviceName);
         CpInstanceKey key = CpInstanceKey.of(serviceKey, host, port);
         PersistentInstanceSpec spec = PersistentInstanceSpec.of(instanceId, enabled, weight, metadata,
-                protocol, zone, region, version);
+                protocol, zone, region, version, cluster);
         return PersistentInstanceWrite.of(key, spec);
     }
 
     /**
      * 映射 {@code DELETE_PERSISTENT_INSTANCE} 载荷。
      *
-     * <p>必填：{@code namespace}、{@code serviceName}、{@code host}、{@code port}；
-     * 可选：{@code cluster}（默认空串）。</p>
+     * <p>必填：{@code namespace}、{@code serviceName}、{@code group}、{@code host}、{@code port}。</p>
      *
      * @param fields 通用 JSON 字段
      * @return 持久实例删除载荷
      */
     private static PersistentInstanceDelete mapPersistentInstanceDelete(Map<String, Object> fields) {
         requireOnlyFields(fields, "DELETE_PERSISTENT_INSTANCE",
-                "namespace", "serviceName", "cluster", "host", "port");
+                "namespace", "serviceName", "group", "host", "port");
         String namespace = requiredText(fields, "namespace");
         String serviceName = requiredText(fields, "serviceName");
-        String cluster = optionalText(fields, "cluster", "");
+        String group = requiredText(fields, "group");
         String host = requiredText(fields, "host");
         int port = requiredInt(fields, "port");
-        CpServiceKey serviceKey = CpServiceKey.of(namespace, serviceName, cluster);
+        CpServiceKey serviceKey = CpServiceKey.of(namespace, group, serviceName);
         return PersistentInstanceDelete.of(CpInstanceKey.of(serviceKey, host, port));
     }
 
     /**
      * 映射 {@code PUT_SERVICE_POLICY} 载荷。
      *
-     * <p>必填：{@code namespace}、{@code serviceName}、{@code defaultWeight}；
-     * 可选：{@code cluster}（默认空串）、{@code attributes}（默认空对象）。</p>
+     * <p>必填：{@code namespace}、{@code serviceName}、{@code group}、{@code defaultWeight}；
+     * 可选：{@code attributes}（默认空对象）。</p>
      *
      * @param fields 通用 JSON 字段
      * @return 服务策略写载荷
      */
     private static ServicePolicyWrite mapServicePolicyWrite(Map<String, Object> fields) {
         requireOnlyFields(fields, "PUT_SERVICE_POLICY",
-                "namespace", "serviceName", "cluster", "defaultWeight", "attributes");
+                "namespace", "serviceName", "group", "defaultWeight", "attributes");
         String namespace = requiredText(fields, "namespace");
         String serviceName = requiredText(fields, "serviceName");
-        String cluster = optionalText(fields, "cluster", "");
+        String group = requiredText(fields, "group");
         int defaultWeight = requiredInt(fields, "defaultWeight");
         Map<String, String> attributes = optionalStringMap(fields, "attributes");
-        return ServicePolicyWrite.of(CpServiceKey.of(namespace, serviceName, cluster), defaultWeight, attributes);
+        return ServicePolicyWrite.of(CpServiceKey.of(namespace, group, serviceName),
+                defaultWeight, attributes);
     }
 
     /**
@@ -230,7 +231,7 @@ final class CpAdminPayloadMapper {
     /**
      * 映射 {@code PUT_PROBE_POLICY} 载荷。
      *
-     * <p>必填：{@code namespace}、{@code serviceName}；可选：{@code cluster}（默认空串）、
+     * <p>必填：{@code namespace}、{@code serviceName}、{@code group}；可选：
      * {@code enabled}（默认 true）、{@code probeType}（默认 {@code tcp}）、{@code path}（默认 {@code /}）、
      * {@code port}（默认 0 表示使用实例端口）、{@code grpcService}（默认空串）、
      * {@code intervalMs}（默认 5000）、{@code timeoutMs}（默认 1000）、
@@ -244,11 +245,11 @@ final class CpAdminPayloadMapper {
      */
     private static ProbePolicyWrite mapProbePolicyWrite(Map<String, Object> fields) {
         requireOnlyFields(fields, "PUT_PROBE_POLICY",
-                "namespace", "serviceName", "cluster", "enabled", "probeType", "path", "port",
+                "namespace", "serviceName", "group", "enabled", "probeType", "path", "port",
                 "grpcService", "intervalMs", "timeoutMs", "failureThreshold", "successThreshold");
         String namespace = requiredText(fields, "namespace");
         String serviceName = requiredText(fields, "serviceName");
-        String cluster = optionalText(fields, "cluster", "");
+        String group = requiredText(fields, "group");
         boolean enabled = optionalBoolean(fields, "enabled", true);
         String probeType = optionalText(fields, "probeType", ServiceProbePolicy.DEFAULT_PROBE_TYPE);
         String path = optionalText(fields, "path", ServiceProbePolicy.DEFAULT_PATH);
@@ -260,7 +261,7 @@ final class CpAdminPayloadMapper {
                 ServiceProbePolicy.DEFAULT_FAILURE_THRESHOLD);
         int successThreshold = optionalInt(fields, "successThreshold",
                 ServiceProbePolicy.DEFAULT_SUCCESS_THRESHOLD);
-        CpServiceKey serviceKey = CpServiceKey.of(namespace, serviceName, cluster);
+        CpServiceKey serviceKey = CpServiceKey.of(namespace, group, serviceName);
         // 预构造权威策略对象：复用其字段校验与归一化规则，非法参数在上报负载前即被拒绝。
         ServiceProbePolicy normalized = ServiceProbePolicy.of(serviceKey, enabled, probeType, path, port,
                 grpcService, intervalMs, timeoutMs, failureThreshold, successThreshold, 0L);

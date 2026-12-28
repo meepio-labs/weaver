@@ -27,19 +27,19 @@ public final class ProtoConverter {
     public static com.meepio.middleware.weaver.proto.ServiceKey toProto(ServiceKey key) {
         return com.meepio.middleware.weaver.proto.ServiceKey.newBuilder()
                 .setNamespace(key.namespace())
+                .setGroup(key.group())
                 .setServiceName(key.serviceName())
-                .setCluster(key.cluster())
                 .build();
     }
 
     /**
-     * proto ServiceKey → 领域 ServiceKey；缺任一必填字段时抛 IllegalArgumentException。
+     * proto ServiceKey → 领域 ServiceKey；namespace/group/serviceName 三项必填非空。
      */
     public static ServiceKey fromProto(com.meepio.middleware.weaver.proto.ServiceKey key) {
         if (key == null) {
             throw new IllegalArgumentException("service_key is required");
         }
-        return ServiceKey.of(key.getNamespace(), key.getServiceName(), key.getCluster());
+        return ServiceKey.of(key.getNamespace(), key.getGroup(), key.getServiceName());
     }
 
     /** 领域 InstanceKey → proto InstanceKey。 */
@@ -73,7 +73,8 @@ public final class ProtoConverter {
         ServiceKey serviceKey = fromProto(registration.getServiceKey());
         Map<String, String> metadata = new TreeMap<String, String>(registration.getMetadataMap());
         return InstanceRegistration.of(serviceKey, registration.getHost(), registration.getPort(), metadata,
-                registration.getProtocol(), registration.getZone(), registration.getRegion(), registration.getVersion());
+                registration.getProtocol(), registration.getZone(), registration.getRegion(), registration.getVersion(),
+                registration.getCluster());
     }
 
     /** 领域健康状态 → proto 枚举。 */

@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class ClientViewProtoMapperTest {
     /** 测试服务键。 */
-    private static final ServiceKey SERVICE = ServiceKey.of("ns", "orders", "c1");
+    private static final ServiceKey SERVICE = ServiceKey.of("ns", "default", "orders");
 
     /** 构造包含一个实例的客户端快照。 */
     private static ClientServiceSnapshot snapshot() {
@@ -37,7 +37,7 @@ class ClientViewProtoMapperTest {
         metadata.put("lane", "blue");
         ClientInstanceView view = new ClientInstanceView(
                 InstanceKey.of(SERVICE, "10.0.0.1", 8080), "inst-1", Durability.EPHEMERAL,
-                HealthStatus.HEALTHY, 100, true, metadata, "http", "zone-a", "region-a", "1.0.0", true);
+                HealthStatus.HEALTHY, 100, true, metadata, "http", "zone-a", "region-a", "1.0.0", "c1", true);
         return new ClientServiceSnapshot(SERVICE, 7L, 3L, Collections.singletonList(view), "digest-abc");
     }
 
@@ -48,12 +48,13 @@ class ClientViewProtoMapperTest {
 
         assertThat(view.getServiceKey().getNamespace()).isEqualTo("ns");
         assertThat(view.getServiceKey().getServiceName()).isEqualTo("orders");
-        assertThat(view.getServiceKey().getCluster()).isEqualTo("c1");
+        assertThat(view.getServiceKey().getGroup()).isEqualTo("default");
         assertThat(view.getInstancesList()).hasSize(1);
         com.meepio.middleware.weaver.proto.InstanceView instance = view.getInstances(0);
         assertThat(instance.getKey().getHost()).isEqualTo("10.0.0.1");
         assertThat(instance.getKey().getPort()).isEqualTo(8080);
         assertThat(instance.getInstanceId()).isEqualTo("inst-1");
+        assertThat(instance.getCluster()).isEqualTo("c1");
         assertThat(instance.getDurability()).isEqualTo(com.meepio.middleware.weaver.proto.Durability.EPHEMERAL);
         assertThat(instance.getHealth()).isEqualTo(com.meepio.middleware.weaver.proto.HealthStatus.HEALTHY);
         assertThat(instance.getWeight()).isEqualTo(100);

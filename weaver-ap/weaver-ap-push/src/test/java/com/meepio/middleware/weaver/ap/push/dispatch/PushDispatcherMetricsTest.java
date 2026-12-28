@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class PushDispatcherMetricsTest {
     /** 测试服务键。 */
-    private static final ServiceKey SERVICE = ServiceKey.of("ns", "orders", "default");
+    private static final ServiceKey SERVICE = ServiceKey.of("ns", "default", "orders");
 
     /** 合并窗口到期后成功投递的快照计入 push_snapshot_total，并按首次标记时间累计延迟。 */
     @Test

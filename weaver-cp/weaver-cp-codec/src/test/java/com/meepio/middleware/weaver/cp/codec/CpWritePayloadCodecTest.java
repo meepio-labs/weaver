@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class CpWritePayloadCodecTest {
     /** 测试服务键。 */
-    private static final CpServiceKey SERVICE = CpServiceKey.of("default", "orders", "default");
+    private static final CpServiceKey SERVICE = CpServiceKey.of("default", "default", "orders");
     /** 测试实例键。 */
     private static final CpInstanceKey INSTANCE = CpInstanceKey.of(SERVICE, "10.0.0.1", 8080);
 
@@ -29,7 +29,7 @@ class CpWritePayloadCodecTest {
         metadata.put("transportType", "native");
         metadata.put("rpc.weight", "1.5");
         PersistentInstanceSpec spec = PersistentInstanceSpec.of("inst-1", true, 2, metadata,
-                "native", "zone-a", "region-a", "1.0.0");
+                "native", "zone-a", "region-a", "1.0.0", "default");
         byte[] encoded = CpWritePayloadCodec.encode(PersistentInstanceWrite.of(INSTANCE, spec));
         PersistentInstanceWrite decoded = (PersistentInstanceWrite) CpWritePayloadCodec.decode(
                 CpOperation.PUT_PERSISTENT_INSTANCE, encoded);

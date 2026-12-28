@@ -77,9 +77,9 @@ class DiscoveryNodeServerAdminTest {
                 .build();
         DiscoveryNodeServer server = new DiscoveryNodeServer(options, clock);
         SessionInfo session = server.engine().openSession();
-        ServiceKey service = ServiceKey.of("default", "orders", "default");
+        ServiceKey service = ServiceKey.of("default", "default", "orders");
         server.engine().register(session.sessionId(), InstanceRegistration.of(service, "10.0.0.1", 8080,
-                Collections.singletonMap("env", "prod"), "http", "zone-a", "region-a", "1.0.0"));
+                Collections.singletonMap("env", "prod"), "http", "zone-a", "region-a", "1.0.0", "default"));
         try {
             server.start();
             int adminPort = server.adminPort();
@@ -105,7 +105,7 @@ class DiscoveryNodeServerAdminTest {
 
             // 2) 实例视图：合并视图不输出内部字段；内部调试视图明确标注 debugView 并带来源节点。
             HttpResult merged = get(adminPort,
-                    BASE + "/services/default/orders/default/instances?view=merged", VIEWER_TOKEN);
+                    BASE + "/services/default/orders/instances?view=merged&group=default", VIEWER_TOKEN);
             assertThat(merged.status).isEqualTo(200);
             JsonNode mergedItem = merged.envelopeData().path("items").get(0);
             assertThat(mergedItem.has("sourceNodeId")).isFalse();
@@ -114,7 +114,7 @@ class DiscoveryNodeServerAdminTest {
             assertThat(mergedItem.path("health").asText()).isEqualTo("HEALTHY");
 
             HttpResult internal = get(adminPort,
-                    BASE + "/services/default/orders/default/instances?view=internal", VIEWER_TOKEN);
+                    BASE + "/services/default/orders/instances?view=internal&group=default", VIEWER_TOKEN);
             assertThat(internal.status).isEqualTo(200);
             JsonNode internalItem = internal.envelopeData().path("items").get(0);
             assertThat(internalItem.path("debugView").asBoolean()).isTrue();
@@ -125,7 +125,7 @@ class DiscoveryNodeServerAdminTest {
 
             // 合并视图禁止 includeTombstones=true，必须返回参数非法。
             HttpResult invalidTombstones = get(adminPort,
-                    BASE + "/services/default/orders/default/instances?includeTombstones=true", VIEWER_TOKEN);
+                    BASE + "/services/default/orders/instances?includeTombstones=true&group=default", VIEWER_TOKEN);
             assertThat(invalidTombstones.status).isEqualTo(400);
             assertThat(invalidTombstones.json().path("code").asText()).isEqualTo("INVALID_ARGUMENT");
 
@@ -189,8 +189,9 @@ class DiscoveryNodeServerAdminTest {
             assertThat(probeSuccess.path("type").asText()).isEqualTo("counter");
 
             // 6) 角色边界：VIEWER 不能调用受控 POST；OPERATOR 通过鉴权后因能力未启用返回 501。
-            String syncBody = "{\"service\":{\"namespace\":\"default\",\"serviceName\":\"orders\","
-                    + "\"cluster\":\"default\"},\"reason\":\"integration-test\",\"confirm\":true}";
+            String syncBody = "{\"service\":{\"namespace\":\"default\",\"group\":\"default\","
+                    + "\"serviceName\":\"orders\",\"cluster\":\"default\"},"
+                    + "\"reason\":\"integration-test\",\"confirm\":true}";
             HttpResult viewerPost = post(adminPort, BASE + "/sync/digest-check", VIEWER_TOKEN, syncBody);
             assertThat(viewerPost.status).isEqualTo(403);
             HttpResult operatorPost = post(adminPort, BASE + "/sync/digest-check", OPERATOR_TOKEN, syncBody);

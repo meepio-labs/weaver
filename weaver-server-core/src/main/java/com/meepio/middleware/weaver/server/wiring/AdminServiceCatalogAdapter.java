@@ -106,6 +106,9 @@ public final class AdminServiceCatalogAdapter implements ServiceCatalogPort {
             if (!query.namespace().isEmpty() && !query.namespace().equals(key.namespace())) {
                 continue;
             }
+            if (!query.group().isEmpty() && !query.group().equals(key.group())) {
+                continue;
+            }
             if (!query.prefix().isEmpty() && !key.serviceName().startsWith(query.prefix())) {
                 continue;
             }

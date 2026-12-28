@@ -193,7 +193,8 @@ public final class WeaverClient implements AutoCloseable {
      * <p>可在 {@link #start()} 之前调用：监听器先绑定，会话建立并收到首帧快照后开始回调。
      * 同一服务允许多个不同监听器，共享一条服务端推送流；重复注册同一监听器实例会被拒绝。</p>
      *
-     * @param serviceKey 服务键（namespace/serviceName/cluster 均非空）
+     * @param serviceKey 服务键（namespace/group/serviceName 均非空；cluster 为实例属性，
+     *                   订阅结果包含全部集群实例，调用方按 {@code InstanceView.getCluster()} 路由或过滤）
      * @param listener   视图监听器，不能为空
      * @return 订阅句柄，用于取消订阅和查询状态
      * @throws IllegalStateException    客户端已关闭时

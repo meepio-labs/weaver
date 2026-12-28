@@ -96,12 +96,13 @@ public final class AdminInstanceQueryAdapter implements InstanceQueryPort {
         Objects.requireNonNull(query, "query");
         Objects.requireNonNull(mode, "mode");
         long nowMs = clock.currentTimeMillis();
-        ServiceKey key = ServiceKey.of(query.namespace(), query.serviceName(), query.cluster());
+        ServiceKey key = ServiceKey.of(query.namespace(), query.group(), query.serviceName());
+        String clusterFilter = query.clusterFilter();
         if (mode == InstanceViewMode.CLIENT_MERGED) {
             // 合并视图语义：墓碑永远不输出（即使调用方误传 includeTombstones，也由装配器统一过滤）。
-            return PageResult.slice(mergedViews(key, nowMs), query.page());
+            return PageResult.slice(mergedViews(key, clusterFilter, nowMs), query.page());
         }
-        return PageResult.slice(internalViews(key, query.includeTombstones(), nowMs), query.page());
+        return PageResult.slice(internalViews(key, clusterFilter, query.includeTombstones(), nowMs), query.page());
     }
 
     /**
@@ -131,7 +132,7 @@ public final class AdminInstanceQueryAdapter implements InstanceQueryPort {
         ServiceKey key = AdminSnapshotSupport.toServiceKey(service);
         long nowMs = clock.currentTimeMillis();
         if (mode == InstanceViewMode.CLIENT_MERGED) {
-            for (InstanceView view : mergedViews(key, nowMs)) {
+            for (InstanceView view : mergedViews(key, "", nowMs)) {
                 if (normalizedHost.equals(view.host()) && port == view.port()) {
                     return view;
                 }
@@ -158,12 +159,12 @@ public final class AdminInstanceQueryAdapter implements InstanceQueryPort {
      * @param nowMs 采集时间
      * @return 按 host/port 排序的实例视图列表
      */
-    private List<InstanceView> mergedViews(ServiceKey key, long nowMs) {
+    private List<InstanceView> mergedViews(ServiceKey key, String clusterFilter, long nowMs) {
         Set<ServiceKey> apKeys = engine.serviceKeys();
         InternalApSnapshot internal = AdminSnapshotSupport.snapshotOrEmpty(engine, apKeys, key, nowMs);
         CpServiceProjection cpProjection = AdminSnapshotSupport.lookupProjection(cpStateSupplier, key);
         long cpRev = cpProjection == null ? 0L : cpProjection.cpRev();
-        ClientServiceSnapshot merged = ClientSnapshotAssembler.assemble(internal, cpRev, cpProjection);
+        ClientServiceSnapshot merged = ClientSnapshotAssembler.assemble(internal, cpRev, cpProjection, clusterFilter);
         List<InstanceView> views = new ArrayList<InstanceView>(merged.instances().size());
         for (ClientInstanceView instance : merged.instances()) {
             views.add(toMergedView(key, internal, merged, instance, nowMs));
@@ -205,6 +206,7 @@ public final class AdminInstanceQueryAdapter implements InstanceQueryPort {
                 .zone(instance.zone())
                 .region(instance.region())
                 .version(instance.version())
+                .cluster(instance.cluster())
                 .createdAtMs(createdAtMs)
                 // 合并视图不输出内部字段：来源节点、epoch/seq、会话、健康证据与墓碑字段均留空。
                 .deleted(false)
@@ -222,7 +224,8 @@ public final class AdminInstanceQueryAdapter implements InstanceQueryPort {
      * @param nowMs             采集时间
      * @return 按 host/port 排序的实例视图列表
      */
-    private List<InstanceView> internalViews(ServiceKey key, boolean includeTombstones, long nowMs) {
+    private List<InstanceView> internalViews(ServiceKey key, String clusterFilter, boolean includeTombstones,
+                                             long nowMs) {
         Set<ServiceKey> apKeys = engine.serviceKeys();
         if (!apKeys.contains(key)) {
             return Collections.emptyList();
@@ -233,6 +236,9 @@ public final class AdminInstanceQueryAdapter implements InstanceQueryPort {
         List<InstanceView> views = new ArrayList<InstanceView>(internal.records().size());
         for (InstanceRecord record : internal.records().values()) {
             if (record.deleted() && !includeTombstones) {
+                continue;
+            }
+            if (clusterFilter != null && !clusterFilter.isEmpty() && !clusterFilter.equals(record.cluster())) {
                 continue;
             }
             views.add(toInternalView(key, internal, record, healthWinners.get(record.key()), cpRev, nowMs));
@@ -279,6 +285,7 @@ public final class AdminInstanceQueryAdapter implements InstanceQueryPort {
                 .zone(record.zone())
                 .region(record.region())
                 .version(record.version())
+                .cluster(record.cluster())
                 .healthSourceNodeId(healthWinner == null ? "" : healthWinner.healthSourceNodeId())
                 .healthProbeEpoch(healthWinner == null ? 0L : healthWinner.probeEpoch())
                 .healthProbeSeq(healthWinner == null ? 0L : healthWinner.probeSeq())

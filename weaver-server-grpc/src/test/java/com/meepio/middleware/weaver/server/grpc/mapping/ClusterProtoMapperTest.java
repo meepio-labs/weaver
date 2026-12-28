@@ -48,7 +48,7 @@ class ClusterProtoMapperTest {
                 new LinkedHashMap<String, String>() {{
                     put("lane", "blue");
                     put("version", "v2");
-                }}, "http", "zone-a", "region-a", "1.2.3");
+                }}, "http", "zone-a", "region-a", "1.2.3", "default");
         return InstanceRecord.registered(INSTANCE_KEY, SOURCE + ":3:7", SOURCE, 3L, 7L, "sess-1",
                 registration, EventVersion.of(1_000L, 2L, SOURCE, false), 900L);
     }

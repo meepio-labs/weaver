@@ -31,7 +31,8 @@ import java.util.TreeMap;
  *   <li>解码严格校验魔数、版本、条目数上界、重复 key、枚举序号与尾部脏字节，损坏快照直接失败，
  *       不会用半截状态覆盖运行中状态机；</li>
  *   <li>格式版本独立于命令编码版本：快照布局变更时递增 {@code VERSION} 并保留旧版本解码分支；
- *       当前 VERSION=2 在 v1 布局末尾追加服务级探测策略映射，仍可解码 v1 快照（探测策略为空）。</li>
+ *       当前 VERSION=4：在服务级探测策略段之后的服务键统一采用三字段（namespace/serviceName/group），
+ *       不做旧版本兼容（当前项目尚未投入生产，直接按 group 必填布局读写）。</li>
  * </ul>
  *
  * <p>无状态工具类，线程安全。</p>
@@ -39,10 +40,8 @@ import java.util.TreeMap;
 public final class CpStateSnapshotCodec {
     /** 快照编码魔数（ASCII "WVSS"，Weaver State Snapshot）。 */
     private static final int MAGIC = 0x57565353;
-    /** 当前快照格式版本号。 */
-    private static final byte VERSION = 2;
-    /** 支持解码的最低历史版本号（v1：无服务级探测策略段）。 */
-    private static final byte MIN_SUPPORTED_VERSION = 1;
+    /** 当前快照格式版本号；v4 服务键为三字段（cluster 下沉为实例属性）。 */
+    private static final byte VERSION = 4;
 
     private CpStateSnapshotCodec() {
     }
@@ -143,7 +142,7 @@ public final class CpStateSnapshotCodec {
                 CpBinaryIO.writeString(out, result.resourceVersion());
             }
 
-            // 服务级探测策略：按 CpServiceKey 自然序遍历（v2 追加段，位于快照末尾便于 v1 兼容解码）。
+            // 服务级探测策略：按 CpServiceKey 自然序遍历（固定位于快照末尾）。
             Map<CpServiceKey, ServiceProbePolicy> probePolicies = snapshot.probePolicies();
             out.writeInt(probePolicies.size());
             for (Map.Entry<CpServiceKey, ServiceProbePolicy> entry : probePolicies.entrySet()) {
@@ -179,7 +178,7 @@ public final class CpStateSnapshotCodec {
                 throw new IllegalArgumentException("invalid CP snapshot magic: " + magic);
             }
             byte version = in.readByte();
-            if (version < MIN_SUPPORTED_VERSION || version > VERSION) {
+            if (version != VERSION) {
                 throw new IllegalArgumentException("unsupported CP snapshot version: " + version);
             }
             long appliedIndex = CpBinaryIO.readLong(in);
@@ -283,30 +282,28 @@ public final class CpStateSnapshotCodec {
                 records.put(key, IdempotencyRecord.of(key, requestHash, result, proposedAtMs, recordSeq));
             }
 
-            // v1 快照没有探测策略段，按空映射恢复；v2 起读取到快照末尾的探测策略映射。
+            // 服务级探测策略段（固定位于快照末尾）。
             TreeMap<CpServiceKey, ServiceProbePolicy> probePolicies = new TreeMap<CpServiceKey, ServiceProbePolicy>();
-            if (version >= 2) {
-                int probeCount = readCount(in, "probePolicies");
-                for (int i = 0; i < probeCount; i++) {
-                    CpServiceKey serviceKey = readServiceKey(in);
-                    boolean enabled = in.readBoolean();
-                    String probeType = CpBinaryIO.readRequiredString(in, "probe.probeType");
-                    String path = CpBinaryIO.readString(in);
-                    int port = in.readInt();
-                    String grpcService = CpBinaryIO.readString(in);
-                    long intervalMs = in.readLong();
-                    long timeoutMs = in.readLong();
-                    int failureThreshold = in.readInt();
-                    int successThreshold = in.readInt();
-                    long updatedAtMs = in.readLong();
-                    ServiceProbePolicy policy = ServiceProbePolicy.of(serviceKey, enabled, probeType,
-                            path == null ? "" : path, port, grpcService == null ? "" : grpcService,
-                            intervalMs, timeoutMs, failureThreshold, successThreshold, updatedAtMs);
-                    if (probePolicies.containsKey(serviceKey)) {
-                        throw new IllegalArgumentException("duplicate CP probe policy in snapshot: " + serviceKey);
-                    }
-                    probePolicies.put(serviceKey, policy);
+            int probeCount = readCount(in, "probePolicies");
+            for (int i = 0; i < probeCount; i++) {
+                CpServiceKey serviceKey = readServiceKey(in);
+                boolean enabled = in.readBoolean();
+                String probeType = CpBinaryIO.readRequiredString(in, "probe.probeType");
+                String path = CpBinaryIO.readString(in);
+                int port = in.readInt();
+                String grpcService = CpBinaryIO.readString(in);
+                long intervalMs = in.readLong();
+                long timeoutMs = in.readLong();
+                int failureThreshold = in.readInt();
+                int successThreshold = in.readInt();
+                long updatedAtMs = in.readLong();
+                ServiceProbePolicy policy = ServiceProbePolicy.of(serviceKey, enabled, probeType,
+                        path == null ? "" : path, port, grpcService == null ? "" : grpcService,
+                        intervalMs, timeoutMs, failureThreshold, successThreshold, updatedAtMs);
+                if (probePolicies.containsKey(serviceKey)) {
+                    throw new IllegalArgumentException("duplicate CP probe policy in snapshot: " + serviceKey);
                 }
+                probePolicies.put(serviceKey, policy);
             }
 
             return new CpStateSnapshot(instances, policies, namespaces, aclEntries, quotas, probePolicies,
@@ -323,20 +320,20 @@ public final class CpStateSnapshotCodec {
         return count;
     }
 
-    /** 写出服务键三字段（命名空间、服务名、分组）。 */
+    /** 写出服务键三字段（namespace、serviceName、group），group 必填非空。 */
     private static void writeServiceKey(java.io.DataOutputStream out, CpServiceKey serviceKey)
             throws java.io.IOException {
         CpBinaryIO.writeRequiredString(out, serviceKey.namespace(), "serviceKey.namespace");
         CpBinaryIO.writeRequiredString(out, serviceKey.serviceName(), "serviceKey.serviceName");
-        CpBinaryIO.writeRequiredString(out, serviceKey.cluster(), "serviceKey.cluster");
+        CpBinaryIO.writeRequiredString(out, serviceKey.group(), "serviceKey.group");
     }
 
     /** 读取服务键三字段。 */
     private static CpServiceKey readServiceKey(java.io.DataInputStream in) throws java.io.IOException {
         String namespace = CpBinaryIO.readRequiredString(in, "serviceKey.namespace");
         String serviceName = CpBinaryIO.readRequiredString(in, "serviceKey.serviceName");
-        String cluster = CpBinaryIO.readRequiredString(in, "serviceKey.cluster");
-        return CpServiceKey.of(namespace, serviceName, cluster);
+        String group = CpBinaryIO.readRequiredString(in, "serviceKey.group");
+        return CpServiceKey.of(namespace, group, serviceName);
     }
 
     /** 写出持久实例业务属性（元数据使用有序字符串 Map 编码）。 */
@@ -350,6 +347,7 @@ public final class CpStateSnapshotCodec {
         CpBinaryIO.writeString(out, spec.zone());
         CpBinaryIO.writeString(out, spec.region());
         CpBinaryIO.writeString(out, spec.version());
+        CpBinaryIO.writeRequiredString(out, spec.cluster(), "spec.cluster");
     }
 
     /** 读取持久实例业务属性。 */
@@ -362,6 +360,8 @@ public final class CpStateSnapshotCodec {
         String zone = CpBinaryIO.readString(in);
         String region = CpBinaryIO.readString(in);
         String version = CpBinaryIO.readString(in);
-        return PersistentInstanceSpec.of(instanceId, enabled, weight, metadata, protocol, zone, region, version);
+        String cluster = CpBinaryIO.readRequiredString(in, "spec.cluster");
+        return PersistentInstanceSpec.of(instanceId, enabled, weight, metadata, protocol, zone, region, version,
+                cluster);
     }
 }

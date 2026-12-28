@@ -44,6 +44,7 @@ public final class ChangeEventSizer {
             bytes += utf8(record.zone());
             bytes += utf8(record.region());
             bytes += utf8(record.version());
+            bytes += utf8(record.cluster());
             for (Map.Entry<String, String> entry : record.metadata().entrySet()) {
                 bytes += utf8(entry.getKey()) + utf8(entry.getValue()) + 8L;
             }

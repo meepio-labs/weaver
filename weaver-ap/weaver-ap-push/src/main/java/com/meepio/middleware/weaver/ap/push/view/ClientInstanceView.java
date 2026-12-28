@@ -41,13 +41,15 @@ public final class ClientInstanceView {
     private final String region;
     /** 实例版本号，空值归一为空串。 */
     private final String version;
+    /** 实例所属集群（实例属性，用于客户端按 cluster 过滤/路由）。 */
+    private final String cluster;
     /** 临时实例是否存活（M1 投影为 true，过滤墓碑在装配阶段完成）。 */
     private final boolean ephemeralAlive;
 
     /** 构造不可变客户端实例视图：metadata 用 TreeMap 拷贝保证顺序稳定，字符串 null 归一为空串。 */
     public ClientInstanceView(InstanceKey key, String instanceId, Durability durability, HealthStatus health,
                               int weight, boolean enabled, Map<String, String> metadata, String protocol,
-                              String zone, String region, String version, boolean ephemeralAlive) {
+                              String zone, String region, String version, String cluster, boolean ephemeralAlive) {
         this.key = Objects.requireNonNull(key, "key");
         this.instanceId = instanceId;
         this.durability = durability;
@@ -63,6 +65,7 @@ public final class ClientInstanceView {
         this.zone = zone == null ? "" : zone;
         this.region = region == null ? "" : region;
         this.version = version == null ? "" : version;
+        this.cluster = cluster == null ? "" : cluster;
         this.ephemeralAlive = ephemeralAlive;
     }
 
@@ -119,6 +122,11 @@ public final class ClientInstanceView {
     /** 返回版本号。 */
     public String version() {
         return version;
+    }
+
+    /** 返回实例所属集群。 */
+    public String cluster() {
+        return cluster;
     }
 
     /** 返回临时实例是否存活标记。 */

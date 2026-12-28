@@ -334,10 +334,10 @@ flowchart TD
 
 | 模型 | 作用域/组成 | 说明 |
 |---|---|---|
-| `ServiceKey` | namespace / cluster / serviceName | 分片与 `apRev` 作用域；AP 默认 cluster `default`，CP 默认空串，由 `ap-bridge` 统一归一化 |
+| `ServiceKey` | namespace / group / serviceName | 分片与 `apRev` 作用域；namespace 用于租户/环境隔离，group 为必填逻辑分组/别名（默认分组也需显式传 `default`，空值拒绝）；cluster 已下沉为实例属性，不再参与服务键 |
 | `InstanceKey` | `ServiceKey` + host + port 等实例标识 | 服务内实例唯一键 |
-| `InstanceRegistration` | 注册请求体 | 元数据、持久性（`EPHEMERAL` / `PERSISTENT`）等 |
-| `InstanceRecord` | 权威记录 | 注册内容、归属（sourceNodeId/epoch/sessionId）、`EventVersion`、HLC、状态、墓碑标记与删除原因 |
+| `InstanceRegistration` | 注册请求体 | 实例级 `cluster`（必填）、元数据、协议/可用区/地域/版本等 |
+| `InstanceRecord` | 权威记录 | 注册内容（含实例级 `cluster`）、归属（sourceNodeId/epoch/sessionId）、`EventVersion`、HLC、状态、墓碑标记与删除原因 |
 | `EventVersion` | HLC + 来源节点 | 事件排序与跨源 LWW 裁决依据；同 HLC 按节点维度稳定 tie-break |
 | `ChangeId` | `(epoch, seq)` | 仅状态迁移分配 seq；心跳不分配 seq；用于节点间同步顺序校验 |
 | `SourceAnchor` | `(sourceNodeId, epoch, appliedChangeId)` | 每个 source 在每个服务上的进度锚点，也是内部快照的一部分 |
@@ -364,7 +364,7 @@ flowchart TD
 |---|---|---|---|
 | `InternalApSnapshot` | `weaver-ap-model` | 节点间 bootstrap / Gap 升级 / 摘要对齐（含 anchor、墓碑、健康 overlay、裁剪水位） | **仅内部 RPC**，永不下发 SDK |
 | 客户端快照（`ClientServiceSnapshot` / `ServiceView` / `ServiceSnapshotChunk`） | `weaver-ap-push` + `weaver-server-grpc` | 客户端订阅首帧/补拉与推送（过滤墓碑与内部元数据，含 AP+CP 合并视图与策略） | SDK / 客户端 |
-| CP 状态机快照（`CpStateSnapshot` / `CpStateSnapshotCodec`，设计基线称 `RaftStateMachineSnapshot`） | `weaver-cp-raft` | JRaft 状态机持久化（v1/v2，独立二进制格式，含身份/策略/幂等表） | 仅 Raft 存储/复制 |
+| CP 状态机快照（`CpStateSnapshot` / `CpStateSnapshotCodec`，设计基线称 `RaftStateMachineSnapshot`） | `weaver-cp-raft` | JRaft 状态机持久化（当前 v3，独立二进制格式，服务键含必填 group，含身份/策略/幂等表） | 仅 Raft 存储/复制 |
 | `SdkDiskSnapshot` | `weaver-sdk` | SDK 本地磁盘缓存（默认关闭，`allowStaleOnStartup` 显式开启） | 仅本地磁盘 |
 
 **代码评审规则**：看到跨类型复用序列化结构（例如把 `InternalApSnapshot` 直接下发、把健康记录写入 CP 模型）直接打回。
@@ -561,7 +561,7 @@ flowchart TD
 
 - 探测结果只写 AP overlay，**不写 CP、不进 Raft**；
 - 接管保持最后已知状态；无 ALIVE 节点不误摘；删除竞态丢弃探测结果；
-- 探测指标 `probe_*` / `health_flip_total` 单独暴露；服务级策略通过 CP `PUT_PROBE_POLICY` 管理，快照 v2 持久化。
+- 探测指标 `probe_*` / `health_flip_total` 单独暴露；服务级策略通过 CP `PUT_PROBE_POLICY` 管理，快照 v4 持久化。
 
 ### 5.8 SDK 生命周期与故障切换
 

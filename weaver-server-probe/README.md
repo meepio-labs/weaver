@@ -33,7 +33,7 @@
 
 - 指标：`probe_*`（探测次数、成功/失败、延迟等）与 `health_flip_total`；
 - 配置分段：`weaver-common` 的 `ProbeConfig`（`RegistryConfig.probe*`）；
-- 策略管理：通过 CP `PUT_PROBE_POLICY` 写入 Raft（快照 v2 持久化），通过 `GET /weaver/admin/v1/cp/read?query=probe/{namespace}/{serviceName}[/{cluster}]` 查询。
+- 策略管理：通过 CP `PUT_PROBE_POLICY` 写入 Raft（快照 v4 持久化），通过 `GET /weaver/admin/v1/cp/read?query=probe/{namespace}/{serviceName}/{group}` 查询。
 
 ## 5. 依赖关系
 

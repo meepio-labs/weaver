@@ -21,11 +21,11 @@ class ProtoConverterTest {
     /** 验证 ServiceKey 与 InstanceKey 的 proto 往返保持字段一致。 */
     @Test
     void serviceAndInstanceKeyRoundTrip() {
-        ServiceKey serviceKey = ServiceKey.of("ns", "orders", "c1");
+        ServiceKey serviceKey = ServiceKey.of("ns", "default", "orders");
         com.meepio.middleware.weaver.proto.ServiceKey protoKey = ProtoConverter.toProto(serviceKey);
         assertThat(protoKey.getNamespace()).isEqualTo("ns");
+        assertThat(protoKey.getGroup()).isEqualTo("default");
         assertThat(protoKey.getServiceName()).isEqualTo("orders");
-        assertThat(protoKey.getCluster()).isEqualTo("c1");
         assertThat(ProtoConverter.fromProto(protoKey)).isEqualTo(serviceKey);
 
         InstanceKey instanceKey = InstanceKey.of(serviceKey, "10.0.0.1", 8080);
@@ -44,9 +44,10 @@ class ProtoConverterTest {
         metadata.put("a-key", "2");
         com.meepio.middleware.weaver.proto.InstanceRegistration protoRegistration =
                 com.meepio.middleware.weaver.proto.InstanceRegistration.newBuilder()
-                        .setServiceKey(ProtoConverter.toProto(ServiceKey.of("ns", "orders", "c1")))
+                        .setServiceKey(ProtoConverter.toProto(ServiceKey.of("ns", "default", "orders")))
                         .setHost("10.0.0.1")
                         .setPort(8080)
+                        .setCluster("c1")
                         .putAllMetadata(metadata)
                         .setProtocol("http")
                         .setZone("zone-a")
@@ -56,13 +57,14 @@ class ProtoConverterTest {
 
         InstanceRegistration registration = ProtoConverter.fromProto(protoRegistration);
 
-        assertThat(registration.serviceKey()).isEqualTo(ServiceKey.of("ns", "orders", "c1"));
+        assertThat(registration.serviceKey()).isEqualTo(ServiceKey.of("ns", "default", "orders"));
         assertThat(registration.host()).isEqualTo("10.0.0.1");
         assertThat(registration.port()).isEqualTo(8080);
         assertThat(registration.protocol()).isEqualTo("http");
         assertThat(registration.zone()).isEqualTo("zone-a");
         assertThat(registration.region()).isEqualTo("region-a");
         assertThat(registration.version()).isEqualTo("1.0.0");
+        assertThat(registration.cluster()).isEqualTo("c1");
         assertThat(registration.metadata().keySet()).containsExactly("a-key", "z-key");
     }
 
@@ -93,9 +95,10 @@ class ProtoConverterTest {
 
         com.meepio.middleware.weaver.proto.InstanceRegistration badPort =
                 com.meepio.middleware.weaver.proto.InstanceRegistration.newBuilder()
-                        .setServiceKey(ProtoConverter.toProto(ServiceKey.of("ns", "orders", "c1")))
+                        .setServiceKey(ProtoConverter.toProto(ServiceKey.of("ns", "default", "orders")))
                         .setHost("10.0.0.1")
                         .setPort(0)
+                        .setCluster("default")
                         .build();
         assertThatThrownBy(new org.assertj.core.api.ThrowableAssert.ThrowingCallable() {
             @Override

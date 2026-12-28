@@ -35,7 +35,7 @@ class JraftCpRaftNodeTest {
     /** 测试命名空间。 */
     private static final String NAMESPACE = "ns";
     /** 测试服务键。 */
-    private static final CpServiceKey SERVICE = CpServiceKey.of(NAMESPACE, "service-a", "default");
+    private static final CpServiceKey SERVICE = CpServiceKey.of(NAMESPACE, "default", "service-a");
     /** 测试持久实例键。 */
     private static final CpInstanceKey INSTANCE = CpInstanceKey.of(SERVICE, "10.0.0.1", 8080);
 
@@ -216,7 +216,7 @@ class JraftCpRaftNodeTest {
     /** 构造一条持久实例写入命令。 */
     private static CpCommand instanceCommand(String idempotencyKey, long proposedAtMs) {
         PersistentInstanceSpec spec = PersistentInstanceSpec.of("inst-1", true, 100,
-                Collections.singletonMap("version", "v1"), "http", "az1", "bj", "1.0.0");
+                Collections.singletonMap("version", "v1"), "http", "az1", "bj", "1.0.0", "default");
         return CpCommandCodec.createCommand("alice", idempotencyKey, proposedAtMs,
                 PersistentInstanceWrite.of(INSTANCE, spec));
     }

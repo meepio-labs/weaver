@@ -116,13 +116,13 @@ public final class CpControlManager {
         CpInstanceKey key = CpInstanceKey.of(serviceKey, instance.host(), instance.port());
         PersistentInstanceSpec spec = PersistentInstanceSpec.of(instance.instanceId(), instance.enabled(),
                 instance.weight(), instance.metadata(), instance.protocol(), instance.zone(),
-                instance.region(), instance.version());
+                instance.region(), instance.version(), instance.cluster());
         return PersistentInstanceWrite.of(key, spec);
     }
 
-    /** proto ServiceKey → CP 服务键；cluster 原样保留（显式 default 与空串语义兼容）。 */
+    /** proto ServiceKey → CP 服务键（三元组字段原样透传，group 必须非空）。 */
     private static CpServiceKey toCpServiceKey(ServiceKey serviceKey) {
-        return CpServiceKey.of(serviceKey.getNamespace(), serviceKey.getServiceName(), serviceKey.getCluster());
+        return CpServiceKey.of(serviceKey.getNamespace(), serviceKey.getGroup(), serviceKey.getServiceName());
     }
 
     /** 发送 CP 写请求并统一处理应答/错误。 */

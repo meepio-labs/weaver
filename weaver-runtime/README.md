@@ -18,7 +18,7 @@
 ## 3. 关键语义与约束
 
 - **分片串行**：AP 状态变更（注册、注销、心跳、远端应用、健康翻转、epoch 重置）在 `ServiceKey` 对应分片内串行执行，避免多锁死锁；分片内**禁止**阻塞 RPC、`sleep`、同步等待 Future；
-- **单服务瓶颈声明**：M1/M2 不做服务内子分片；超大单服务（数万实例、高频变更）会受单分片串行限制，需要业务侧拆 `serviceKey`（namespace/cluster/serviceName）分流或后续引入子分片；
+- **单服务瓶颈声明**：M1/M2 不做服务内子分片；超大单服务（数万实例、高频变更）会受单分片串行限制，需要业务侧拆 `serviceKey`（namespace/group/serviceName，group 可作业务分组）分流或后续引入子分片；
 - **快照 O(1)**：分片线程内不得全量复制实例表，配合 `foundation.collection.PersistentMap` 通过不可变引用捕获快照；
 - **有界优先**：所有队列/缓冲区必须有界，溢出走明确降级路径（丢弃、标记补拉、返回 `OVERLOADED`/`RATE_LIMITED`），不得无限增长；
 - **线程可达性**：线程池/调度器通过 `NamedThreadFactory` 命名，便于监控与故障定位。

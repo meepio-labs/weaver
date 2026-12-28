@@ -34,7 +34,7 @@ class RegistrationPropertiesTest {
         InstanceRegistration proto = reg.toProto();
 
         assertThat(proto.getServiceKey().getNamespace()).isEqualTo("default");
-        assertThat(proto.getServiceKey().getCluster()).isEqualTo("default");
+        assertThat(proto.getCluster()).isEqualTo("default");
         assertThat(proto.getServiceKey().getServiceName()).isEqualTo("orders");
         assertThat(proto.getHost()).isEqualTo("10.0.0.1");
         assertThat(proto.getPort()).isEqualTo(8080);
@@ -57,7 +57,7 @@ class RegistrationPropertiesTest {
         InstanceRegistration proto = reg.toProto();
 
         assertThat(proto.getServiceKey().getNamespace()).isEqualTo("default");
-        assertThat(proto.getServiceKey().getCluster()).isEqualTo("default");
+        assertThat(proto.getCluster()).isEqualTo("default");
     }
 
     @Test

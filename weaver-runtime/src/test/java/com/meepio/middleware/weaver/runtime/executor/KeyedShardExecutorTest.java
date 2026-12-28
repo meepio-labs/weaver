@@ -45,6 +45,24 @@ class KeyedShardExecutorTest {
         }
     }
 
+    /** 稳定分片哈希混合：相同键稳定映射到同一分片，连续/固定前缀键不会只聚集在单个分片。 */
+    @Test
+    void shardHashIsStableAndSpreadsFixedPrefixKeys() {
+        KeyedShardExecutor executor = new KeyedShardExecutor(8, "hash", 128);
+        try {
+            java.util.Set<Integer> shards = new java.util.HashSet<Integer>();
+            for (int i = 0; i < 100; i++) {
+                String key = "service-prefix-fixed-" + i;
+                int shard = executor.shardIndex(key);
+                assertThat(shard).isEqualTo(executor.shardIndex(key));
+                shards.add(shard);
+            }
+            assertThat(shards.size()).isGreaterThan(1);
+        } finally {
+            executor.shutdown();
+        }
+    }
+
     /** 第一个任务阻塞时，后续同 key 任务进入该分片队列，queueDepth 正确反映 2 个排队任务。 */
     @Test
     void queueDepthTracksQueuedTasksWhileShardIsBusy() throws Exception {

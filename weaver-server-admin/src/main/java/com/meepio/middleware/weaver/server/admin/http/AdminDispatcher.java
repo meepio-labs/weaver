@@ -366,13 +366,13 @@ public final class AdminDispatcher {
         if (n == 1 && "services".equals(first)) {
             return new Route("services.list", AdminRole.VIEWER, false, queryHandlers::listServices);
         }
-        if (n == 4 && "services".equals(first)) {
+        if (n == 3 && "services".equals(first)) {
             return new Route("services.describe", AdminRole.VIEWER, false, queryHandlers::describeService);
         }
-        if (n == 5 && "services".equals(first) && "instances".equals(rest.get(4))) {
+        if (n == 4 && "services".equals(first) && "instances".equals(rest.get(3))) {
             return new Route("instances.list", AdminRole.VIEWER, false, queryHandlers::listInstances);
         }
-        if (n == 7 && "services".equals(first) && "instances".equals(rest.get(4))) {
+        if (n == 6 && "services".equals(first) && "instances".equals(rest.get(3))) {
             return new Route("instances.describe", AdminRole.VIEWER, false, queryHandlers::describeInstance);
         }
         if (n == 1 && "sessions".equals(first)) {
@@ -393,7 +393,7 @@ public final class AdminDispatcher {
         if (n == 2 && "sync".equals(first) && "status".equals(rest.get(1))) {
             return new Route("sync.status.list", AdminRole.VIEWER, false, queryHandlers::listSyncStatus);
         }
-        if (n == 6 && "sync".equals(first) && "status".equals(rest.get(1))) {
+        if (n == 5 && "sync".equals(first) && "status".equals(rest.get(1))) {
             return new Route("sync.status.describe", AdminRole.VIEWER, false, queryHandlers::describeSyncStatus);
         }
         if (n == 1 && "metrics".equals(first)) {

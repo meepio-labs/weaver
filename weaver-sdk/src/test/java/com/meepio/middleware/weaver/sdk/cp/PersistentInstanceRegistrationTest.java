@@ -14,8 +14,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class PersistentInstanceRegistrationTest {
     /** 合法服务键。 */
-    private static final ServiceKey SERVICE = ServiceKey.newBuilder()
-            .setNamespace("default").setServiceName("orders").setCluster("default").build();
+    private static final ServiceKey SERVICE = ServiceKey.newBuilder().setGroup("default")
+            .setNamespace("default").setServiceName("orders").build();
 
     /** 默认值：enabled=true、weight=0、protocol/metadata 为空，metadata 按 key 排序且不可修改。 */
     @Test
@@ -27,7 +27,7 @@ class PersistentInstanceRegistrationTest {
                 .serviceKey(SERVICE)
                 .host(" 10.0.0.1 ")
                 .port(8080)
-                .instanceId("inst-1")
+                .instanceId("inst-1").cluster("default")
                 .metadata(metadata)
                 .build();
 
@@ -52,23 +52,23 @@ class PersistentInstanceRegistrationTest {
     @Test
     void validatesRequiredFieldsAndRanges() {
         assertThatThrownBy(() -> PersistentInstanceRegistration.builder()
-                .host("10.0.0.1").port(8080).instanceId("inst-1").build())
+                .host("10.0.0.1").port(8080).instanceId("inst-1").cluster("default").build())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("serviceKey");
         assertThatThrownBy(() -> PersistentInstanceRegistration.builder()
-                .serviceKey(SERVICE).port(8080).instanceId("inst-1").build())
+                .serviceKey(SERVICE).port(8080).instanceId("inst-1").cluster("default").build())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("host");
         assertThatThrownBy(() -> PersistentInstanceRegistration.builder()
-                .serviceKey(SERVICE).host("10.0.0.1").port(0).instanceId("inst-1").build())
+                .serviceKey(SERVICE).host("10.0.0.1").port(0).instanceId("inst-1").cluster("default").build())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("port");
         assertThatThrownBy(() -> PersistentInstanceRegistration.builder()
-                .serviceKey(SERVICE).host("10.0.0.1").port(8080).instanceId(" ").build())
+                .serviceKey(SERVICE).host("10.0.0.1").port(8080).instanceId(" ").cluster("default").build())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("instanceId");
         assertThatThrownBy(() -> PersistentInstanceRegistration.builder()
-                .serviceKey(SERVICE).host("10.0.0.1").port(8080).instanceId("inst-1")
+                .serviceKey(SERVICE).host("10.0.0.1").port(8080).instanceId("inst-1").cluster("default")
                 .weight(-1).build())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("weight");

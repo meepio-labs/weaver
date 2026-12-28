@@ -9,8 +9,13 @@ import com.meepio.middleware.weaver.proto.ServiceKey;
  *
  * <p>使用 NUL 字符（{@code '\u0000'}）作为分隔符，避免业务字段中出现常见分隔符（如 {@code /}、{@code |}）
  * 造成键冲突；所有 SDK 内部订阅表、实例跟踪表与视图缓存必须走本类，禁止自行拼接字符串。</p>
+ *
+ * <p>服务键三元组 {@code (namespace, group, serviceName)} 三个字段全部必填：
+ * {@code group} 必须显式携带（默认分组也需传 {@code "default"}），空值或 null 一律拒绝，不做隐式默认回退。</p>
  */
 public final class SdkKeys {
+    /** 常用默认逻辑分组名；仅为调用方提供显式常量，不做缺省填充。 */
+    public static final String DEFAULT_GROUP = "default";
     /** 内部键字段分隔符。 */
     private static final char SEPARATOR = '\u0000';
 
@@ -18,16 +23,16 @@ public final class SdkKeys {
     }
 
     /**
-     * 校验服务键并返回规范化内部键。
+     * 校验服务键并返回规范化内部键（含 namespace/group/serviceName 三字段）。
      *
      * @param serviceKey proto 服务键，不能为空
      * @return 服务内部键
-     * @throws IllegalArgumentException namespace/serviceName/cluster 为空时
+     * @throws IllegalArgumentException namespace/group/serviceName 任一为空时
      */
     public static String serviceKeyId(ServiceKey serviceKey) {
         validateServiceKey(serviceKey);
-        return serviceKey.getNamespace() + SEPARATOR + serviceKey.getServiceName() + SEPARATOR
-                + serviceKey.getCluster();
+        return serviceKey.getNamespace() + SEPARATOR + serviceKey.getGroup() + SEPARATOR
+                + serviceKey.getServiceName();
     }
 
     /**
@@ -86,7 +91,8 @@ public final class SdkKeys {
     }
 
     /**
-     * 校验服务键三级字段均非空；服务端协议要求全部必填，SDK 提前在本地失败避免无效订阅/拉取。
+     * 校验服务键三个业务字段全部非空；group 必须显式携带，不做隐式默认分组回退。
+     * SDK 提前在本地失败，避免无效订阅/拉取发出无效 RPC。
      *
      * @param serviceKey 服务键，不能为空
      */
@@ -95,15 +101,15 @@ public final class SdkKeys {
             throw new IllegalArgumentException("serviceKey must not be null");
         }
         requireNonEmpty(serviceKey.getNamespace(), "namespace");
+        requireNonEmpty(serviceKey.getGroup(), "group");
         requireNonEmpty(serviceKey.getServiceName(), "serviceName");
-        requireNonEmpty(serviceKey.getCluster(), "cluster");
     }
 
     /**
      * 比较两个 proto 服务键的业务三元组是否一致。
      *
      * <p>proto 默认的 {@code equals} 会比较未知字段，这里只比较
-     * {@code namespace/serviceName/cluster}，避免对端附加未知扩展字段时误判为不同服务。
+     * {@code namespace/group/serviceName}，避免对端附加未知扩展字段时误判为不同服务。
      * 任一参数为 null 时返回 false。</p>
      *
      * @param left  服务键 A
@@ -115,8 +121,8 @@ public final class SdkKeys {
             return false;
         }
         return left.getNamespace().equals(right.getNamespace())
-                && left.getServiceName().equals(right.getServiceName())
-                && left.getCluster().equals(right.getCluster());
+                && left.getGroup().equals(right.getGroup())
+                && left.getServiceName().equals(right.getServiceName());
     }
 
     /** 字段非空校验：null 或空串均非法，不改变原值（不做 trim）。 */

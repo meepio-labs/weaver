@@ -36,3 +36,9 @@
 ## 5. 测试
 
 - 单测覆盖路由匹配、鉴权/角色、限流、审计写入与排空、错误码映射、JSON 视图、控制台页面路由、探针与 Prometheus 输出。
+
+## 逻辑分组（group）查询
+
+- 服务目录 `GET /weaver/admin/v1/services` 支持可选查询参数 `?group=gray` 精确过滤；服务摘要/实例/单实例/同步状态接口必须显式携带 `?group=`（缺失返回 400）；
+- 服务标识 JSON 固定输出 `namespace/group/serviceName/path`（`path` 为 `namespace/group/serviceName`）；cluster 是实例视图字段 `instance.cluster`，不再是服务标识维度；
+- 内置控制台已提供 group 过滤输入与实例查询 group/cluster 参数；服务详情/实例路径不再包含 cluster 段；CP 读查询支持 `service/{ns}/{svc}/{group}` 与 `probe/{ns}/{svc}/{group}`。

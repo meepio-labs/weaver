@@ -44,6 +44,8 @@ public final class InstanceRecord {
     private final String region;
     /** 实例版本，空值归一化为 ""。 */
     private final String version;
+    /** 实例所属集群，必填非空（实例属性，不参与服务键）。 */
+    private final String cluster;
     /** 跨源 LWW 裁决版本。 */
     private final EventVersion eventVersion;
     /** 首次注册时间（毫秒），之后元数据更新保持原值。 */
@@ -55,8 +57,8 @@ public final class InstanceRecord {
 
     private InstanceRecord(InstanceKey key, String instanceId, String sourceNodeId, long epoch, long seq,
                            String sessionId, Durability durability, Map<String, String> metadata, String protocol,
-                           String zone, String region, String version, EventVersion eventVersion, long createdAtMs,
-                           boolean deleted, DeleteReason deleteReason) {
+                           String zone, String region, String version, String cluster, EventVersion eventVersion,
+                           long createdAtMs, boolean deleted, DeleteReason deleteReason) {
         // 必填标识与版本做非空校验，其余字符串字段统一空值归一化。
         this.key = Objects.requireNonNull(key, "key");
         this.instanceId = Objects.requireNonNull(instanceId, "instanceId");
@@ -70,6 +72,10 @@ public final class InstanceRecord {
         this.zone = nullToEmpty(zone);
         this.region = nullToEmpty(region);
         this.version = nullToEmpty(version);
+        if (cluster == null || cluster.isEmpty()) {
+            throw new IllegalArgumentException("cluster must not be empty");
+        }
+        this.cluster = cluster;
         this.eventVersion = Objects.requireNonNull(eventVersion, "eventVersion");
         this.createdAtMs = createdAtMs;
         this.deleted = deleted;
@@ -95,7 +101,7 @@ public final class InstanceRecord {
                                              EventVersion eventVersion, long createdAtMs) {
         return new InstanceRecord(key, instanceId, sourceNodeId, epoch, seq, sessionId, Durability.EPHEMERAL,
                 registration.metadata(), registration.protocol(), registration.zone(), registration.region(),
-                registration.version(), eventVersion, createdAtMs, false, DeleteReason.NONE);
+                registration.version(), registration.cluster(), eventVersion, createdAtMs, false, DeleteReason.NONE);
     }
 
     /**
@@ -117,6 +123,7 @@ public final class InstanceRecord {
      * @param zone         可用区，可为 null
      * @param region       地域，可为 null
      * @param version      实例版本，可为 null
+     * @param cluster      实例所属集群，必填非空
      * @param eventVersion 该记录的 LWW 事件版本
      * @param createdAtMs  首次注册时间（毫秒）
      * @param deleted      是否墓碑
@@ -126,10 +133,10 @@ public final class InstanceRecord {
     public static InstanceRecord restore(InstanceKey key, String instanceId, String sourceNodeId, long epoch,
                                          long seq, String sessionId, Durability durability,
                                          Map<String, String> metadata, String protocol, String zone,
-                                         String region, String version, EventVersion eventVersion,
+                                         String region, String version, String cluster, EventVersion eventVersion,
                                          long createdAtMs, boolean deleted, DeleteReason deleteReason) {
         return new InstanceRecord(key, instanceId, sourceNodeId, epoch, seq, sessionId, durability, metadata,
-                protocol, zone, region, version, eventVersion, createdAtMs, deleted, deleteReason);
+                protocol, zone, region, version, cluster, eventVersion, createdAtMs, deleted, deleteReason);
     }
 
     /**
@@ -143,7 +150,7 @@ public final class InstanceRecord {
     public InstanceRecord metadataUpdated(long newSeq, EventVersion newEventVersion, InstanceRegistration registration) {
         return new InstanceRecord(key, instanceId, sourceNodeId, epoch, newSeq, sessionId, durability,
                 registration.metadata(), registration.protocol(), registration.zone(), registration.region(),
-                registration.version(), newEventVersion, createdAtMs, false, DeleteReason.NONE);
+                registration.version(), registration.cluster(), newEventVersion, createdAtMs, false, DeleteReason.NONE);
     }
 
     /**
@@ -156,7 +163,7 @@ public final class InstanceRecord {
      */
     public InstanceRecord asTombstone(long newSeq, EventVersion deleteVersion, DeleteReason reason) {
         return new InstanceRecord(key, instanceId, sourceNodeId, epoch, newSeq, sessionId, durability,
-                metadata, protocol, zone, region, version, deleteVersion, createdAtMs, true, reason);
+                metadata, protocol, zone, region, version, cluster, deleteVersion, createdAtMs, true, reason);
     }
 
     /**
@@ -174,7 +181,7 @@ public final class InstanceRecord {
     public InstanceRecord relocated(String newSourceNodeId, long newEpoch, long newSeq, String newSessionId,
                                     EventVersion newEventVersion, boolean newDeleted, DeleteReason newReason) {
         return new InstanceRecord(key, instanceId, newSourceNodeId, newEpoch, newSeq, newSessionId, durability,
-                metadata, protocol, zone, region, version, newEventVersion, createdAtMs, newDeleted, newReason);
+                metadata, protocol, zone, region, version, cluster, newEventVersion, createdAtMs, newDeleted, newReason);
     }
 
     /** @return 实例自然键 */
@@ -237,6 +244,11 @@ public final class InstanceRecord {
         return version;
     }
 
+    /** @return 实例所属集群 */
+    public String cluster() {
+        return cluster;
+    }
+
     /** @return LWW 事件版本 */
     public EventVersion eventVersion() {
         return eventVersion;
@@ -267,7 +279,8 @@ public final class InstanceRecord {
         // 持久实例的 AP 记录不应与临时注册内容混同，因此额外要求 durability == EPHEMERAL。
         return metadata.equals(registration.metadata()) && protocol.equals(registration.protocol())
                 && zone.equals(registration.zone()) && region.equals(registration.region())
-                && version.equals(registration.version()) && durability == Durability.EPHEMERAL;
+                && version.equals(registration.version()) && cluster.equals(registration.cluster())
+                && durability == Durability.EPHEMERAL;
     }
 
     private static Map<String, String> immutableSorted(Map<String, String> input) {

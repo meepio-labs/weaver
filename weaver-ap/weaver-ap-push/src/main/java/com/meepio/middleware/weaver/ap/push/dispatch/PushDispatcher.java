@@ -21,8 +21,11 @@ import com.meepio.middleware.weaver.foundation.time.Clock;
 import com.meepio.middleware.weaver.observability.metric.MetricNames;
 import com.meepio.middleware.weaver.observability.metric.MetricsRegistry;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;
@@ -298,15 +301,28 @@ public final class PushDispatcher implements ServiceChangeListener {
                 // 无订阅者时跳过快照装配，避免无效 CPU/内存开销。
                 continue;
             }
-            ClientServiceSnapshot snapshot = snapshotFor(serviceKey);
             int serviceDelivered = 0;
+            // 按 cluster 过滤条件分组：同一过滤条件的订阅者共享一次快照装配。
+            TreeMap<String, List<PushSubscriber>> byFilter = new TreeMap<String, List<PushSubscriber>>();
             for (PushSubscriber subscriber : subscribers) {
-                try {
-                    subscriber.offer(snapshot);
-                    delivered++;
-                    serviceDelivered++;
-                } catch (RuntimeException ignored) {
-                    // 单个订阅者故障隔离：继续向其他订阅者分发。
+                String filter = subscriber.clusterFilter() == null ? "" : subscriber.clusterFilter();
+                List<PushSubscriber> group = byFilter.get(filter);
+                if (group == null) {
+                    group = new ArrayList<PushSubscriber>();
+                    byFilter.put(filter, group);
+                }
+                group.add(subscriber);
+            }
+            for (Map.Entry<String, List<PushSubscriber>> group : byFilter.entrySet()) {
+                ClientServiceSnapshot snapshot = snapshotFor(serviceKey, group.getKey());
+                for (PushSubscriber subscriber : group.getValue()) {
+                    try {
+                        subscriber.offer(snapshot);
+                        delivered++;
+                        serviceDelivered++;
+                    } catch (RuntimeException ignored) {
+                        // 单个订阅者故障隔离：继续向其他订阅者分发。
+                    }
                 }
             }
             if (metrics != null && serviceDelivered > 0) {
@@ -327,13 +343,25 @@ public final class PushDispatcher implements ServiceChangeListener {
      * @return 当前客户端可见完整快照
      */
     public ClientServiceSnapshot snapshotFor(ServiceKey serviceKey) {
+        return snapshotFor(serviceKey, "");
+    }
+
+    /**
+     * 按集群过滤条件即时装配指定服务的客户端完整快照。
+     *
+     * @param serviceKey    服务键
+     * @param clusterFilter 集群过滤条件；空串表示全部集群
+     * @return 当前客户端可见完整快照（摘要按过滤后的实例列表计算）
+     */
+    public ClientServiceSnapshot snapshotFor(ServiceKey serviceKey, String clusterFilter) {
         InternalApSnapshot internal = engine.captureInternalSnapshot(serviceKey);
+        String filter = clusterFilter == null ? "" : clusterFilter;
         if (cpProjectionCache != null) {
             // 读取当前不可变 CP 视图状态中的该服务投影：合并持久实例、策略，并以该服务 cpRev 作为二元组分量。
             CpServiceProjection projection = CpServiceKeyAdapter.lookup(cpProjectionCache.state(), serviceKey);
-            return ClientSnapshotAssembler.assemble(internal, projection.cpRev(), projection);
+            return ClientSnapshotAssembler.assemble(internal, projection.cpRev(), projection, filter);
         }
-        return ClientSnapshotAssembler.assemble(internal, cpRevSupplier.getAsLong());
+        return ClientSnapshotAssembler.assemble(internal, cpRevSupplier.getAsLong(), null, filter);
     }
 
     /** 读取某服务当前 CP 版本：有 CP 投影缓存时按服务投影取，否则走注入的全局来源。 */

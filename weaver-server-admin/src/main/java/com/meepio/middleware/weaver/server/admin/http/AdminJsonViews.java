@@ -251,7 +251,7 @@ public final class AdminJsonViews {
     // ------------------------------------------------------------------
 
     /**
-     * 投影服务标识：固定输出 namespace / serviceName / cluster / path。
+     * 投影服务标识：固定输出 namespace / group / serviceName / path。
      *
      * @param service 服务标识，不能为空
      * @return JSON 对象节点
@@ -259,8 +259,8 @@ public final class AdminJsonViews {
     public ObjectNode serviceIdNode(ServiceId service) {
         ObjectNode node = mapper.createObjectNode();
         node.put("namespace", service.namespace());
+        node.put("group", service.group());
         node.put("serviceName", service.serviceName());
-        node.put("cluster", service.cluster());
         node.put("path", service.path());
         return node;
     }
@@ -361,6 +361,7 @@ public final class AdminJsonViews {
         node.put("zone", view.zone());
         node.put("region", view.region());
         node.put("version", view.version());
+        node.put("cluster", view.cluster());
         node.put("apRev", view.apRev());
         node.put("cpRev", view.cpRev());
         // 始终输出“当前请求实际使用的视图模式”，而不是盲目信任端口填写的 viewMode 字符串。

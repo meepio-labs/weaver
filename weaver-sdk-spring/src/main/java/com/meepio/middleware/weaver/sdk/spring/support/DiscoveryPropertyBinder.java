@@ -180,6 +180,7 @@ public final class DiscoveryPropertyBinder {
             RegistrationProperties reg = new RegistrationProperties();
             reg.setServiceName(serviceName);
             reg.setNamespace(valueOrNull(environment, base + ".namespace", base + ".namespace", reg.getNamespace()));
+            reg.setGroup(valueOrNull(environment, base + ".group", base + ".group", reg.getGroup()));
             reg.setCluster(valueOrNull(environment, base + ".cluster", base + ".cluster", reg.getCluster()));
             reg.setHost(valueOrNull(environment, base + ".host", base + ".host", reg.getHost()));
             String port = get(environment, base + ".port", base + ".port");
