@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * <p>演示流程：</p>
  * <ol>
- *   <li>解析命令行参数（endpoint / namespace / service / cluster / duration / cache-dir）；</li>
+ *   <li>解析命令行参数（endpoint / namespace / group / service / duration / cache-dir）；</li>
  *   <li>在 {@code start()} 前注册 {@link ServiceViewListener}（建立订阅流后先收基线快照）；</li>
  *   <li>启动 SDK 后主动 {@code fetchServiceSnapshot} 拉取一次完整快照，并打印本地缓存视图；</li>
  *   <li>持续接收实时推送（完整快照，版本递增）；</li>
@@ -59,12 +59,12 @@ public final class DemoConsumerMain {
                 "WEAVER_ENDPOINT", DemoSupport.DEFAULT_ENDPOINT));
         String namespace = DemoSupport.arg(args, "--namespace", DemoSupport.DEFAULT_NAMESPACE);
         String serviceName = DemoSupport.arg(args, "--service", DemoSupport.DEFAULT_SERVICE);
-        String cluster = DemoSupport.arg(args, "--cluster", DemoSupport.DEFAULT_CLUSTER);
+        String group = DemoSupport.arg(args, "--group", DemoSupport.DEFAULT_GROUP);
         long durationSeconds = DemoSupport.nonNegativeLongArg(args, "--duration-seconds", 0L);
         String clientId = DemoSupport.arg(args, "--client-id", "weaver-demo-consumer");
         String cacheDir = DemoSupport.arg(args, "--cache-dir", "");
 
-        final ServiceKey serviceKey = DemoSupport.serviceKey(namespace, serviceName, cluster);
+        final ServiceKey serviceKey = DemoSupport.serviceKey(namespace, serviceName, group);
         SdkOptions options = DemoSupport.clientOptions(endpoint, clientId, cacheDir);
         final WeaverClient client = new WeaverClient(options);
 
@@ -97,7 +97,7 @@ public final class DemoConsumerMain {
         Runtime.getRuntime().addShutdownHook(new Thread(cleanup, "weaver-demo-consumer-shutdown"));
 
         System.out.println("[DemoConsumer] 连接注册中心 " + endpoint + "，订阅 "
-                + namespace + "/" + serviceName + "/" + cluster + "，clientId=" + clientId);
+                + namespace + "/" + group + "/" + serviceName + "，clientId=" + clientId);
         client.start();
         try {
             System.out.println("[DemoConsumer] 会话已建立，sessionId=" + client.sessionId());
@@ -125,8 +125,8 @@ public final class DemoConsumerMain {
         System.out.println("用法: DemoConsumerMain [选项]");
         System.out.println("  --endpoint <host:port>      注册中心 gRPC 地址（默认 127.0.0.1:9090 或环境变量 WEAVER_ENDPOINT）");
         System.out.println("  --namespace <ns>            命名空间（默认 default）");
+        System.out.println("  --group <group>             逻辑分组/别名（默认 default）");
         System.out.println("  --service <name>            服务名（默认 demo-orders）");
-        System.out.println("  --cluster <cluster>         集群（默认 default）");
         System.out.println("  --duration-seconds <sec>    运行秒数（默认 0 表示持续运行直到 Ctrl+C）");
         System.out.println("  --client-id <id>            客户端标识（默认 weaver-demo-consumer）");
         System.out.println("  --cache-dir <dir>           可选：开启 SDK 本地磁盘缓存目录（默认关闭）");

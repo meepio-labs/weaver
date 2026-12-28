@@ -32,11 +32,11 @@ CP 控制面对外应用服务层：解析与规范化写请求、计算请求�
 
 ## 4. 读查询语法
 
-- `service/{namespace}/{serviceName}` 或 `service/{namespace}/{serviceName}/{cluster}`：单服务 CP 投影（CP 默认 cluster 为空串）；
+- `service/{namespace}/{serviceName}/{group}`：单服务 CP 投影（group 必填）；
 - `namespace/{namespace}`：命名空间配置；
 - `quota/{namespace}/{serviceName}`：生效配额（`serviceName` 可为 `*`）；
 - `acl`：全部 ACL 条目；
-- `probe/{namespace}/{serviceName}[/{cluster}]`：服务级探测策略（未配置返回 `found=false`）。
+- `probe/{namespace}/{serviceName}/{group}`：服务级探测策略（group 必填，未配置返回 `found=false`）。
 
 ## 5. 约束
 

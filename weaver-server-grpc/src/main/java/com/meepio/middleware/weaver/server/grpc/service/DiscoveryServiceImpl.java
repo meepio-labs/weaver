@@ -187,12 +187,13 @@ public final class DiscoveryServiceImpl extends DiscoveryServiceGrpc.DiscoverySe
             ServiceKey serviceKey = requireServiceKey(request.getServiceKey());
             requireSupportedVersion(request.getProtocolVersion());
             enforcePolicy(policyGuard == null ? null : policyGuard.checkSubscription(serviceKey));
+            String clusterFilter = request.getCluster();
             PushStreamSession session = new PushStreamSession(UUID.randomUUID().toString(), serviceKey,
-                    responseObserver, subscriptions, config, pushExecutor, metrics);
+                    clusterFilter, responseObserver, subscriptions, config, pushExecutor, metrics);
             // 先注册再抓基线：抓取期间发生的新变更会暂存到 pendingBaseline，激活时取版本更新者。
             subscriptions.add(session);
             try {
-                ClientServiceSnapshot baseline = dispatcher.snapshotFor(serviceKey);
+                ClientServiceSnapshot baseline = dispatcher.snapshotFor(serviceKey, clusterFilter);
                 session.activate(baseline);
             } catch (RuntimeException failure) {
                 // 基线装配失败：清理已注册的订阅关系后再按统一错误路径返回。
@@ -220,7 +221,7 @@ public final class DiscoveryServiceImpl extends DiscoveryServiceGrpc.DiscoverySe
             ServiceKey serviceKey = requireServiceKey(request.getServiceKey());
             requireSupportedVersion(request.getProtocolVersion());
             enforcePolicy(policyGuard == null ? null : policyGuard.checkSnapshotFetch(serviceKey));
-            ClientServiceSnapshot snapshot = dispatcher.snapshotFor(serviceKey);
+            ClientServiceSnapshot snapshot = dispatcher.snapshotFor(serviceKey, request.getCluster());
             List<ServiceSnapshotChunk> chunks = ClientViewProtoMapper.toSnapshotChunks(snapshot,
                     config.snapshotChunkBytes());
             for (ServiceSnapshotChunk chunk : chunks) {

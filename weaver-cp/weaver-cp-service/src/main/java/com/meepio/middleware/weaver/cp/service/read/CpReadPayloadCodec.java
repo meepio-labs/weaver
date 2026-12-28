@@ -42,8 +42,8 @@ import java.util.TreeMap;
  * <p>线程安全：无状态工具类。</p>
  */
 public final class CpReadPayloadCodec {
-    /** 当前载荷格式版本；字段布局破坏性变更时必须递增。 */
-    public static final byte FORMAT_VERSION = 1;
+    /** 当前载荷格式版本；v3 ServiceKey 收敛为 namespace/serviceName/group，cluster 下沉到实例属性。 */
+    public static final byte FORMAT_VERSION = 3;
     /** 查询类型编码：单服务 CP 投影。 */
     public static final byte KIND_SERVICE = 1;
     /** 查询类型编码：命名空间配置。 */
@@ -63,13 +63,13 @@ public final class CpReadPayloadCodec {
      *
      * <p>Body 字段顺序：</p>
      * <ol>
-     *   <li>serviceKey：namespace、serviceName、cluster（CP 口径，默认空串）；</li>
+     *   <li>serviceKey：namespace、serviceName、group；</li>
      *   <li>servicePolicy：boolean has → defaultWeight(int)、updatedAtMs(long)、attributes(map)；</li>
      *   <li>namespaceConfig：boolean has → namespace、description、enabled(boolean)、updatedAtMs(long)；</li>
      *   <li>quotaPolicy：boolean has → namespace、serviceName、maxInstances(int)、maxServices(int)；</li>
      *   <li>persistentInstances：int count → 按 {@link CpInstanceKey} 升序的实例：
      *       host、port(int)、instanceId、enabled(boolean)、weight(int)、protocol、zone、region、
-     *       version、resourceVersion、updatedAtMs(long)、metadata(map)。</li>
+     *       version、cluster、resourceVersion、updatedAtMs(long)、metadata(map)。</li>
      * </ol>
      *
      * @param projection 服务投影，不能为空
@@ -82,7 +82,7 @@ public final class CpReadPayloadCodec {
             out.writeByte(KIND_SERVICE);
             writeString(out, projection.serviceKey().namespace());
             writeString(out, projection.serviceKey().serviceName());
-            writeString(out, projection.serviceKey().cluster());
+            writeString(out, projection.serviceKey().group());
             writeServicePolicy(out, projection.servicePolicy().orElse(null));
             writeNamespaceConfig(out, projection.namespaceConfig().orElse(null));
             writeQuotaPolicy(out, projection.quotaPolicy().orElse(null));
@@ -162,7 +162,7 @@ public final class CpReadPayloadCodec {
     /**
      * 编码服务级探测策略查询结果。
      *
-     * <p>Body：boolean found；found=true 时依次为 serviceKey（namespace、serviceName、cluster）、
+     * <p>Body：boolean found；found=true 时依次为 serviceKey（namespace、serviceName、group）、
      * enabled、probeType、path、port(int)、grpcService、intervalMs(long)、timeoutMs(long)、
      * failureThreshold(int)、successThreshold(int)、updatedAtMs(long)。</p>
      *
@@ -220,7 +220,7 @@ public final class CpReadPayloadCodec {
         }
         writeString(out, policy.serviceKey().namespace());
         writeString(out, policy.serviceKey().serviceName());
-        writeString(out, policy.serviceKey().cluster());
+        writeString(out, policy.serviceKey().group());
         out.writeBoolean(policy.enabled());
         writeString(out, policy.probeType());
         writeString(out, policy.path());
@@ -245,6 +245,7 @@ public final class CpReadPayloadCodec {
         writeString(out, instance.zone());
         writeString(out, instance.region());
         writeString(out, instance.version());
+        writeString(out, instance.cluster());
         writeString(out, instance.resourceVersion());
         out.writeLong(instance.updatedAtMs());
         writeStringMap(out, instance.metadata());

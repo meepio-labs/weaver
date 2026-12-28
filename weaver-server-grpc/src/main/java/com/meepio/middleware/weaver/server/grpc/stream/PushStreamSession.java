@@ -45,6 +45,8 @@ public final class PushStreamSession implements PushSubscriber {
     private final String subscriberId;
     /** 订阅的服务键。 */
     private final ServiceKey serviceKey;
+    /** 订阅的集群过滤条件；空串表示全部集群。 */
+    private final String clusterFilter;
     /** 下游 gRPC 响应观察者：所有 onNext/onError/onCompleted 都在发送任务中串行调用。 */
     private final StreamObserver<ServicePush> observer;
     /** 订阅注册表：连接终止时必须移除，防止内存泄漏与无效推送。 */
@@ -85,7 +87,7 @@ public final class PushStreamSession implements PushSubscriber {
      */
     public PushStreamSession(String subscriberId, ServiceKey serviceKey, StreamObserver<ServicePush> observer,
                              SubscriptionRegistry registry, RegistryConfig config, Executor pushExecutor) {
-        this(subscriberId, serviceKey, observer, registry, config, pushExecutor, null);
+        this(subscriberId, serviceKey, "", observer, registry, config, pushExecutor, null);
     }
 
     /**
@@ -102,8 +104,27 @@ public final class PushStreamSession implements PushSubscriber {
     public PushStreamSession(String subscriberId, ServiceKey serviceKey, StreamObserver<ServicePush> observer,
                              SubscriptionRegistry registry, RegistryConfig config, Executor pushExecutor,
                              MetricsRegistry metrics) {
+        this(subscriberId, serviceKey, "", observer, registry, config, pushExecutor, metrics);
+    }
+
+    /**
+     * 构造带集群过滤条件的推送流会话。
+     *
+     * @param subscriberId  订阅者唯一标识
+     * @param serviceKey    订阅的服务键
+     * @param clusterFilter 集群过滤条件，null/空串表示全部集群
+     * @param observer      下游响应观察者
+     * @param registry      订阅注册表
+     * @param config        全局配置
+     * @param pushExecutor  推送发送线程池（不能为空）
+     * @param metrics       节点级指标注册表，可为 null
+     */
+    public PushStreamSession(String subscriberId, ServiceKey serviceKey, String clusterFilter,
+                             StreamObserver<ServicePush> observer, SubscriptionRegistry registry,
+                             RegistryConfig config, Executor pushExecutor, MetricsRegistry metrics) {
         this.subscriberId = Objects.requireNonNull(subscriberId, "subscriberId");
         this.serviceKey = Objects.requireNonNull(serviceKey, "serviceKey");
+        this.clusterFilter = clusterFilter == null ? "" : clusterFilter;
         this.observer = Objects.requireNonNull(observer, "observer");
         this.registry = Objects.requireNonNull(registry, "registry");
         this.config = Objects.requireNonNull(config, "config");
@@ -121,6 +142,12 @@ public final class PushStreamSession implements PushSubscriber {
     @Override
     public ServiceKey serviceKey() {
         return serviceKey;
+    }
+
+    /** @return 订阅的集群过滤条件，空串表示全部集群 */
+    @Override
+    public String clusterFilter() {
+        return clusterFilter;
     }
 
     /**

@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class CpStateSnapshotCodecTest {
     /** 测试服务 A。 */
-    private static final CpServiceKey SERVICE_A = CpServiceKey.of("ns", "service-a", "default");
+    private static final CpServiceKey SERVICE_A = CpServiceKey.of("ns", "default", "service-a");
     /** 测试实例键。 */
     private static final CpInstanceKey INSTANCE_A = CpInstanceKey.of(SERVICE_A, "10.0.0.1", 8080);
 
@@ -41,7 +41,7 @@ class CpStateSnapshotCodecTest {
                 new LinkedHashMap<String, String>() {{
                     put("zone", "az1");
                     put("version", "1.0.0");
-                }}, "http", "az1", "bj", "1.0.0");
+                }}, "http", "az1", "bj", "1.0.0", "default");
         instances.put(INSTANCE_A, PersistentInstance.of(INSTANCE_A, spec, "42", 1710000000001L));
 
         TreeMap<CpServiceKey, ServicePolicy> policies = new TreeMap<CpServiceKey, ServicePolicy>();
@@ -79,6 +79,8 @@ class CpStateSnapshotCodecTest {
     void roundTripPreservesAllFields() {
         CpStateSnapshot snapshot = fullSnapshot();
         byte[] encoded = CpStateSnapshotCodec.encode(snapshot);
+        // 当前快照格式固定为 v4（服务键三元组 + 实例级 cluster 属性）。
+        assertThat(encoded[4]).isEqualTo((byte) 4);
         CpStateSnapshot decoded = CpStateSnapshotCodec.decode(encoded);
 
         assertThat(decoded.appliedIndex()).isEqualTo(42L);
@@ -88,6 +90,7 @@ class CpStateSnapshotCodecTest {
         PersistentInstance instance = decoded.persistentInstances().get(INSTANCE_A);
         assertThat(instance.resourceVersion()).isEqualTo("42");
         assertThat(instance.spec().weight()).isEqualTo(100);
+        assertThat(instance.spec().cluster()).isEqualTo("default");
         assertThat(decoded.servicePolicies().get(SERVICE_A).defaultWeight()).isEqualTo(200);
         assertThat(decoded.namespaces().get("ns").description()).isEqualTo("biz namespace");
         assertThat(decoded.aclEntries()).containsKey("acl-1");
@@ -140,26 +143,30 @@ class CpStateSnapshotCodecTest {
                 .hasMessageContaining("trailing");
     }
 
-    /** 历史 v1 快照（末尾无探测策略段）仍可解码，探测策略恢复为空映射。 */
+    /** 存在非默认 group 时写 v4 快照，group 与实例 cluster 在往返后保持不变。 */
     @Test
-    void decodesLegacyV1SnapshotWithoutProbePolicies() {
-        // 空探测策略段的 v2 字节末尾 4 字节为 probePolicies.size()=0；去掉该段并将版本号改为 1，
-        // 即得到与 v1 布局完全一致的合法历史快照。
-        // fullSnapshot 含探测策略，这里改用空策略快照构造 v1 兼容字节。
-        CpStateSnapshot full = fullSnapshot();
-        CpStateSnapshot snapshotWithoutProbes = new CpStateSnapshot(
-                full.persistentInstances(), full.servicePolicies(), full.namespaces(), full.aclEntries(),
-                full.quotaPolicies(), full.idempotencyRecords(), full.idempotencySequence(),
-                full.lastProposedAtMs(), full.appliedIndex());
-        byte[] encodedV2EmptyProbes = CpStateSnapshotCodec.encode(snapshotWithoutProbes);
-        byte[] v1 = new byte[encodedV2EmptyProbes.length - 4];
-        System.arraycopy(encodedV2EmptyProbes, 0, v1, 0, v1.length);
-        v1[4] = 1; // 版本字节改为 1
+    void roundTripsNonDefaultGroupWithV3Layout() {
+        CpServiceKey gray = CpServiceKey.of("ns", "gray", "service-a");
+        CpInstanceKey grayInstance = CpInstanceKey.of(gray, "10.0.0.2", 8080);
+        TreeMap<CpInstanceKey, PersistentInstance> instances = new TreeMap<CpInstanceKey, PersistentInstance>();
+        PersistentInstanceSpec spec = PersistentInstanceSpec.of("inst-g", true, 100,
+                Collections.<String, String>emptyMap(), "http", "az1", "bj", "1.0.0", "default");
+        instances.put(grayInstance, PersistentInstance.of(grayInstance, spec, "43", 1710000000005L));
+        TreeMap<CpServiceKey, ServiceProbePolicy> probes = new TreeMap<CpServiceKey, ServiceProbePolicy>();
+        probes.put(gray, ServiceProbePolicy.of(gray, true, "http", "/healthz", 0, "", 1_000L, 500L, 2, 2, 1L));
+        CpStateSnapshot snapshot = new CpStateSnapshot(instances,
+                new TreeMap<CpServiceKey, ServicePolicy>(), new TreeMap<String, NamespaceConfig>(),
+                new TreeMap<String, AclEntry>(), new TreeMap<String, QuotaPolicy>(), probes,
+                new TreeMap<IdempotencyKey, IdempotencyRecord>(), 0L, 0L, 43L);
 
-        CpStateSnapshot decoded = CpStateSnapshotCodec.decode(v1);
-        assertThat(decoded.appliedIndex()).isEqualTo(42L);
-        assertThat(decoded.servicePolicies()).containsKey(SERVICE_A);
-        assertThat(decoded.probePolicies()).isEmpty();
+        byte[] encoded = CpStateSnapshotCodec.encode(snapshot);
+        assertThat(encoded[4]).isEqualTo((byte) 4);
+        CpStateSnapshot decoded = CpStateSnapshotCodec.decode(encoded);
+        assertThat(decoded.persistentInstances()).containsOnlyKeys(grayInstance);
+        assertThat(decoded.persistentInstances().get(grayInstance).key().serviceKey().group()).isEqualTo("gray");
+        assertThat(decoded.persistentInstances().get(grayInstance).spec().cluster()).isEqualTo("default");
+        assertThat(decoded.probePolicies()).containsOnlyKeys(gray);
+        assertThat(decoded.probePolicies().get(gray).serviceKey().group()).isEqualTo("gray");
     }
 
     /** 与 roundTrip 中构造的写结果保持一致，便于断言完整还原。 */

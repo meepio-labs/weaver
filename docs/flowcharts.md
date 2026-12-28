@@ -739,7 +739,7 @@ flowchart TD
     Y --> Z
 ```
 
-要点：探测结果只写 AP 健康 overlay，不入 CP/Raft；探测失败只改变健康状态，不删除实例；多探测节点重叠由健康 overlay HLC + `healthSourceNodeId` tie-break 收敛；探测策略是 CP 静态配置（`PUT_PROBE_POLICY` 写 Raft、随状态机快照 v2 持久化，不进入客户端投影、不推进服务 cpRev），未配置策略的服务沿用节点全局默认参数；CP 策略 `enabled=false` 明确关闭对应服务探测。
+要点：探测结果只写 AP 健康 overlay，不入 CP/Raft；探测失败只改变健康状态，不删除实例；多探测节点重叠由健康 overlay HLC + `healthSourceNodeId` tie-break 收敛；探测策略是 CP 静态配置（`PUT_PROBE_POLICY` 写 Raft、随状态机快照 v4 持久化，不进入客户端投影、不推进服务 cpRev），未配置策略的服务沿用节点全局默认参数；CP 策略 `enabled=false` 明确关闭对应服务探测。
 
 ## 20. 节点指标采集与曝光（已实现）
 

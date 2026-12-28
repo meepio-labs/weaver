@@ -21,7 +21,7 @@ Spring Boot 2.x 应用的 SDK 自动装配：读取 `discovery.*`，创建并绑
 ## 3. 配置项（`discovery.*`）
 
 - 通用：`enabled`、`auto-startup`、`endpoints`（必填）、`client-id`、`protocol-version`、`rpc-timeout`、重连/重试延迟、`max-snapshot-chunks`、`local-snapshot-dir`、`max-cache-bytes`、`max-services`、`cache-ttl`、`allow-stale-on-startup`；
-- 自动注册：`auto-register`、`instances[i].namespace/cluster/service-name/host/port/protocol/zone/region/version/metadata.*`。
+- 自动注册：`auto-register`、`instances[i].namespace/group/service-name/host/port/cluster（实例属性）/protocol/zone/region/version/metadata.*`。
 
 ## 4. 依赖关系
 

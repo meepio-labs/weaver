@@ -62,7 +62,7 @@ Weaver 是 AP/CP 混合的注册中心：
 | `weaver-ap-sync` | ap | 集群同步：`ApSyncCoordinator`（per-source 变更校验/缓冲/快照对齐/墓碑水位）、`GapBuffer`、`SyncState`、`ClusterSyncSender`、`ServiceDigestRepairer`、服务摘要计算 | ap-core、ap-model、common、foundation、observability |
 | `weaver-ap-membership` | ap | 成员与纪元：`SwimRuntime`（探测、怀疑、死亡、驱逐排期、反驳取消、Gossip）、`MemberStateMerger`、`MemberRecord`、`SwimTimings`、`EpochRegistry` | common、foundation |
 | `weaver-ap-push` | ap | 客户端推送：服务视图投影、AP+CP 合并快照组装、Dirty 合并、订阅注册表、合并分发引擎 | ap-core、ap-model、ap-bridge、cp-model、cp-view、common、foundation、observability |
-| `weaver-ap-bridge` | ap | AP/CP 跨域只读桥接：服务键归一化（`default` ↔ 空 cluster）与 CP 投影查找（`CpServiceKeyAdapter`），不承载状态/网络/推送逻辑 | ap-model、cp-model、cp-view |
+| `weaver-ap-bridge` | ap | AP/CP 跨域只读桥接：服务键三元组类型映射与 CP 投影查找（`CpServiceKeyAdapter`），不承载状态/网络/推送逻辑 | ap-model、cp-model、cp-view |
 | `weaver-cp` | 聚合 | CP 权威元数据父模块 | — |
 | `weaver-cp-model` | cp | CP 领域模型：命令/载荷/结果、持久实例、策略、状态快照、幂等记录 | foundation、common |
 | `weaver-cp-codec` | cp | CP 写载荷确定性二进制编解码轻量模块（含底层二进制读写工具；不依赖 JRaft/Netty，供服务端与 SDK 共用） | cp-model |
@@ -137,7 +137,7 @@ com.meepio.middleware.weaver
 
 已落地与规划包说明：
 
-- `cp.model.*`（命令/载荷/结果/状态/持久实例/服务策略/服务级探测策略/命名空间/ACL/配额/幂等记录）、`cp.view.*`（`CpProjectionCache` / `CpServiceProjection` / `CpViewState` / 读一致性策略与摘要）、`cp.raft.*`（JRaft 适配、确定性状态机、幂等表、快照 v1/v2、纯 Java 文件日志存储）、`cp.service.*`（写/读/服务目录与 `CpControlService` 门面）：CP 控制面已实现核心链路；`CpViewState.probePolicies()` 持服务级探测策略（服务端内部消费，不下发客户端视图、不推进服务 cpRev）；`cp.view.watch.*` 已提供 Watch 监听接口，后续按需接入更多订阅能力。
+- `cp.model.*`（命令/载荷/结果/状态/持久实例/服务策略/服务级探测策略/命名空间/ACL/配额/幂等记录）、`cp.view.*`（`CpProjectionCache` / `CpServiceProjection` / `CpViewState` / 读一致性策略与摘要）、`cp.raft.*`（JRaft 适配、确定性状态机、幂等表、快照 v4、纯 Java 文件日志存储）、`cp.service.*`（写/读/服务目录与 `CpControlService` 门面）：CP 控制面已实现核心链路；`CpViewState.probePolicies()` 持服务级探测策略（服务端内部消费，不下发客户端视图、不推进服务 cpRev）；`cp.view.watch.*` 已提供 Watch 监听接口，后续按需接入更多订阅能力。
 - `server.grpc.*`：`error`（错误映射）、`mapping`（proto 互转与推送/快照分片编码、`ClusterProtoMapper`）、`session`（会话帧处理）、`stream`（有界推送流会话）、`service`（`DiscoveryServiceImpl` 与 `ClusterServiceImpl`）、`transport`（节点间 gRPC 通道：`GrpcSyncTransport`、`GrpcMembershipTransport`、`ClusterPeerResolver`/`DefaultClusterPeerResolver`、`PingForwarder`、`SyncPushFailureListener`）、`policy`（数据面策略守卫 `DataPlanePolicyGuard`/`PolicyDecision`：命名空间启停与本地近似配额校验）。
 - `server.bootstrap`（core 部分）：`DiscoveryNodeServer` 组合根、`ServerOptions` 启动选项、`NodeEpochStore`/`NodeEpochBootstrap`；`server.bootstrap`（原生启动器部分）：`ServerArgs` 命令行解析与 `ServerConfigFile` 配置文件加载，仅位于 `weaver-server`。
 - `server.cluster`：`ClusterRuntime`（SWIM / 同步 / 摘要三类周期任务、epoch 通告与 ACK 跟踪、DEAD 驱逐与恢复重对齐）、`SeedNode`（`--seed` 种子解析结果）。
@@ -157,7 +157,7 @@ com.meepio.middleware.weaver
 
 ### 5.1 实例与键
 
-- `ServiceKey`：服务坐标（命名空间/分组/服务名，字段以 proto 定义为准），是 AP 分片与 `apRev` 的作用域。
+- `ServiceKey`：服务坐标 `(namespace, group, serviceName)`（字段以 proto 定义为准）；`namespace` 用于租户/环境隔离，`group` 为必填逻辑分组/别名（默认分组也需显式传 `default`），二者与 `serviceName` 共同构成 AP 分片、订阅与推送的作用域；`cluster` 是实例级属性（`InstanceRegistration.cluster`/`InstanceView.cluster`），支持同服务多集群实例与订阅可选过滤。
 - `InstanceKey`：服务内实例唯一键（由 `ServiceKey` + 实例标识组成）。
 - `InstanceRecord`：实例权威记录，含注册内容、归属（sourceNodeId、epoch、sessionId）、事件版本、HLC 时间戳、状态、墓碑标记与删除原因。
 - `InstanceRegistration`：客户端注册请求体，含元数据、持久性（`Durability.EPHEMERAL / PERSISTENT`）等。
@@ -265,7 +265,7 @@ com.meepio.middleware.weaver
 - **写路径（`CpWriteService`）**：解析操作名 → 解码载荷并重新规范编码校验（拒绝非规范字节，保证幂等哈希稳定）→ 计算 `CpRequestHash` 并校验客户端声明摘要 → 归一化主体 → 使用 Leader 注入时钟写入 `proposedAtMs` → `CpRaftNode.propose` 同步等待 apply → 转换为 `CpWriteOutcome`。副本 apply 只读日志中的 `proposedAtMs`，禁止使用本地墙钟。
 - **确定性状态机（`CpStateMachine`）**：在 Raft apply 线程内完成幂等表校验/写入、业务校验与状态变更；相同 `idempotencyKey` 且请求摘要一致时返回首次完整结果（含 `cpRev`/资源版本），摘要不同返回 `IDEMPOTENCY_CONFLICT`；幂等响应体有大小上限；写入结果中的 `cpRev` 取该命令所在 Raft 日志索引（全局 `appliedIndex`），投影缓存按受影响服务推进。幂等表随状态机快照持久化，并按日志内 `proposedAtMs` 做确定性 GC。
 - **投影缓存（`CpProjectionCache`）**：状态机 apply 后写入不可变 `CpViewState`，按服务通知 `CpViewListener`；读路径、服务目录与推送合并均无锁读取同一份不可变引用，保证一次查询/一次快照内部版本一致。
-- **读路径（`CpReadService`）**：解析查询（`service/{namespace}/{serviceName}[/{cluster}]`、`namespace/{ns}`、`quota/{ns}/{svc}`、`acl`）→ 读一致性策略裁决（默认 `READ_INDEX`；`LOCAL_CACHE_READ` 显式使用；`LEASE_READ` 受开关控制，关闭或租约失效降级 `ReadIndex`）→ `readIndex` 屏障并等待本地 apply 追平 → 从不可变视图编码结果。
+- **读路径（`CpReadService`）**：解析查询（`service/{namespace}/{serviceName}/{group}`、`namespace/{ns}`、`quota/{ns}/{svc}`、`acl`、`probe/{namespace}/{serviceName}/{group}`）→ 读一致性策略裁决（默认 `READ_INDEX`；`LOCAL_CACHE_READ` 显式使用；`LEASE_READ` 受开关控制，关闭或租约失效降级 `ReadIndex`）→ `readIndex` 屏障并等待本地 apply 追平 → 从不可变视图编码结果。
 - **服务目录（`ServiceCatalogService`）**：合并 AP 服务引用（`ApServiceCatalogSource`）与 CP 投影服务，按 `ServiceRef` 全序稳定排序，游标分页（避免 offset 翻页重复/漏项），同一页内 `cpRev` 来自同一份 CP 视图。
 - **gRPC 控制面（`DiscoveryServiceImpl`）**：`CpWrite` / `CpRead` / `ListServices` 在 CP 启用时路由到 `CpControlService`；未启用返回 `UNSUPPORTED`（映射 `UNIMPLEMENTED`）；业务失败通过响应体 `code` 表达，共识层/传输错误经 `GrpcErrorMapper` 映射为统一 gRPC 状态；`CpWrite`/`CpRead` 校验 `protocol_version`。
 - **服务端启动配置**：`--cp true` 开启 CP，配合 `--cp-data-dir`、`--cp-group-id`、`--cp-peer-id` 与可重复 `--cp-peer`；`cp-peer-id` 是 JRaft 自身 RPC 地址，与 gRPC 监听端口相互独立。
@@ -344,7 +344,7 @@ com.meepio.middleware.weaver
 **配置模型（`sdk.spring.config`）**：
 
 - `DiscoveryProperties`：纯 Java Bean，不依赖 Spring，前缀 `discovery`，字段与 `SdkOptions` 对齐——`enabled`、`autoStartup`、`endpoints`、`clientId`、`protocolVersion`、`reconnectInitialDelay` / `reconnectMaxDelay`、`rpcTimeout`、`retryInitialDelay` / `retryMaxDelay`、`maxSnapshotChunks`、`localSnapshotDir`、`maxCacheBytes`、`maxServices`、`cacheTtl`、`allowStaleOnStartup`、`autoRegister`、`instances`；
-- `RegistrationProperties`：自动注册实例声明（`namespace` / `cluster` / `serviceName` / `host` / `port` / `protocol` / `zone` / `region` / `version` / `metadata`），`toProto()` 做必填与端口范围校验；
+- `RegistrationProperties`：自动注册实例声明（`namespace` / `group` / `serviceName` / `host` / `port` / `cluster` 实例属性 / `protocol` / `zone` / `region` / `version` / `metadata`），`toProto()` 做必填与端口范围校验；
 - `DiscoveryProperties.toSdkOptions()` 集中做语义校验（endpoints 非空且无空白项、布尔拼写错误直接报错、`allowStaleOnStartup=true` 必须配置 `localSnapshotDir`、时长必须为正）；`toAutoRegistrations()` 在 `autoRegister=true` 但未声明实例时构造失败；
 - 普通 Spring 由 `DiscoveryPropertyBinder` 手工绑定 `Environment`：支持 kebab-case 与 camelCase 键、逗号分隔或 `endpoints[0]` 地址、时长支持毫秒数字 / `ms|s|m|h|d` 后缀 / ISO-8601（如 `PT5S`）、`instances[i].metadata.<key>`；
 - Boot 2/3 由 `@ConfigurationProperties(prefix = "discovery")` 直接绑定同一 `DiscoveryProperties`，因此三种形态配置项一致。
@@ -449,7 +449,7 @@ com.meepio.middleware.weaver
 | Spring 集成（`weaver-sdk-spring`） | 已实现 | `DiscoveryProperties` / `RegistrationProperties` 配置模型、`DiscoveryPropertyBinder`、`WeaverClientConfiguration`、`WeaverClientLifecycle`、`WeaverClientFactoryBean`、`DiscoveryEnabledCondition`、`WeaverCompatibility`；单测 46 项 |
 | Boot 2 starter（`weaver-sdk-spring-boot-starter`） | 已实现 | `spring.factories` 自动装配、`discovery.enabled` / `auto-startup`、可选 Actuator 健康指示、Boot 主版本守卫；Java 8 字节码 |
 | Boot 3 starter（`weaver-sdk-spring-boot3-starter`） | 已实现 | `AutoConfiguration.imports` 自动装配、独立包名与 target 17、Boot 3 / JDK 17 校验；单测 8 项 |
-| 主动健康探测调度 | **已实现** | `weaver-server-probe` 的 `server.probe`：全局总开关（默认关闭）、rendezvous hash 指派、TCP/HTTP(S)/gRPC 健康协议探测、CP 服务级 `ServiceProbePolicy` 覆盖与禁用、阈值防抖、指数退避+抖动、接管保持状态、无 ALIVE 节点不误摘、删除竞态丢弃、`probe_*`/`health_flip_total` 指标；探测只写 AP 健康 overlay，不写 CP/Raft；探测策略通过 CP `PUT_PROBE_POLICY` 写入 Raft 并随快照 v2 持久化，通过 `probe/{ns}/{svc}[/{cluster}]` 查询 |
+| 主动健康探测调度 | **已实现** | `weaver-server-probe` 的 `server.probe`：全局总开关（默认关闭）、rendezvous hash 指派、TCP/HTTP(S)/gRPC 健康协议探测、CP 服务级 `ServiceProbePolicy` 覆盖与禁用、阈值防抖、指数退避+抖动、接管保持状态、无 ALIVE 节点不误摘、删除竞态丢弃、`probe_*`/`health_flip_total` 指标；探测只写 AP 健康 overlay，不写 CP/Raft；探测策略通过 CP `PUT_PROBE_POLICY` 写入 Raft 并随快照 v4 持久化，通过 `probe/{ns}/{svc}/{group}` 查询 |
 | MASS_CHURN 完整链路、DELTA、混沌压测、独立控制台前端 | **未实现** | M2/M3；健康 overlay 与 SWIM/探测基础已就绪；DELTA 默认关闭（`disableDeltaPush=true`）；真实多节点/发版风暴压测与故障注入待补 |
 | 管理 HTTP 后端（管理 API） | **已实现** | `weaver-server-admin` 管理 HTTP 薄适配层 + `weaver-server-core` 的 `server.wiring` 适配器与 `AdminPortsFactory`；`DiscoveryNodeServer` 通过 `--admin-http true` 或 `weaver.server.admin.enabled=true` 可选启动独立管理监听（默认关闭、默认仅本机回环、令牌默认拒绝）；路由前缀 `/weaver/admin/v1`，支持服务目录/实例/会话/推送/集群/同步/CP/指标/审计；合并视图与内部调试视图分离，永不输出 `resumeToken` |
 | 管理控制台页面 | **内置单页控制台已实现；独立大型前端可按需交付** | 内置单页 HTML（`GET /`、`/weaver/admin/console`）通过管理 HTTP API 与只读指标源接入；独立前端工程可按设计 §12.4 单独构建，不嵌入数据面进程、不直连 AP/CP 内部存储 |

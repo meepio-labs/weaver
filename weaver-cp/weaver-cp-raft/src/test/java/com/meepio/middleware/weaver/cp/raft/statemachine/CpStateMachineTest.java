@@ -33,9 +33,9 @@ class CpStateMachineTest {
     /** 测试命名空间。 */
     private static final String NAMESPACE = "ns";
     /** 测试服务 A。 */
-    private static final CpServiceKey SERVICE_A = CpServiceKey.of(NAMESPACE, "service-a", "default");
+    private static final CpServiceKey SERVICE_A = CpServiceKey.of(NAMESPACE, "default", "service-a");
     /** 测试服务 B。 */
-    private static final CpServiceKey SERVICE_B = CpServiceKey.of(NAMESPACE, "service-b", "default");
+    private static final CpServiceKey SERVICE_B = CpServiceKey.of(NAMESPACE, "default", "service-b");
     /** 测试实例键（属于服务 A）。 */
     private static final CpInstanceKey INSTANCE_A = CpInstanceKey.of(SERVICE_A, "10.0.0.1", 8080);
 
@@ -47,7 +47,7 @@ class CpStateMachineTest {
     /** 构造持久实例写入命令。 */
     private static CpCommand instanceCommand(String idempotencyKey, long proposedAtMs, int weight) {
         PersistentInstanceSpec spec = PersistentInstanceSpec.of("inst-1", true, weight,
-                Collections.singletonMap("version", "v1"), "http", "az1", "bj", "1.0.0");
+                Collections.singletonMap("version", "v1"), "http", "az1", "bj", "1.0.0", "default");
         return CpCommandCodec.createCommand("alice", idempotencyKey, proposedAtMs,
                 PersistentInstanceWrite.of(INSTANCE_A, spec));
     }
@@ -164,10 +164,10 @@ class CpStateMachineTest {
         CpApplyResult createdA = stateMachine.apply(1L, instanceCommand("a", 100L, 10));
         assertThat(createdA.affectedServices()).containsExactly(SERVICE_A);
 
-        CpServiceKey instanceBKey = CpServiceKey.of(NAMESPACE, "service-b", "default");
+        CpServiceKey instanceBKey = CpServiceKey.of(NAMESPACE, "default", "service-b");
         CpCommand createB = CpCommandCodec.createCommand("alice", "b", 101L,
                 PersistentInstanceWrite.of(CpInstanceKey.of(instanceBKey, "10.0.0.2", 8080),
-                        PersistentInstanceSpec.of("inst-2", true, 10, null, "http", "", "", "")));
+                        PersistentInstanceSpec.of("inst-2", true, 10, null, "http", "", "", "", "default")));
         CpApplyResult createdB = stateMachine.apply(2L, createB);
         assertThat(createdB.affectedServices()).containsExactly(SERVICE_B);
 

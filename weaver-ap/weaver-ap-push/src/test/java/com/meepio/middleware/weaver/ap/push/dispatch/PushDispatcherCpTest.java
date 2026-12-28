@@ -87,7 +87,7 @@ class PushDispatcherCpTest {
     private static CpStateSnapshot snapshotWith(CpServiceKey serviceKey, String host) {
         CpInstanceKey instanceKey = CpInstanceKey.of(serviceKey, host, 8080);
         PersistentInstanceSpec spec = PersistentInstanceSpec.of("inst-" + host, true, 100,
-                Collections.<String, String>emptyMap(), "http", "zone-a", "region-a", "1.0.0");
+                Collections.<String, String>emptyMap(), "http", "zone-a", "region-a", "1.0.0", "default");
         TreeMap<CpInstanceKey, PersistentInstance> instances = new TreeMap<CpInstanceKey, PersistentInstance>();
         instances.put(instanceKey, PersistentInstance.of(instanceKey, spec, "rv-1", 1L));
         return new CpStateSnapshot(instances, new TreeMap<CpServiceKey, ServicePolicy>(),
@@ -103,8 +103,8 @@ class PushDispatcherCpTest {
         try {
             CollectingSubscriber subscriber = new CollectingSubscriber("sub-1", subscribedService);
             subscriptions.add(subscriber);
-            CpServiceKey cpSubscribed = CpServiceKey.of("default", "orders", "");
-            CpServiceKey cpUnsubscribed = CpServiceKey.of("default", "billing", "");
+            CpServiceKey cpSubscribed = CpServiceKey.of("default", "default", "orders");
+            CpServiceKey cpUnsubscribed = CpServiceKey.of("default", "default", "billing");
 
             // 1. 无关服务 CP 写：无人订阅，不标脏。
             cpCache.apply(1L, Collections.singleton(cpUnsubscribed), snapshotWith(cpUnsubscribed, "10.0.0.2"));
@@ -137,7 +137,7 @@ class PushDispatcherCpTest {
         subscriptions.add(new CollectingSubscriber("sub-1", subscribedService));
         dispatcher.stop();
 
-        CpServiceKey cpSubscribed = CpServiceKey.of("default", "orders", "");
+        CpServiceKey cpSubscribed = CpServiceKey.of("default", "default", "orders");
         cpCache.apply(1L, Collections.singleton(cpSubscribed), snapshotWith(cpSubscribed, "10.0.0.1"));
 
         assertThat(dispatcher.pendingServices()).isZero();

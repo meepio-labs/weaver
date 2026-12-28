@@ -45,7 +45,7 @@ class CpRaftStateMachineTest {
     /** 测试命名空间。 */
     private static final String NAMESPACE = "ns";
     /** 测试服务键。 */
-    private static final CpServiceKey SERVICE = CpServiceKey.of(NAMESPACE, "service-a", "default");
+    private static final CpServiceKey SERVICE = CpServiceKey.of(NAMESPACE, "default", "service-a");
     /** 测试持久实例键。 */
     private static final CpInstanceKey INSTANCE = CpInstanceKey.of(SERVICE, "10.0.0.1", 8080);
 
@@ -57,7 +57,7 @@ class CpRaftStateMachineTest {
     /** 构造一条合法的持久实例写命令并编码为确定性字节。 */
     private static byte[] encodedInstanceCommand(String idempotencyKey, long proposedAtMs) {
         PersistentInstanceSpec spec = PersistentInstanceSpec.of("inst-1", true, 100,
-                Collections.singletonMap("version", "v1"), "http", "az1", "bj", "1.0.0");
+                Collections.singletonMap("version", "v1"), "http", "az1", "bj", "1.0.0", "default");
         CpCommand command = CpCommandCodec.createCommand("alice", idempotencyKey, proposedAtMs,
                 PersistentInstanceWrite.of(INSTANCE, spec));
         return CpCommandCodec.encode(command);

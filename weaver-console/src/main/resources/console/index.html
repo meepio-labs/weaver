@@ -85,7 +85,7 @@
 
     <section id="panel-services" class="panel">
       <div class="card"><h2>服务目录</h2>
-        <div class="row"><label>namespace</label><input id="svcNs" class="w160" value="default"><label>prefix</label><input id="svcPrefix" class="w160" placeholder="可选"><button class="primary" onclick="loadServices()">查询</button></div>
+        <div class="row"><label>namespace</label><input id="svcNs" class="w160" value="default"><label>group</label><input id="svcGroup" class="w160" placeholder="可选，如 gray"><label>prefix</label><input id="svcPrefix" class="w160" placeholder="可选"><button class="primary" onclick="loadServices()">查询</button></div>
         <table><thead><tr><th>服务</th><th>实例数</th><th>健康</th><th>不健康</th><th>墓碑</th><th>apRev</th><th>cpRev</th><th>操作</th></tr></thead><tbody id="servicesBody"><tr><td colspan="8" class="muted">点击查询加载</td></tr></tbody></table>
       </div>
     </section>
@@ -94,8 +94,9 @@
       <div class="card"><h2>实例查询</h2>
         <div class="row">
           <label>namespace</label><input id="insNs" class="w160" value="default">
+          <label>group</label><input id="insGroup" class="w160" value="default">
           <label>serviceName</label><input id="insSvc" class="w160" value="demo-orders">
-          <label>cluster</label><input id="insCluster" class="w160" value="default">
+          <label>cluster</label><input id="insCluster" class="w160" placeholder="可选，空=全部集群">
           <label>view</label><select id="insView"><option value="merged">merged（业务合并视图）</option><option value="internal">internal（内部调试视图）</option></select>
           <label><input id="insTombstones" type="checkbox"> includeTombstones</label>
           <button class="primary" onclick="loadInstances()">列表</button>
@@ -139,7 +140,7 @@
     <section id="panel-cp" class="panel">
       <div class="card"><h2>CP 查询</h2>
         <div class="row"><label>query</label><input id="cpQuery" class="w220" value="namespace/default"><label>consistency</label><select id="cpConsistency"><option value="">默认(READ_INDEX)</option><option value="READ_INDEX">READ_INDEX</option><option value="LEASE_READ">LEASE_READ</option><option value="LOCAL_CACHE_READ">LOCAL_CACHE_READ</option></select><button class="primary" onclick="cpRead()">查询</button></div>
-        <p class="muted">示例：service/default/demo-orders、namespace/default、quota/default/*、acl、probe/default/demo-orders</p>
+        <p class="muted">示例：service/default/demo-orders、service/default/demo-orders/default/gray、namespace/default、quota/default/*、acl、probe/default/demo-orders/default/gray</p>
         <pre id="cpReadOut">-</pre>
       </div>
       <div class="card"><h2>CP 写入</h2>
@@ -148,6 +149,7 @@
         <h3>payload JSON</h3>
         <textarea id="cpPayload">{
   "namespace": "default",
+  "group": "default",
   "serviceName": "demo-orders",
   "enabled": true,
   "probeType": "http",
@@ -234,8 +236,9 @@
 
   async function loadServices() {
     const qs = new URLSearchParams();
-    const ns = $('svcNs').value.trim(), prefix = $('svcPrefix').value.trim();
+    const ns = $('svcNs').value.trim(), group = $('svcGroup').value.trim(), prefix = $('svcPrefix').value.trim();
     if (ns) qs.set('namespace', ns);
+    if (group) qs.set('group', group);
     if (prefix) qs.set('prefix', prefix);
     const r = await api('/services?' + qs.toString());
     const tbody = $('servicesBody');
@@ -244,25 +247,27 @@
     if (!items.length) { tbody.innerHTML = '<tr><td colspan="8" class="muted">暂无服务</td></tr>'; return; }
     tbody.innerHTML = items.map(it => {
       const s = it.service || {};
-      return '<tr><td>' + esc((s.namespace || '') + '/' + (s.serviceName || '') + '/' + (s.cluster || '')) + '</td>'
+      return '<tr><td>' + esc((s.namespace || '') + '/' + (s.group || '') + '/' + (s.serviceName || '')) + '</td>'
         + '<td>' + esc(it.instanceCount) + '</td><td>' + esc(it.healthyCount) + '</td><td>' + esc(it.unhealthyCount) + '</td>'
         + '<td>' + esc(it.tombstoneCount) + '</td><td>' + esc(it.apRev) + '</td><td>' + esc(it.cpRev) + '</td>'
-        + '<td><button class="small" onclick="openInstances(\'' + esc(s.namespace) + '\',\'' + esc(s.serviceName) + '\',\'' + esc(s.cluster) + '\')">查实例</button></td></tr>';
+        + '<td><button class="small" onclick="openInstances(\'' + esc(s.namespace) + '\',\'' + esc(s.group) + '\',\'' + esc(s.serviceName) + '\')">查实例</button></td></tr>';
     }).join('');
   }
-  function openInstances(ns, svc, cluster) {
-    $('insNs').value = ns; $('insSvc').value = svc; $('insCluster').value = cluster;
+  function openInstances(ns, group, svc) {
+    $('insNs').value = ns; $('insGroup').value = group; $('insSvc').value = svc; $('insCluster').value = '';
     switchTab('instances');
   }
 
   function instanceBase() {
     return '/services/' + encodeURIComponent($('insNs').value.trim())
       + '/' + encodeURIComponent($('insSvc').value.trim())
-      + '/' + encodeURIComponent($('insCluster').value.trim())
       + '/instances';
   }
   async function loadInstances() {
     const qs = new URLSearchParams();
+    qs.set('group', $('insGroup').value.trim() || 'default');
+    const cluster = $('insCluster').value.trim();
+    if (cluster) qs.set('cluster', cluster);
     qs.set('view', $('insView').value);
     if ($('insTombstones').checked) qs.set('includeTombstones', 'true');
     qs.set('page', '1'); qs.set('pageSize', '50');
@@ -271,6 +276,7 @@
   }
   async function describeInstance() {
     const qs = new URLSearchParams();
+    qs.set('group', $('insGroup').value.trim() || 'default');
     qs.set('view', $('insView').value);
     const r = await api(instanceBase() + '/' + encodeURIComponent($('insHost').value.trim())
       + '/' + encodeURIComponent($('insPort').value.trim()) + '?' + qs.toString());

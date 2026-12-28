@@ -30,6 +30,9 @@ public class AppConfig { }
 discovery.endpoints=127.0.0.1:9090,127.0.0.1:9091
 discovery.client-id=orders-service
 discovery.auto-register=true
+discovery.instances[0].namespace=default
+discovery.instances[0].group=default
+discovery.instances[0].cluster=default
 discovery.instances[0].service-name=orders
 discovery.instances[0].host=10.0.0.1
 discovery.instances[0].port=8080

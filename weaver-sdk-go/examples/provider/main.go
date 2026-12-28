@@ -48,13 +48,14 @@ func main() {
 	}
 	fmt.Printf("connected: endpoint=%s session=%s\n", *endpoint, client.SessionID())
 
-	key := &weaverv1.ServiceKey{Namespace: *namespace, ServiceName: *serviceName, Cluster: *cluster}
+	key := &weaverv1.ServiceKey{Namespace: *namespace, Group: "default", ServiceName: *serviceName}
 	regs := make([]*weaverv1.InstanceRegistration, 0, *instances)
 	for i := 0; i < *instances; i++ {
 		regs = append(regs, &weaverv1.InstanceRegistration{
 			ServiceKey: key,
 			Host:       *host,
 			Port:       int32(*basePort + i),
+			Cluster:    *cluster,
 			Metadata: map[string]string{
 				"language": "go",
 				"demo":     "weaver-sdk-go",
@@ -79,7 +80,7 @@ func main() {
 				regs[i].GetHost(), regs[i].GetPort(), ack.GetCode(), ack.GetMessage())
 		}
 	}
-	fmt.Printf("registered %d/%d instances for %s/%s/%s\n", accepted, len(regs), *namespace, *serviceName, *cluster)
+	fmt.Printf("registered %d/%d instances for %s/%s/%s (cluster=%s)\n", accepted, len(regs), *namespace, "default", *serviceName, *cluster)
 
 	waitCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

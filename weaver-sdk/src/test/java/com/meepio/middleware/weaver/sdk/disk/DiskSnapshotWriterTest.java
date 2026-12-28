@@ -19,8 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class DiskSnapshotWriterTest {
     /** 测试服务键：default/orders/default。 */
-    private static final ServiceKey ORDERS = ServiceKey.newBuilder()
-            .setNamespace("default").setServiceName("orders").setCluster("default").build();
+    private static final ServiceKey ORDERS = ServiceKey.newBuilder().setGroup("default")
+            .setNamespace("default").setServiceName("orders").build();
 
     /** 提交在线快照后立即关闭：写入器会在关闭等待窗口内完成落盘，重新加载可见 stale 视图。 */
     @Test

@@ -33,9 +33,6 @@ import java.util.function.Supplier;
  * @since 0.1.0
  */
 final class AdminSnapshotSupport {
-    /** AP 侧默认集群名：CP 侧的空 cluster 与管理面 {@code "default"} 的统一口径。 */
-    private static final String DEFAULT_CLUSTER = "default";
-
     /** 工具类，禁止实例化。 */
     private AdminSnapshotSupport() {
     }
@@ -81,8 +78,8 @@ final class AdminSnapshotSupport {
     /**
      * 查找服务对应的 CP 服务投影；CP 未启用或投影不存在时返回 {@code null}。
      *
-     * <p>匹配顺序与数据面 {@link CpServiceKeyAdapter#lookup} 保持一致：先精确匹配 AP cluster，
-     * 再在 AP 默认集群 {@code "default"} 下回退匹配 CP 空 cluster。这里返回 {@code null} 而不是
+     * <p>匹配口径与数据面 {@link CpServiceKeyAdapter#lookup} 保持一致：服务三元组精确匹配。
+     * 这里返回 {@code null} 而不是
      * {@link CpServiceProjection#empty(CpServiceKey)}，以便调用方区分「有 CP 投影但为空」与
      * 「完全没有 CP 数据」。</p>
      *
@@ -99,16 +96,8 @@ final class AdminSnapshotSupport {
         if (state == null) {
             return null;
         }
-        CpServiceKey exact = CpServiceKey.of(apKey.namespace(), apKey.serviceName(), apKey.cluster());
-        CpServiceProjection exactProjection = state.services().get(exact);
-        if (exactProjection != null) {
-            return exactProjection;
-        }
-        if (DEFAULT_CLUSTER.equals(apKey.cluster())) {
-            CpServiceKey fallback = CpServiceKey.of(apKey.namespace(), apKey.serviceName(), "");
-            return state.services().get(fallback);
-        }
-        return null;
+        CpServiceKey key = CpServiceKey.of(apKey.namespace(), apKey.group(), apKey.serviceName());
+        return state.services().get(key);
     }
 
     /**
@@ -132,7 +121,7 @@ final class AdminSnapshotSupport {
      */
     static ServiceId toServiceId(ServiceKey key) {
         Objects.requireNonNull(key, "key");
-        return ServiceId.of(key.namespace(), key.serviceName(), key.cluster());
+        return ServiceId.of(key.namespace(), key.group(), key.serviceName());
     }
 
     /**
@@ -143,6 +132,6 @@ final class AdminSnapshotSupport {
      */
     static ServiceKey toServiceKey(ServiceId service) {
         Objects.requireNonNull(service, "service");
-        return ServiceKey.of(service.namespace(), service.serviceName(), service.cluster());
+        return ServiceKey.of(service.namespace(), service.group(), service.serviceName());
     }
 }

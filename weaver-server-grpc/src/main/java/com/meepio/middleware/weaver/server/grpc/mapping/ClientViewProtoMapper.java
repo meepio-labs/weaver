@@ -76,6 +76,7 @@ public final class ClientViewProtoMapper {
                 .setZone(view.zone())
                 .setRegion(view.region())
                 .setVersion(view.version())
+                .setCluster(view.cluster())
                 .setEphemeralAlive(view.ephemeralAlive());
         for (Map.Entry<String, String> meta : view.metadata().entrySet()) {
             builder.putMetadata(meta.getKey(), meta.getValue());

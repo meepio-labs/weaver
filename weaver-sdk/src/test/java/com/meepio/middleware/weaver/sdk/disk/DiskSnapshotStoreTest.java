@@ -206,10 +206,9 @@ class DiskSnapshotStoreTest {
 
     /** 构造指定服务键。 */
     private static ServiceKey serviceKey(String serviceName) {
-        return ServiceKey.newBuilder()
+        return ServiceKey.newBuilder().setGroup("default")
                 .setNamespace("default")
                 .setServiceName(serviceName)
-                .setCluster("default")
                 .build();
     }
 

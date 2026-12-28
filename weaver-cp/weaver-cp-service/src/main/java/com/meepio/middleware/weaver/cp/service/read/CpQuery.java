@@ -7,12 +7,14 @@ import java.util.Objects;
  *
  * <p>支持五种查询：</p>
  * <ul>
- *   <li>{@link Kind#SERVICE}：查某服务的 CP 投影（策略 + 持久实例，使用 CP cluster 口径，空串表示默认）；</li>
+ *   <li>{@link Kind#SERVICE}：查某服务的 CP 投影（策略 + 持久实例；逻辑分组 group 必填）；</li>
  *   <li>{@link Kind#NAMESPACE}：查命名空间配置；</li>
  *   <li>{@link Kind#QUOTA}：查生效配额策略（服务级优先，回退通配 {@code *}）；</li>
  *   <li>{@link Kind#ACL}：查全部 ACL 条目；</li>
  *   <li>{@link Kind#PROBE}：查服务级主动健康探测策略（只返回策略配置，不含健康状态）。</li>
  * </ul>
+ *
+ * <p>cluster 已下沉为实例属性，不再参与 CP 查询或服务键匹配。</p>
  *
  * <p>线程安全：不可变值对象。</p>
  */
@@ -37,14 +39,14 @@ public final class CpQuery {
     private final String namespace;
     /** 服务名（SERVICE/QUOTA 使用，QUOTA 可为 {@code *}）；无意义时为空串。 */
     private final String serviceName;
-    /** CP 集群/分组（SERVICE/PROBE 使用；空串表示 CP 默认 cluster）；无意义时为空串。 */
-    private final String cluster;
+    /** 逻辑分组/别名（SERVICE/PROBE 必填非空）；无意义时为空串。 */
+    private final String group;
 
-    private CpQuery(Kind kind, String namespace, String serviceName, String cluster) {
+    private CpQuery(Kind kind, String namespace, String serviceName, String group) {
         this.kind = Objects.requireNonNull(kind, "kind");
         this.namespace = namespace == null ? "" : namespace;
         this.serviceName = serviceName == null ? "" : serviceName;
-        this.cluster = cluster == null ? "" : cluster;
+        this.group = group == null ? "" : group;
     }
 
     /**
@@ -52,12 +54,12 @@ public final class CpQuery {
      *
      * @param namespace   命名空间，非空
      * @param serviceName 服务名，非空
-     * @param cluster     CP 集群/分组，空串表示默认 cluster（由解析器保证非 null）
+     * @param group       逻辑分组/别名，必填非空
      * @return 不可变查询对象
      */
-    public static CpQuery service(String namespace, String serviceName, String cluster) {
+    public static CpQuery service(String namespace, String serviceName, String group) {
         return new CpQuery(Kind.SERVICE, requireText(namespace, "namespace"),
-                requireText(serviceName, "serviceName"), cluster);
+                requireText(serviceName, "serviceName"), requireText(group, "group"));
     }
 
     /**
@@ -96,12 +98,12 @@ public final class CpQuery {
      *
      * @param namespace   命名空间，非空
      * @param serviceName 服务名，非空
-     * @param cluster     CP 集群/分组，空串表示默认 cluster
+     * @param group       逻辑分组/别名，必填非空
      * @return 不可变查询对象
      */
-    public static CpQuery probe(String namespace, String serviceName, String cluster) {
+    public static CpQuery probe(String namespace, String serviceName, String group) {
         return new CpQuery(Kind.PROBE, requireText(namespace, "namespace"),
-                requireText(serviceName, "serviceName"), cluster);
+                requireText(serviceName, "serviceName"), requireText(group, "group"));
     }
 
     /** @return 查询种类 */
@@ -119,9 +121,9 @@ public final class CpQuery {
         return serviceName;
     }
 
-    /** @return CP cluster（仅 SERVICE 有意义，空串表示默认 cluster） */
-    public String cluster() {
-        return cluster;
+    /** @return 逻辑分组/别名（SERVICE/PROBE 必填非空；其他查询为空串） */
+    public String group() {
+        return group;
     }
 
     /** 校验必填文本字段非空，用于各静态工厂保持参数约束一致。 */

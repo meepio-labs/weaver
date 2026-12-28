@@ -516,7 +516,9 @@ public final class CpStateMachine {
         if (quota == null) {
             return null;
         }
-        if (quota.maxServices() >= 0 && !existingServices().contains(serviceKey)
+        // maxServices 统计逻辑服务名数量（同一服务不同 group/cluster 不重复占用服务数配额）。
+        if (quota.maxServices() >= 0
+                && !serviceNamesInNamespace(serviceKey.namespace()).contains(serviceKey.serviceName())
                 && countServicesInNamespace(serviceKey.namespace()) >= quota.maxServices()) {
             return fail(ErrorCode.QUOTA_EXCEEDED, "namespace service quota exceeded: namespace="
                     + serviceKey.namespace() + ", maxServices=" + quota.maxServices());
@@ -535,7 +537,8 @@ public final class CpStateMachine {
         if (quota == null) {
             return null;
         }
-        if (quota.maxServices() >= 0 && !existingServices().contains(serviceKey)
+        if (quota.maxServices() >= 0
+                && !serviceNamesInNamespace(serviceKey.namespace()).contains(serviceKey.serviceName())
                 && countServicesInNamespace(serviceKey.namespace()) >= quota.maxServices()) {
             return fail(ErrorCode.QUOTA_EXCEEDED, "namespace service quota exceeded: namespace="
                     + serviceKey.namespace() + ", maxServices=" + quota.maxServices());
@@ -543,15 +546,20 @@ public final class CpStateMachine {
         return null;
     }
 
-    /** 统计命名空间内当前既有服务数量（按服务名去重）。 */
-    private int countServicesInNamespace(String namespace) {
+    /** 收集命名空间内当前既有逻辑服务名（按服务名去重，不含 group/cluster 维度）。 */
+    private TreeSet<String> serviceNamesInNamespace(String namespace) {
         TreeSet<String> names = new TreeSet<String>();
         for (CpServiceKey serviceKey : existingServices()) {
             if (serviceKey.namespace().equals(namespace)) {
                 names.add(serviceKey.serviceName());
             }
         }
-        return names.size();
+        return names;
+    }
+
+    /** 统计命名空间内当前既有服务数量（按服务名去重）。 */
+    private int countServicesInNamespace(String namespace) {
+        return serviceNamesInNamespace(namespace).size();
     }
 
     /** 统计某服务下当前持久实例数量。 */

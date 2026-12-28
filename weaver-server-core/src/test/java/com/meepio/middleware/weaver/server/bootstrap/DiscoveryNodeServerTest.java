@@ -103,13 +103,14 @@ class DiscoveryNodeServerTest {
             assertThat(helloAck.getMaxRegisterBatch()).isEqualTo(1_000);
 
             // 2. Register：注册一个临时实例，回执 accepted=true。
-            ServiceKey protoService = ServiceKey.newBuilder()
-                    .setNamespace("default").setServiceName("orders").setCluster("default").build();
+            ServiceKey protoService = ServiceKey.newBuilder().setGroup("default")
+                    .setNamespace("default").setServiceName("orders").build();
             com.meepio.middleware.weaver.proto.InstanceRegistration protoRegistration =
                     com.meepio.middleware.weaver.proto.InstanceRegistration.newBuilder()
                             .setServiceKey(protoService)
                             .setHost("10.0.0.1")
                             .setPort(8080)
+                            .setCluster("default")
                             .setProtocol("http")
                             .setZone("zone-a")
                             .setRegion("region-a")
@@ -169,7 +170,7 @@ class DiscoveryNodeServerTest {
             requests.onNext(ClientFrame.newBuilder().setClose(Close.getDefaultInstance()).build());
             assertThat(completed.await(AWAIT_SECONDS, TimeUnit.SECONDS)).isTrue();
             InstanceKey domainKey = InstanceKey.of(
-                    com.meepio.middleware.weaver.ap.model.instance.ServiceKey.of("default", "orders", "default"),
+                    com.meepio.middleware.weaver.ap.model.instance.ServiceKey.of("default", "default", "orders"),
                     "10.0.0.1", 8080);
             InstanceRecord record = server.engine().record(domainKey);
             assertThat(record).isNotNull();

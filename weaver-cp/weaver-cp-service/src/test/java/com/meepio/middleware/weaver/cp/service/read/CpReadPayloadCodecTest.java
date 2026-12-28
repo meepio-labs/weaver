@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CpReadPayloadCodecTest {
     @Test
     void serviceProjectionEncodingIsDeterministicAndOrdered() throws IOException {
-        CpServiceKey key = CpServiceKey.of("prod", "order", "");
+        CpServiceKey key = CpServiceKey.of("prod", "default", "order");
         Map<String, String> meta1 = new HashMap<String, String>();
         meta1.put("z", "last");
         meta1.put("a", "first");
@@ -58,7 +58,7 @@ class CpReadPayloadCodecTest {
         assertThat(reader.u8()).isEqualTo(CpReadPayloadCodec.KIND_SERVICE);
         assertThat(reader.string()).isEqualTo("prod");
         assertThat(reader.string()).isEqualTo("order");
-        assertThat(reader.string()).isEmpty();
+        assertThat(reader.string()).isEqualTo("default"); // group
         assertThat(reader.bool()).isFalse(); // 无服务策略
         assertThat(reader.bool()).isFalse(); // 无命名空间配置
         assertThat(reader.bool()).isFalse(); // 无配额策略
@@ -73,6 +73,7 @@ class CpReadPayloadCodecTest {
         assertThat(reader.string()).isEqualTo("az1");
         assertThat(reader.string()).isEqualTo("cn-north");
         assertThat(reader.string()).isEqualTo("v1");
+        assertThat(reader.string()).isEqualTo("default"); // cluster（v3 实例属性）
         assertThat(reader.string()).isEqualTo("rv-100");
         assertThat(reader.in.readLong()).isEqualTo(100L);
         assertThat(reader.stringMap()).containsExactly("a", "first", "z", "last");
@@ -135,7 +136,7 @@ class CpReadPayloadCodecTest {
         assertThat(missing.bool()).isFalse();
         assertThat(missing.in.available()).isZero();
 
-        CpServiceKey serviceKey = CpServiceKey.of("prod", "order", "gray");
+        CpServiceKey serviceKey = CpServiceKey.of("prod", "canary", "order");
         ServiceProbePolicy policy = ServiceProbePolicy.of(serviceKey, true, "grpc", "/healthz", 9090,
                 "orders.Orders", 2_000L, 300L, 4, 2, 5000L);
         byte[] encoded = CpReadPayloadCodec.encodeProbePolicy(policy);
@@ -145,7 +146,7 @@ class CpReadPayloadCodecTest {
         assertThat(reader.bool()).isTrue();
         assertThat(reader.string()).isEqualTo("prod");
         assertThat(reader.string()).isEqualTo("order");
-        assertThat(reader.string()).isEqualTo("gray");
+        assertThat(reader.string()).isEqualTo("canary"); // group
         assertThat(reader.bool()).isTrue();
         assertThat(reader.string()).isEqualTo("grpc");
         assertThat(reader.string()).isEqualTo("/healthz");

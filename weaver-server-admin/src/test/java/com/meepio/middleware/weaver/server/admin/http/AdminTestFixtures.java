@@ -97,6 +97,22 @@ final class AdminTestFixtures {
      */
     static AdminHttpRequest request(String method, String path, String query, String token,
                                     byte[] body, String requestId, long startedAtMs) {
+        // 新 API 要求服务标识接口显式携带 group；测试辅助为旧用例默认补 group=default，
+        // 缺 group 的拒绝行为由 requestWithoutGroup 用例单独覆盖。
+        String effectiveQuery = query;
+        if (path != null && (path.contains("/services/") || path.contains("/sync/status/"))) {
+            if (effectiveQuery == null || effectiveQuery.isEmpty()) {
+                effectiveQuery = "group=default";
+            } else if (!effectiveQuery.contains("group=")) {
+                effectiveQuery = effectiveQuery + "&group=default";
+            }
+        }
+        return requestWithoutGroup(method, path, effectiveQuery, token, body, requestId, startedAtMs);
+    }
+
+    /** 构造不自动补 group 的原始请求，用于验证必填 group 参数校验。 */
+    static AdminHttpRequest requestWithoutGroup(String method, String path, String query, String token,
+                                                byte[] body, String requestId, long startedAtMs) {
         Map<String, String> headers = new HashMap<String, String>();
         if (token != null) {
             headers.put("authorization", "Bearer " + token);

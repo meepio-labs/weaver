@@ -7,19 +7,15 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** {@link CpQueryParser} 语法解析与非法输入覆盖测试。 */
+/** {@link CpQueryParser} 语法解析与非法输入覆盖测试（group 必填，cluster 不再参与服务查询）。 */
 class CpQueryParserTest {
     @Test
-    void parsesServiceQueryWithDefaultAndExplicitCluster() {
-        CpQuery defaultCluster = CpQueryParser.parse("service/prod/order");
-        assertThat(defaultCluster.kind()).isEqualTo(CpQuery.Kind.SERVICE);
-        assertThat(defaultCluster.namespace()).isEqualTo("prod");
-        assertThat(defaultCluster.serviceName()).isEqualTo("order");
-        assertThat(defaultCluster.cluster()).isEmpty();
-
-        CpQuery explicitCluster = CpQueryParser.parse("service/prod/order/gray");
-        assertThat(explicitCluster.kind()).isEqualTo(CpQuery.Kind.SERVICE);
-        assertThat(explicitCluster.cluster()).isEqualTo("gray");
+    void parsesServiceQueryWithRequiredGroup() {
+        CpQuery query = CpQueryParser.parse("service/prod/order/canary");
+        assertThat(query.kind()).isEqualTo(CpQuery.Kind.SERVICE);
+        assertThat(query.namespace()).isEqualTo("prod");
+        assertThat(query.serviceName()).isEqualTo("order");
+        assertThat(query.group()).isEqualTo("canary");
     }
 
     @Test
@@ -38,24 +34,23 @@ class CpQueryParserTest {
     }
 
     @Test
-    void parsesProbeQueriesWithDefaultAndExplicitCluster() {
-        CpQuery defaultCluster = CpQueryParser.parse("probe/prod/order");
-        assertThat(defaultCluster.kind()).isEqualTo(CpQuery.Kind.PROBE);
-        assertThat(defaultCluster.namespace()).isEqualTo("prod");
-        assertThat(defaultCluster.serviceName()).isEqualTo("order");
-        assertThat(defaultCluster.cluster()).isEmpty();
-
-        CpQuery explicitCluster = CpQueryParser.parse("probe/prod/order/gray");
-        assertThat(explicitCluster.kind()).isEqualTo(CpQuery.Kind.PROBE);
-        assertThat(explicitCluster.cluster()).isEqualTo("gray");
+    void parsesProbeQueryWithRequiredGroup() {
+        CpQuery query = CpQueryParser.parse("probe/prod/order/canary");
+        assertThat(query.kind()).isEqualTo(CpQuery.Kind.PROBE);
+        assertThat(query.namespace()).isEqualTo("prod");
+        assertThat(query.serviceName()).isEqualTo("order");
+        assertThat(query.group()).isEqualTo("canary");
     }
 
     @Test
     void rejectsMalformedQueriesWithInvalidArgument() {
-        String[] invalid = new String[] {null, "", " ", "service", "service/prod", "service//order",
-                "service/prod/order/", "service/prod/order/gray/extra", "namespace", "namespace/prod/x",
-                "quota/prod", "quota/prod/order/x", "acl/x", "probe", "probe/prod", "probe/prod/order/",
-                "probe/prod/order/gray/extra", "unknown/prod/order", " service/prod/order"};
+        String[] invalid = new String[] {null, "", " ", "service", "service/prod", "service/prod/order",
+                "service/prod/order/canary/gray", "service/prod/order/canary/gray/extra",
+                "service//order/canary", "service/prod/order/canary/",
+                "namespace", "namespace/prod/x", "quota/prod", "quota/prod/order/x", "acl/x", "probe",
+                "probe/prod", "probe/prod/order", "probe/prod/order/canary/gray",
+                "probe/prod/order/canary/gray/extra", "probe/prod/order/canary/",
+                "unknown/prod/order", " service/prod/order/canary"};
         for (String query : invalid) {
             assertThatThrownBy(() -> CpQueryParser.parse(query))
                     .as("query=%s", query)

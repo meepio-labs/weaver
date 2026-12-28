@@ -41,9 +41,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class WeaverClientIntegrationTest {
     /** 单次异步等待上限（秒）。 */
     private static final long AWAIT_SECONDS = 5L;
-    /** 测试服务键：default/orders/default。 */
+    /** 测试服务键：default/default/orders/default（含显式默认 group，服务端响应会回传规范 group）。 */
     private static final ServiceKey ORDERS = ServiceKey.newBuilder()
-            .setNamespace("default").setServiceName("orders").setCluster("default").build();
+            .setNamespace("default").setGroup("default").setServiceName("orders").build();
 
     /** 真实 Discovery Node 测试服务器。 */
     private DiscoveryNodeServer server;
@@ -157,10 +157,40 @@ class WeaverClientIntegrationTest {
         assertThat(client.isReady()).isFalse();
         assertThat(client.getServiceView(ORDERS)).isNull();
         InstanceRecord record = server.engine().record(com.meepio.middleware.weaver.ap.model.instance.InstanceKey.of(
-                com.meepio.middleware.weaver.ap.model.instance.ServiceKey.of("default", "orders", "default"),
+                com.meepio.middleware.weaver.ap.model.instance.ServiceKey.of("default", "default", "orders"),
                 "10.0.0.1", 8080));
         assertThat(record).isNotNull();
         assertThat(record.deleted()).isTrue();
+    }
+
+    /** 同一服务名不同 group 的 Provider 完全隔离：各自快照只包含本组实例。 */
+    @Test
+    void isolatesProviderGroups() {
+        client = newClient();
+        client.start();
+        ServiceKey gray = ORDERS.toBuilder().setGroup("gray").build();
+        ServiceKey canary = ORDERS.toBuilder().setGroup("canary").build();
+        InstanceRegistration grayReg = registration("10.0.0.11", 8081).toBuilder()
+                .setServiceKey(gray).build();
+        InstanceRegistration canaryReg = registration("10.0.0.12", 8082).toBuilder()
+                .setServiceKey(canary).build();
+        List<InstanceAck> acks = client.register(java.util.Arrays.asList(grayReg, canaryReg));
+        assertThat(acks).hasSize(2);
+        assertThat(acks.get(0).getAccepted()).isTrue();
+        assertThat(acks.get(1).getAccepted()).isTrue();
+
+        ServiceViewSnapshot grayView = client.fetchServiceSnapshot(gray);
+        assertThat(grayView.instances()).hasSize(1);
+        assertThat(grayView.instances().get(0).getKey().getHost()).isEqualTo("10.0.0.11");
+        assertThat(grayView.serviceKey().getGroup()).isEqualTo("gray");
+
+        ServiceViewSnapshot canaryView = client.fetchServiceSnapshot(canary);
+        assertThat(canaryView.instances()).hasSize(1);
+        assertThat(canaryView.instances().get(0).getKey().getHost()).isEqualTo("10.0.0.12");
+
+        // 默认分组看不到 gray/canary 的实例，证明 group 是硬隔离维度。
+        ServiceViewSnapshot defaultView = client.fetchServiceSnapshot(ORDERS);
+        assertThat(defaultView.instances()).isEmpty();
     }
 
     /** 未订阅时也可直接同步拉取快照；重复关闭幂等；关闭后业务操作抛 IllegalStateException。 */
@@ -193,7 +223,7 @@ class WeaverClientIntegrationTest {
     @Test
     void validatesSubscribeArgumentsLocally() {
         client = newClient();
-        ServiceKey invalid = ServiceKey.newBuilder().setNamespace("default").build();
+        ServiceKey invalid = ServiceKey.newBuilder().setGroup("default").setNamespace("default").build();
         assertThatThrownBy(() -> client.subscribe(invalid, snapshot -> { }))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> client.subscribe(ORDERS, null))
@@ -299,6 +329,7 @@ class WeaverClientIntegrationTest {
                 .setServiceKey(ORDERS)
                 .setHost(host)
                 .setPort(port)
+                .setCluster("default")
                 .setProtocol("http")
                 .setZone("zone-a")
                 .setRegion("region-a")

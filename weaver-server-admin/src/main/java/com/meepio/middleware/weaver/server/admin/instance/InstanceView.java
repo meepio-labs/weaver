@@ -64,6 +64,8 @@ public final class InstanceView {
     private final String region;
     /** 版本号（可为空串）。 */
     private final String version;
+    /** 实例所属集群（实例属性，非空；不等于服务键维度）。 */
+    private final String cluster;
     /** 最新健康 overlay 的产出探测节点 ID（无 overlay 或合并视图为空串）。 */
     private final String healthSourceNodeId;
     /** 最新健康 overlay 的探测 epoch（无 overlay 为 0）。 */
@@ -102,6 +104,7 @@ public final class InstanceView {
         this.zone = nullToEmpty(builder.zone);
         this.region = nullToEmpty(builder.region);
         this.version = nullToEmpty(builder.version);
+        this.cluster = nullToEmpty(builder.cluster);
         this.healthSourceNodeId = nullToEmpty(builder.healthSourceNodeId);
         this.healthProbeEpoch = builder.healthProbeEpoch;
         this.healthProbeSeq = builder.healthProbeSeq;
@@ -230,6 +233,11 @@ public final class InstanceView {
         return version;
     }
 
+    /** @return 实例所属集群 */
+    public String cluster() {
+        return cluster;
+    }
+
     /** @return 健康 overlay 探测节点 ID */
     public String healthSourceNodeId() {
         return healthSourceNodeId;
@@ -314,6 +322,8 @@ public final class InstanceView {
         private String region = "";
         /** 版本号。 */
         private String version = "";
+        /** 实例所属集群。 */
+        private String cluster = "";
         /** 健康探测节点 ID。 */
         private String healthSourceNodeId = "";
         /** 健康探测 epoch。 */
@@ -377,6 +387,8 @@ public final class InstanceView {
         public Builder region(String region) { this.region = region; return this; }
         /** 设置版本号。 */
         public Builder version(String version) { this.version = version; return this; }
+        /** 设置实例所属集群。 */
+        public Builder cluster(String cluster) { this.cluster = cluster; return this; }
         /** 设置健康 overlay 探测节点 ID。 */
         public Builder healthSourceNodeId(String healthSourceNodeId) { this.healthSourceNodeId = healthSourceNodeId; return this; }
         /** 设置健康 overlay 探测 epoch。 */

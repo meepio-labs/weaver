@@ -12,7 +12,7 @@
 |---|---|---|
 | `cp.model.command` | `CpCommand`、`CpOperation`、`CpWritePayload` | 写命令封装与操作类型枚举：`PUT_NAMESPACE`、`PUT_PERSISTENT_INSTANCE`、`DELETE_PERSISTENT_INSTANCE`、`PUT_SERVICE_POLICY`、`PUT_ACL_ENTRY`、`PUT_QUOTA_POLICY`、`PUT_PROBE_POLICY`；命令携带幂等键与 `proposedAtMs`（日志内时间，用于幂等 GC） |
 | `cp.model.command.payload` | `PersistentInstanceWrite`、`PersistentInstanceDelete`、`ServicePolicyWrite`、`AclEntryWrite`、`QuotaPolicyWrite`、`NamespaceWrite`、`ProbePolicyWrite` | 各操作的确定性载荷对象；载荷解析/规范化/摘要由 `cp-service` 与 `cp-raft` 的编解码器处理 |
-| `cp.model.persistent` | `CpServiceKey`、`CpInstanceKey`、`PersistentInstance`、`PersistentInstanceSpec` | 持久实例领域模型与唯一键；CP 默认 cluster 为空串（由 `ap-bridge` 与 AP `default` 归一化） |
+| `cp.model.persistent` | `CpServiceKey`、`CpInstanceKey`、`PersistentInstance`、`PersistentInstanceSpec` | 持久实例领域模型与唯一键；`CpServiceKey` 为 `(namespace, group, serviceName)` 三元组（group 必填非空）；cluster 为 `PersistentInstanceSpec.cluster` 必填实例属性 |
 | `cp.model.policy` | `NamespaceConfig`、`ServicePolicy`、`QuotaPolicy`、`AclEntry`、`AclMatcher`、`ServiceProbePolicy` | 命名空间启停、服务默认权重/标签、配额、ACL 条目与匹配器（拒绝优先；配置条目后白名单默认拒绝；`*` 通配）；服务级主动探测策略（仅节点内部使用，不下发客户端） |
 | `cp.model.result` | `CpApplyResult`、`CpWriteResult` | 状态机应用结果与写请求结果（含重复请求返回首次结果、错误码等） |
 | `cp.model.state` | `CpStateSnapshot` | 状态机完整状态快照模型（持久实例、策略、ACL、配额、命名空间、探测策略、已应用索引等） |

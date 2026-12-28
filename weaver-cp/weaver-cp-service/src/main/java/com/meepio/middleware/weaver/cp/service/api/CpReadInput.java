@@ -7,7 +7,7 @@ import com.meepio.middleware.weaver.cp.view.read.ConsistencyLevel;
  *
  * <p>{@code query} 使用轻量路径语法描述查询对象，由 {@code CpQueryParser} 解析：</p>
  * <pre>
- * service/{namespace}/{serviceName}[/{cluster}]  查询单服务 CP 投影（策略 + 持久实例）
+ * service/{namespace}/{serviceName}/{group}      查询单服务 CP 投影（策略 + 持久实例）
  * namespace/{namespace}                          查询命名空间配置
  * quota/{namespace}/{serviceName}                查询生效配额策略（&lt;serviceName&gt; 可为 *）
  * acl                                            查询全部 ACL 条目

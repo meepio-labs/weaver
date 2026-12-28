@@ -64,31 +64,31 @@ func compareVersion(ap1, cp1, ap2, cp2 uint64) int {
 	return 0
 }
 
-// validateServiceKey 校验服务键三要素非空，避免发出无法被服务端解析的订阅/拉取请求。
+// validateServiceKey 校验服务键三元组非空，避免发出无法被服务端解析的订阅/拉取请求。
 func validateServiceKey(key *weaverv1.ServiceKey) error {
 	if key == nil {
 		return fmt.Errorf("weaver: service key is required")
 	}
-	if key.GetNamespace() == "" || key.GetServiceName() == "" {
-		return fmt.Errorf("weaver: service key namespace/service_name must not be empty")
+	if key.GetNamespace() == "" || key.GetGroup() == "" || key.GetServiceName() == "" {
+		return fmt.Errorf("weaver: service key namespace/group/service_name must not be empty")
 	}
 	return nil
 }
 
-// sameServiceKey 比较两个服务键（namespace/serviceName/cluster 完全相等）。
+// sameServiceKey 比较两个服务键（namespace/group/serviceName 三字段完全相等）。
 func sameServiceKey(a, b *weaverv1.ServiceKey) bool {
 	if a == nil || b == nil {
 		return false
 	}
 	return a.GetNamespace() == b.GetNamespace() &&
-		a.GetServiceName() == b.GetServiceName() &&
-		a.GetCluster() == b.GetCluster()
+		a.GetGroup() == b.GetGroup() &&
+		a.GetServiceName() == b.GetServiceName()
 }
 
-// serviceKeyID 返回进程内订阅表使用的稳定服务键标识（与 Java SdkKeys 编码语义一致：ns/service/cluster）。
+// serviceKeyID 返回进程内订阅表使用的稳定服务键标识（与 Java SdkKeys 编码语义一致：ns/group/service）。
 func serviceKeyID(key *weaverv1.ServiceKey) string {
 	if key == nil {
 		return ""
 	}
-	return key.GetNamespace() + "/" + key.GetServiceName() + "/" + key.GetCluster()
+	return key.GetNamespace() + "/" + key.GetGroup() + "/" + key.GetServiceName()
 }

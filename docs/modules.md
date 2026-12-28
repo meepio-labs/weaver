@@ -40,7 +40,7 @@
 | `weaver-cp` | `weaver-cp/` | CP 链路聚合模块（pom）与总体说明 | [README](../weaver-cp/README.md) |
 | `weaver-cp-model` | `weaver-cp/weaver-cp-model/` | CP 领域模型：命令/载荷/持久实例/策略/ACL/配额/幂等记录/状态快照 | [README](../weaver-cp/weaver-cp-model/README.md) |
 | `weaver-cp-view` | `weaver-cp/weaver-cp-view/` | CP 投影缓存：不可变视图、读一致性策略、摘要与 Watch | [README](../weaver-cp/weaver-cp-view/README.md) |
-| `weaver-cp-raft` | `weaver-cp/weaver-cp-raft/` | CP Raft 节点：确定性状态机、幂等表与 GC、快照 v1/v2、文件日志存储 | [README](../weaver-cp/weaver-cp-raft/README.md) |
+| `weaver-cp-raft` | `weaver-cp/weaver-cp-raft/` | CP Raft 节点：确定性状态机、幂等表与 GC、快照 v4、文件日志存储 | [README](../weaver-cp/weaver-cp-raft/README.md) |
 | `weaver-cp-service` | `weaver-cp/weaver-cp-service/` | CP 控制面应用服务：写/读/统一服务目录与 `CpControlService` 门面 | [README](../weaver-cp/weaver-cp-service/README.md) |
 
 ## 5. 服务端模块

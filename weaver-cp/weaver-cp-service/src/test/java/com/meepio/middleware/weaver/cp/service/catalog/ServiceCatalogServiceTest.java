@@ -86,9 +86,9 @@ class ServiceCatalogServiceTest {
         } while (!token.isEmpty());
 
         assertThat(pages).isEqualTo(2);
-        assertThat(collected).containsExactly(ServiceRef.of("prod", "inventory"),
-                ServiceRef.of("prod", "order"), ServiceRef.of("prod", "pay"),
-                ServiceRef.of("stage", "order"));
+        assertThat(collected).containsExactly(ServiceRef.of("prod", "default", "inventory"),
+                ServiceRef.of("prod", "default", "order"), ServiceRef.of("prod", "default", "pay"),
+                ServiceRef.of("stage", "default", "order"));
     }
 
     @Test
@@ -105,7 +105,7 @@ class ServiceCatalogServiceTest {
         Map<ServiceRef, Long> refs = new HashMap<ServiceRef, Long>();
         for (int i = 0; i < 101; i++) {
             // 递增编号保证按字典序即插入序号排序（svc-000 ... svc-100）。
-            refs.put(ServiceRef.of("ns", String.format("svc-%03d", i)), (long) i);
+            refs.put(ServiceRef.of("ns", "default", String.format("svc-%03d", i)), (long) i);
         }
         ServiceCatalogService service = new ServiceCatalogService(manualSource(refs), new CpProjectionCache());
 
@@ -115,7 +115,7 @@ class ServiceCatalogServiceTest {
 
         ListServicesPage second = service.list(ListServicesQuery.of("", "", 0, first.nextPageToken()));
         assertThat(second.entries()).hasSize(1);
-        assertThat(second.entries().get(0).ref()).isEqualTo(ServiceRef.of("ns", "svc-100"));
+        assertThat(second.entries().get(0).ref()).isEqualTo(ServiceRef.of("ns", "default", "svc-100"));
         assertThat(second.hasMore()).isFalse();
     }
 
@@ -139,25 +139,25 @@ class ServiceCatalogServiceTest {
 
     private static void assertEntry(ServiceListEntry entry, String namespace, String serviceName,
                                     String cluster, long apRev, long cpRev) {
-        assertThat(entry.ref()).isEqualTo(ServiceRef.of(namespace, serviceName, cluster));
+        assertThat(entry.ref()).isEqualTo(ServiceRef.of(namespace, "default", serviceName));
         assertThat(entry.apRev()).isEqualTo(apRev);
         assertThat(entry.cpRev()).isEqualTo(cpRev);
     }
 
     /** 构造包含 prod/order 与 prod/inventory 两个 CP 服务投影的快照。 */
     private static CpStateSnapshot snapshotWithOrderAndInventory(long appliedIndex) {
-        CpServiceKey order = CpServiceKey.of("prod", "order", "");
-        CpServiceKey inventory = CpServiceKey.of("prod", "inventory", "");
+        CpServiceKey order = CpServiceKey.of("prod", "default", "order");
+        CpServiceKey inventory = CpServiceKey.of("prod", "default", "inventory");
         Map<CpInstanceKey, PersistentInstance> instances = new TreeMap<CpInstanceKey, PersistentInstance>();
         PersistentInstance orderInstance = PersistentInstance.of(
                 CpInstanceKey.of(order, "10.0.0.1", 8080),
                 PersistentInstanceSpec.of("order-1", true, 100, Collections.<String, String>emptyMap(),
-                        "grpc", "az1", "cn", "v1"),
+                        "grpc", "az1", "cn", "v1", "default"),
                 "rv-1", 1000L);
         PersistentInstance inventoryInstance = PersistentInstance.of(
                 CpInstanceKey.of(inventory, "10.0.0.2", 8080),
                 PersistentInstanceSpec.of("inv-1", true, 100, Collections.<String, String>emptyMap(),
-                        "grpc", "az1", "cn", "v1"),
+                        "grpc", "az1", "cn", "v1", "default"),
                 "rv-2", 1000L);
         instances.put(orderInstance.key(), orderInstance);
         instances.put(inventoryInstance.key(), inventoryInstance);
@@ -180,7 +180,7 @@ class ServiceCatalogServiceTest {
     }
 
     private static RevEntry rev(String namespace, String serviceName, long apRev) {
-        return new RevEntry(ServiceRef.of(namespace, serviceName), apRev);
+        return new RevEntry(ServiceRef.of(namespace, "default", serviceName), apRev);
     }
 
     /** 以 (ref, apRev) 配对序列构造简单数据源。 */

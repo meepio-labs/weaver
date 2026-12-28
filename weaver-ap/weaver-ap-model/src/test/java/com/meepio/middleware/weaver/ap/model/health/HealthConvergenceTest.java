@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class HealthConvergenceTest {
     /** 测试实例键。 */
-    private static final InstanceKey KEY = InstanceKey.of(ServiceKey.of("ns", "svc", "c"), "10.0.0.1", 8080);
+    private static final InstanceKey KEY = InstanceKey.of(ServiceKey.of("ns", "default", "svc"), "10.0.0.1", 8080);
 
     /** 无任何健康记录时回退到调用方给定默认状态。 */
     @Test
@@ -54,7 +54,7 @@ class HealthConvergenceTest {
     /** 按实例键过滤时只保留目标实例的记录，其他实例记录被排除。 */
     @Test
     void collectForInstanceFiltersOtherKeys() {
-        InstanceKey other = InstanceKey.of(ServiceKey.of("ns", "svc", "c"), "10.0.0.2", 8080);
+        InstanceKey other = InstanceKey.of(ServiceKey.of("ns", "default", "svc"), "10.0.0.2", 8080);
         HealthRecord mine = HealthRecord.of(KEY, "node-a", HealthStatus.HEALTHY,
                 Hlc.of(1000L, 0L, "node-a"), 1L, 1L);
         HealthRecord theirs = HealthRecord.of(other, "node-a", HealthStatus.UNHEALTHY,

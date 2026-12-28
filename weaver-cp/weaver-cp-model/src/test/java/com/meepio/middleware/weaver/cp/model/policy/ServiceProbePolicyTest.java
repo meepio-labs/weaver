@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class ServiceProbePolicyTest {
     /** 测试服务键。 */
-    private static final CpServiceKey SERVICE = CpServiceKey.of("prod", "orders", "");
+    private static final CpServiceKey SERVICE = CpServiceKey.of("prod", "default", "orders");
 
     /** 合法全字段构造：探测类型小写归一化、路径缺少前导斜杠自动补全。 */
     @Test

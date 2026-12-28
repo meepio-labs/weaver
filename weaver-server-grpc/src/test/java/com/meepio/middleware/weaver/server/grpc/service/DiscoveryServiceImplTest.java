@@ -104,6 +104,7 @@ class DiscoveryServiceImplTest {
                 .setServiceKey(ProtoConverter.toProto(SERVICE))
                 .setHost(host)
                 .setPort(port)
+                .setCluster("default")
                 .setProtocol("http")
                 .setZone("zone-a")
                 .setRegion("region-a")
@@ -399,6 +400,45 @@ class DiscoveryServiceImplTest {
         ServiceView view = ServiceView.parseFrom(joined.toByteArray());
         assertThat(view.getInstancesList()).hasSize(1);
         assertThat(view.getInstances(0).getKey().getPort()).isEqualTo(8080);
+    }
+
+    /** 验证：协议版本过高与非法服务键分别映射为 UNSUPPORTED_VERSION / INVALID_ARGUMENT。 */
+    @Test
+    void subscribeAndFetchFilterInstancesByCluster() throws Exception {
+        SessionInfo session = engine.openSession();
+        engine.register(session.sessionId(), InstanceRegistration.of(SERVICE, "10.0.0.1", 8080,
+                Collections.<String, String>emptyMap(), "http", "zone-a", "region-a", "1.0.0", "blue"));
+        engine.register(session.sessionId(), InstanceRegistration.of(SERVICE, "10.0.0.2", 8080,
+                Collections.<String, String>emptyMap(), "http", "zone-a", "region-a", "1.0.0", "green"));
+
+        RecordingObserver<ServiceSnapshotChunk> fetchOut = new RecordingObserver<ServiceSnapshotChunk>();
+        service.fetchServiceSnapshot(FetchServiceSnapshotRequest.newBuilder()
+                .setServiceKey(ProtoConverter.toProto(SERVICE))
+                .setProtocolVersion(1)
+                .setCluster("blue")
+                .build(), fetchOut);
+        assertThat(fetchOut.error).isNull();
+        ByteArrayOutputStream blueJoined = new ByteArrayOutputStream();
+        for (ServiceSnapshotChunk chunk : fetchOut.values) {
+            blueJoined.write(chunk.getPayload().toByteArray());
+        }
+        ServiceView blueView = ServiceView.parseFrom(blueJoined.toByteArray());
+        assertThat(blueView.getInstancesList()).hasSize(1);
+        assertThat(blueView.getInstances(0).getCluster()).isEqualTo("blue");
+
+        RecordingObserver<ServicePush> subscribeOut = new RecordingObserver<ServicePush>();
+        service.subscribe(SubscribeRequest.newBuilder()
+                .setServiceKey(ProtoConverter.toProto(SERVICE))
+                .setProtocolVersion(1)
+                .setClientId("cluster-filter-client")
+                .setPushMode(PushMode.SNAPSHOT_ONLY)
+                .setCluster("green")
+                .build(), subscribeOut);
+        assertThat(subscribeOut.error).isNull();
+        ServiceView greenView = reassemblePushSnapshot(subscribeOut.values,
+                latestSnapshotId(subscribeOut.values));
+        assertThat(greenView.getInstancesList()).hasSize(1);
+        assertThat(greenView.getInstances(0).getCluster()).isEqualTo("green");
     }
 
     /** 验证：协议版本过高与非法服务键分别映射为 UNSUPPORTED_VERSION / INVALID_ARGUMENT。 */

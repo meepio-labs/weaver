@@ -34,9 +34,10 @@ class SessionFrameHandlerPolicyTest {
     /** 构造指定服务/端口的 proto 注册条目。 */
     private static com.meepio.middleware.weaver.proto.InstanceRegistration protoRegistration(String host) {
         return com.meepio.middleware.weaver.proto.InstanceRegistration.newBuilder()
-                .setServiceKey(com.meepio.middleware.weaver.proto.ServiceKey.newBuilder()
-                        .setNamespace("ns").setServiceName("orders").setCluster("default"))
-                .setHost(host).setPort(8080).setProtocol("http").setZone("az").setRegion("bj").setVersion("1.0.0")
+                .setServiceKey(com.meepio.middleware.weaver.proto.ServiceKey.newBuilder().setGroup("default")
+                        .setNamespace("ns").setServiceName("orders"))
+                .setHost(host).setPort(8080).setCluster("default")
+                .setProtocol("http").setZone("az").setRegion("bj").setVersion("1.0.0")
                 .build();
     }
 
@@ -86,7 +87,7 @@ class SessionFrameHandlerPolicyTest {
         assertThat(third.getCode()).isEqualTo(com.meepio.middleware.weaver.proto.ErrorCode.QUOTA_EXCEEDED);
         assertThat(third.getMessage()).contains("maxInstances=2");
 
-        ServiceKey service = ServiceKey.of("ns", "orders", "default");
+        ServiceKey service = ServiceKey.of("ns", "default", "orders");
         assertThat(engine.captureInternalSnapshot(service).records().size()).isEqualTo(2);
     }
 }

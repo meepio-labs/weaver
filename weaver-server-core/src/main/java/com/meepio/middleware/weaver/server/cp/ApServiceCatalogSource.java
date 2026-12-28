@@ -16,8 +16,8 @@ import java.util.TreeSet;
  * <p>职责：把 AP 侧的 {@link ServiceKey} 与 per-service {@code apRev} 适配为 CP 服务目录
  * （{@code ListServices}）使用的 {@link ServiceRef} 视图，使服务目录能合并 AP 活跃服务与 CP 投影服务。</p>
  *
- * <p>口径对齐：AP {@code ServiceKey} 与 {@link ServiceRef} 都要求 cluster 非空且默认 {@code "default"}，
- * 两侧字段一一对应，无需额外归一化。</p>
+ * <p>口径对齐：AP {@code ServiceKey} 与 {@link ServiceRef} 均为三元组
+ * {@code (namespace, group, serviceName)}，两侧字段一一对应。</p>
  *
  * <p>线程安全：无可变状态；{@link ApEngine#serviceKeys()} 与 {@link ApEngine#apRev(ServiceKey)}
  * 均为线程安全读取。</p>
@@ -44,7 +44,7 @@ public final class ApServiceCatalogSource implements ServiceCatalogSource {
     public Set<ServiceRef> serviceRefs() {
         TreeSet<ServiceRef> refs = new TreeSet<ServiceRef>();
         for (ServiceKey key : engine.serviceKeys()) {
-            refs.add(ServiceRef.of(key.namespace(), key.serviceName(), key.cluster()));
+            refs.add(ServiceRef.of(key.namespace(), key.group(), key.serviceName()));
         }
         return Collections.unmodifiableSet(refs);
     }
@@ -58,6 +58,6 @@ public final class ApServiceCatalogSource implements ServiceCatalogSource {
     @Override
     public long apRev(ServiceRef ref) {
         Objects.requireNonNull(ref, "ref");
-        return engine.apRev(ServiceKey.of(ref.namespace(), ref.serviceName(), ref.cluster()));
+        return engine.apRev(ServiceKey.of(ref.namespace(), ref.group(), ref.serviceName()));
     }
 }

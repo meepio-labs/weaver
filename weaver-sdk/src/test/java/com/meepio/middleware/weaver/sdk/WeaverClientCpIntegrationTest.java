@@ -44,8 +44,8 @@ class WeaverClientCpIntegrationTest {
     /** 异步等待上限（秒）。 */
     private static final long AWAIT_SECONDS = 10L;
     /** 测试服务键：default/orders/default。 */
-    private static final ServiceKey ORDERS = ServiceKey.newBuilder()
-            .setNamespace("default").setServiceName("orders").setCluster("default").build();
+    private static final ServiceKey ORDERS = ServiceKey.newBuilder().setGroup("default")
+            .setNamespace("default").setServiceName("orders").build();
 
     /** 临时目录：承载 CP Raft 数据。 */
     @TempDir
@@ -120,7 +120,7 @@ class WeaverClientCpIntegrationTest {
                 .serviceKey(ORDERS)
                 .host("10.0.0.7")
                 .port(8080)
-                .instanceId("orders-inst-1")
+                .instanceId("orders-inst-1").cluster("default")
                 .enabled(true)
                 .weight(100)
                 .protocol("native")
@@ -205,7 +205,7 @@ class WeaverClientCpIntegrationTest {
                     .serviceKey(ORDERS)
                     .host("10.0.0.8")
                     .port(8081)
-                    .instanceId("orders-inst-2")
+                    .instanceId("orders-inst-2").cluster("default")
                     .build();
             assertThatThrownBy(() -> apClient.putPersistentInstance(registration))
                     .isInstanceOf(RegistryException.class)

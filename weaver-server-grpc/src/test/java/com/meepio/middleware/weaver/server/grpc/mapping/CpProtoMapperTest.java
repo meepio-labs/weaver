@@ -78,13 +78,13 @@ class CpProtoMapperTest {
                 .hasMessageContaining("page_size");
     }
 
-    /** 验证服务引用转 proto 服务键时字段顺序与归一化后的 cluster 一致。 */
+    /** 验证服务引用转 proto 服务键时三元组字段完整。 */
     @Test
     void serviceRefMapsToProtoServiceKey() {
-        ServiceRef ref = ServiceRef.of("prod", "orders", "");
+        ServiceRef ref = ServiceRef.of("prod", "default", "orders");
         com.meepio.middleware.weaver.proto.ServiceKey key = CpProtoMapper.toProto(ref);
         assertThat(key.getNamespace()).isEqualTo("prod");
+        assertThat(key.getGroup()).isEqualTo("default");
         assertThat(key.getServiceName()).isEqualTo("orders");
-        assertThat(key.getCluster()).isEqualTo("default");
     }
 }

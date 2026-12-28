@@ -15,6 +15,9 @@ import java.util.TreeMap;
  * 保证稳定性与序列化一致性。</p>
  */
 public final class PersistentInstanceSpec {
+    /** 默认集群名：调用方未显式指定时使用的约定值（需显式传入，不做静默填充）。 */
+    public static final String DEFAULT_CLUSTER = "default";
+
     /** 实例稳定标识，非空。 */
     private final String instanceId;
     /** 是否启用；禁用实例仍保留在 CP 中但不参与业务路由。 */
@@ -31,9 +34,11 @@ public final class PersistentInstanceSpec {
     private final String region;
     /** 实例版本，空值归一化为空串。 */
     private final String version;
+    /** 实例所属集群，必填非空（实例属性，不参与服务键）。 */
+    private final String cluster;
 
     private PersistentInstanceSpec(String instanceId, boolean enabled, int weight, Map<String, String> metadata,
-                                   String protocol, String zone, String region, String version) {
+                                   String protocol, String zone, String region, String version, String cluster) {
         this.instanceId = Objects.requireNonNull(instanceId, "instanceId");
         if (instanceId.isEmpty()) {
             throw new IllegalArgumentException("instanceId must not be empty");
@@ -48,6 +53,10 @@ public final class PersistentInstanceSpec {
         this.zone = nullToEmpty(zone);
         this.region = nullToEmpty(region);
         this.version = nullToEmpty(version);
+        if (cluster == null || cluster.isEmpty()) {
+            throw new IllegalArgumentException("cluster must not be empty");
+        }
+        this.cluster = cluster;
     }
 
     /**
@@ -61,12 +70,14 @@ public final class PersistentInstanceSpec {
      * @param zone       可用区，可为 null
      * @param region     地域，可为 null
      * @param version    版本，可为 null
+     * @param cluster    实例所属集群，必填非空（默认集群也需显式传 {@code "default"}）
      * @return 不可变属性对象
      */
     public static PersistentInstanceSpec of(String instanceId, boolean enabled, int weight,
                                             Map<String, String> metadata, String protocol, String zone,
-                                            String region, String version) {
-        return new PersistentInstanceSpec(instanceId, enabled, weight, metadata, protocol, zone, region, version);
+                                            String region, String version, String cluster) {
+        return new PersistentInstanceSpec(instanceId, enabled, weight, metadata, protocol, zone, region, version,
+                cluster);
     }
 
     /** @return 实例稳定标识 */
@@ -109,6 +120,11 @@ public final class PersistentInstanceSpec {
         return version;
     }
 
+    /** @return 实例所属集群 */
+    public String cluster() {
+        return cluster;
+    }
+
     /** 基于全部业务字段判断相等（用于幂等/无变化判断）。 */
     @Override
     public boolean equals(Object o) {
@@ -121,13 +137,13 @@ public final class PersistentInstanceSpec {
         PersistentInstanceSpec that = (PersistentInstanceSpec) o;
         return enabled == that.enabled && weight == that.weight && instanceId.equals(that.instanceId)
                 && metadata.equals(that.metadata) && protocol.equals(that.protocol) && zone.equals(that.zone)
-                && region.equals(that.region) && version.equals(that.version);
+                && region.equals(that.region) && version.equals(that.version) && cluster.equals(that.cluster);
     }
 
     /** 与 {@link #equals(Object)} 一致的哈希码。 */
     @Override
     public int hashCode() {
-        return Objects.hash(instanceId, enabled, weight, metadata, protocol, zone, region, version);
+        return Objects.hash(instanceId, enabled, weight, metadata, protocol, zone, region, version, cluster);
     }
 
     /** 拷贝并按 key 排序后包装为不可变 Map，屏蔽外部修改并稳定序列化顺序。 */

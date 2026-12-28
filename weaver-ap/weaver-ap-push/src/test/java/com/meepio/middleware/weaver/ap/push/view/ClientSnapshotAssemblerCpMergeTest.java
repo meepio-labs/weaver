@@ -37,7 +37,7 @@ class ClientSnapshotAssemblerCpMergeTest {
     /** AP 侧测试服务键（namespace=default, cluster=default）。 */
     private final ServiceKey apService = InstanceFixtures.service("orders");
     /** 对应的 CP 服务键（默认集群用空 cluster 表示）。 */
-    private final CpServiceKey cpService = CpServiceKey.of("default", "orders", "");
+    private final CpServiceKey cpService = CpServiceKey.of("default", "default", "orders");
 
     /** 构造指定端点的 CP 持久实例。 */
     private static PersistentInstance cpInstance(CpServiceKey serviceKey, String host, int port,
@@ -46,7 +46,7 @@ class ClientSnapshotAssemblerCpMergeTest {
                                                 String region, String version) {
         CpInstanceKey key = CpInstanceKey.of(serviceKey, host, port);
         PersistentInstanceSpec spec = PersistentInstanceSpec.of(instanceId, enabled, weight, metadata,
-                protocol, zone, region, version);
+                protocol, zone, region, version, "default");
         return PersistentInstance.of(key, spec, "rv-1", 100L);
     }
 
@@ -75,7 +75,7 @@ class ClientSnapshotAssemblerCpMergeTest {
         cpMeta.put("cpOnly", "yes");
         PersistentInstance cp = cpInstance(cpService, "10.0.0.1", 8080, "cp-inst-1", true, 200, cpMeta,
                 "grpc", "zone-b", "region-b", "2.0.0");
-        CpServiceKey policyKey = CpServiceKey.of("default", "orders", "");
+        CpServiceKey policyKey = CpServiceKey.of("default", "default", "orders");
         ServicePolicy policy = ServicePolicy.of(policyKey, 50, Collections.singletonMap("tier", "gold"), 100L);
         CpServiceProjection projection = CpServiceProjection.of(policyKey, 7L,
                 Collections.singletonMap(cp.key(), cp), policy, null, null);
@@ -106,7 +106,7 @@ class ClientSnapshotAssemblerCpMergeTest {
     /** 仅存在于 CP 投影的持久实例也要输出，ephemeralAlive=false，权重回落服务默认权重。 */
     @Test
     void outputsPersistentOnlyInstanceAndFallsBackToPolicyWeight() {
-        CpServiceKey policyKey = CpServiceKey.of("default", "orders", "");
+        CpServiceKey policyKey = CpServiceKey.of("default", "default", "orders");
         ServicePolicy policy = ServicePolicy.of(policyKey, 80, Collections.<String, String>emptyMap(), 100L);
         PersistentInstance cpOnly = cpInstance(cpService, "10.0.0.9", 9090, "cp-only", true, 0,
                 Collections.<String, String>emptyMap(), "http", "zone-a", "region-a", "1.0.0");
@@ -165,7 +165,7 @@ class ClientSnapshotAssemblerCpMergeTest {
     /** 服务策略标签/默认权重变化会改变 viewDigest，供客户端校验一致性。 */
     @Test
     void digestIsSensitiveToServicePolicy() {
-        CpServiceKey policyKey = CpServiceKey.of("default", "orders", "");
+        CpServiceKey policyKey = CpServiceKey.of("default", "default", "orders");
         CpServiceProjection base = CpServiceProjection.of(policyKey, 1L, null,
                 ServicePolicy.of(policyKey, 10, Collections.singletonMap("tier", "silver"), 1L), null, null);
         CpServiceProjection changed = CpServiceProjection.of(policyKey, 1L, null,

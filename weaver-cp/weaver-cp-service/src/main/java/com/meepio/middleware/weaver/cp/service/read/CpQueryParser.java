@@ -8,13 +8,11 @@ import com.meepio.middleware.weaver.common.error.RegistryException;
  *
  * <p>语法（严格匹配，不做 trim/大小写归一化）：</p>
  * <pre>
- * service/{namespace}/{serviceName}            单服务 CP 投影（CP 默认 cluster = 空串）
- * service/{namespace}/{serviceName}/{cluster}  指定 cluster 的单服务 CP 投影
- * namespace/{namespace}                        命名空间配置
- * quota/{namespace}/{serviceName}              生效配额（serviceName 可为 *）
- * acl                                          全部 ACL 条目
- * probe/{namespace}/{serviceName}              服务级探测策略（CP 默认 cluster = 空串）
- * probe/{namespace}/{serviceName}/{cluster}    指定 cluster 的服务级探测策略
+ * service/{namespace}/{serviceName}/{group}                   单服务 CP 投影（group 必填）
+ * namespace/{namespace}                                       命名空间配置
+ * quota/{namespace}/{serviceName}                             生效配额（serviceName 可为 *）
+ * acl                                                         全部 ACL 条目
+ * probe/{namespace}/{serviceName}/{group}                     服务级探测策略（group 必填）
  * </pre>
  *
  * <p>任何空段、段数不符或未知前缀都抛 {@code INVALID_ARGUMENT}，不尝试猜测调用方意图。</p>
@@ -63,20 +61,16 @@ public final class CpQueryParser {
             return CpQuery.quota(segments[1], segments[2]);
         }
         if ("service".equals(head)) {
-            if (segments.length != 3 && segments.length != 4) {
+            if (segments.length != 4) {
                 throw invalid(query);
             }
-            // 未指定 cluster 时服务默认使用 CP 默认 cluster（空串），而不是 AP 的 "default"。
-            String cluster = segments.length == 4 ? segments[3] : "";
-            return CpQuery.service(segments[1], segments[2], cluster);
+            return CpQuery.service(segments[1], segments[2], segments[3]);
         }
         if ("probe".equals(head)) {
-            if (segments.length != 3 && segments.length != 4) {
+            if (segments.length != 4) {
                 throw invalid(query);
             }
-            // 与 service 查询保持相同 cluster 口径：未显式指定时使用 CP 默认空 cluster。
-            String cluster = segments.length == 4 ? segments[3] : "";
-            return CpQuery.probe(segments[1], segments[2], cluster);
+            return CpQuery.probe(segments[1], segments[2], segments[3]);
         }
         throw invalid(query);
     }

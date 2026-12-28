@@ -60,7 +60,7 @@ class DemoSupportTest {
         ServiceKey key = DemoSupport.serviceKey("prod", "orders", "gray");
         assertThat(key.getNamespace()).isEqualTo("prod");
         assertThat(key.getServiceName()).isEqualTo("orders");
-        assertThat(key.getCluster()).isEqualTo("gray");
+        assertThat(key.getGroup()).isEqualTo("gray");
         assertThat(DemoSupport.instanceKey(key, "10.0.0.1", 8080).getPort()).isEqualTo(8080);
         assertThatThrownBy(() -> DemoSupport.serviceKey(" ", "orders", "gray"))
                 .isInstanceOf(IllegalArgumentException.class);

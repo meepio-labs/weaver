@@ -80,10 +80,11 @@ final class AdminSyncHandlers {
         ObjectNode serviceNode = views.requiredObject(body, "service");
         String namespace = views.requiredText(serviceNode, "namespace", AdminHttpSupport.MAX_NAME_LENGTH);
         String serviceName = views.requiredText(serviceNode, "serviceName", AdminHttpSupport.MAX_NAME_LENGTH);
-        String cluster = views.requiredText(serviceNode, "cluster", AdminHttpSupport.MAX_NAME_LENGTH);
+        // group 必填：必须显式指定逻辑分组（默认分组也需传 default）。
+        String group = views.requiredText(serviceNode, "group", AdminHttpSupport.MAX_NAME_LENGTH);
         String reason = views.requiredText(body, "reason", AdminHttpSupport.MAX_REASON_LENGTH);
         boolean confirm = views.optionalBoolean(body, "confirm", false);
-        ServiceId service = ServiceId.of(namespace, serviceName, cluster);
+        ServiceId service = ServiceId.of(namespace, group, serviceName);
         audit.reason = reason;
         audit.confirm = confirm;
         audit.target = service.path();

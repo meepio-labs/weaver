@@ -6,7 +6,7 @@
 
 ## 1. 坐标与兼容基线
 
-- Maven 坐标：`com.meepio.middleware:weaver:0.2.0`（聚合父 POM）
+- Maven 坐标：`com.meepio.middleware:weaver:0.3.0`（聚合父 POM）
 - 基础包名：`com.meepio.middleware.weaver`（**包名禁止包含 `jd`**）
 - 编译基线：核心、`weaver-sdk`、`weaver-sdk-spring`、`weaver-sdk-spring-boot-starter` 均为 `maven.compiler.release=8`，运行支持 **JDK 1.8 及以上**；`weaver-sdk-spring-boot3-starter` 为独立制品、`maven.compiler.release=17`，要求 **JDK 17 及以上**
 - 关键依赖：protobuf-java 3.24.4、gRPC 1.58.0（proto 生成、服务实现与错误映射）、JUnit 5.8.2 / AssertJ 3.22.0（测试）；Spring 适配编译基线 Spring Framework 5.3.31（普通 Spring 同时兼容 6.x 运行时），Boot 2 starter 基于 Boot 2.7.18，Boot 3 starter 基于 Boot 3.5.16（模块级将 slf4j 覆盖为 2.0.18），JRaft 尚未引入
@@ -67,7 +67,7 @@
 > 说明：下方 `-cp` 示例仅示意主类与 `weaver-server` 制品位置；拆分后运行时装配位于 `weaver-server-core`，完整运行还需包含其全部传递依赖（gRPC、JRaft 等）。本地联调可直接执行 `bash weaver-demo/bin/run-server.sh`（脚本会通过 Maven 生成包含 `weaver-server-core` 与全部依赖的完整 classpath），或自行执行 `mvn -o -q -pl weaver-server -am -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/runtime-cp.txt` 后按 `weaver-server/target/classes:$(cat weaver-server/target/runtime-cp.txt)` 组装 classpath。
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.2.0.jar \
+java -cp weaver-server/target/weaver-server-0.3.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --port 9090 --epoch 1735000000000
 ```
@@ -75,7 +75,7 @@ java -cp weaver-server/target/weaver-server-0.2.0.jar \
 集群启动示例（每个节点提供其他节点的种子，`--advertise-host` 使用集群内可达地址）：
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.2.0.jar \
+java -cp weaver-server/target/weaver-server-0.3.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --advertise-host 10.0.0.1 --port 9090 \
   --epoch 1735000000000 --up-epoch 1 \
@@ -85,7 +85,7 @@ java -cp weaver-server/target/weaver-server-0.2.0.jar \
 启用 CP 控制面的示例（单节点联调；生产为 3/5 成员组，每个成员配置全部 `--cp-peer`）：
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.2.0.jar \
+java -cp weaver-server/target/weaver-server-0.3.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --port 9090 --epoch 1735000000000 \
   --cp true --cp-data-dir /var/lib/weaver/cp-raft --cp-group-id weaver-cp \
@@ -95,7 +95,7 @@ java -cp weaver-server/target/weaver-server-0.2.0.jar \
 启用管理 HTTP 后端（管理 API）的示例（令牌规格 `principalId:role:token`，可配置多个）：
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.2.0.jar \
+java -cp weaver-server/target/weaver-server-0.3.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --port 9090 --epoch 1735000000000 \
   --admin-http true --admin-host 127.0.0.1 --admin-port 9091 \
@@ -106,7 +106,7 @@ java -cp weaver-server/target/weaver-server-0.2.0.jar \
 生产启动示例（开启节点数据目录 epoch 持久化；可选 CP 与管理面）：
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.2.0.jar \
+java -cp weaver-server/target/weaver-server-0.3.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --port 9090 --epoch 1735000000000 \
   --data-dir /var/lib/weaver/node-a \
@@ -138,7 +138,7 @@ weaver.registry.probeTimeoutMs=1000
 ```
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.2.0.jar \
+java -cp weaver-server/target/weaver-server-0.3.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --config /etc/weaver/weaver.properties --port 19090
 ```
@@ -171,17 +171,17 @@ java -cp weaver-server/target/weaver-server-0.2.0.jar \
 
 ### 2.6 主动健康探测：CP 服务级策略与 gRPC 健康协议探测
 
-- **策略归属**：服务级探测策略（`ServiceProbePolicy`）是 CP 配置，通过 `PUT_PROBE_POLICY` 写入 Raft 日志并随快照持久化（快照格式 v2 末尾追加 `probePolicies`，兼容解码 v1 快照）；探测结果仍只写 AP 健康 overlay，**不写 CP、不进 Raft**；
+- **策略归属**：服务级探测策略（`ServiceProbePolicy`）是 CP 配置，通过 `PUT_PROBE_POLICY` 写入 Raft 日志并随快照持久化（当前快照格式 v4，服务键为三元组 + 实例级 cluster，不做旧版兼容）；探测结果仍只写 AP 健康 overlay，**不写 CP、不进 Raft**；
 - **CP 写字段（管理 HTTP `POST /cp/write` 的 `payload`）**：
-  - 必填：`namespace`、`serviceName`；可选：`cluster`（默认空串）、`enabled`（默认 `true`）；
+  - 必填：`namespace`、`serviceName`、`group`（逻辑分组/别名，默认分组也需显式传 `default`）；可选：`enabled`（默认 `true`）；
   - 探测参数：`probeType`（`tcp`/`http`/`https`/`grpc`，默认 `tcp`）、`path`（HTTP(S) 路径，默认 `/`，缺少前导 `/` 自动补全）、`port`（覆盖探测端口，`0` 表示使用实例注册端口，默认 `0`）、`grpcService`（gRPC 健康检查服务名，默认空串表示检查整体健康）、`intervalMs`（默认 `5000`）、`timeoutMs`（默认 `1000`）、`failureThreshold`（默认 `3`）、`successThreshold`（默认 `2`）；
   - 权限与约束：`PUT_PROBE_POLICY` 在 CP 状态机按 `ADMIN` 动作执行 ACL 校验；命名空间禁用时拒绝写入（`PERMISSION_DENIED`）；属于普通运维操作，管理 HTTP 中 `OPERATOR` 无需二次确认即可执行；
   - 不进入客户端服务投影：探测策略写入不推进任何服务 `cpRev`、不触发客户端推送，仅 `CpViewState.probePolicies()` 对节点内部探测调度器可见；
-- **CP 读查询**：管理 HTTP `GET /cp/read?query=probe/{namespace}/{serviceName}`（可选 `/{cluster}`，默认空 cluster）返回该服务探测策略的确定性二进制载荷；未配置时返回 `found=false`；
+- **CP 读查询**：管理 HTTP `GET /cp/read?query=probe/{namespace}/{serviceName}/{group}` 返回该服务探测策略的确定性二进制载荷；未配置时返回 `found=false`；
 - **运行时生效规则（`ProbeScheduler`）**：
   - 全局 `probe.enabled` 仍是探测子系统总开关（默认关闭）；全局开启后按服务解析 CP 策略；
   - 服务配置了 `enabled=false`：该服务全部目标跳过探测，健康状态保持最后已知值；
-  - 服务配置了 `enabled=true`：策略中的探测类型、路径、覆盖端口、gRPC 服务名、间隔、超时、成功/失败阈值覆盖实例元数据与全局默认值（AP 默认 cluster `default` 会自动回退匹配 CP 空 cluster 策略）；
+  - 服务配置了 `enabled=true`：策略中的探测类型、路径、覆盖端口、gRPC 服务名、间隔、超时、成功/失败阈值覆盖实例元数据与全局默认值；
   - 未配置服务级策略：沿用全局探测参数与实例元数据 `probe.type`/`probe.path`/`probe.port`/`probe.grpcService`（保持与基础版兼容）；
   - 全局扫描周期 `probeScanIntervalMs`、单节点并发上限 `probeConcurrency`、指数退避上限 `probeBackoffMaxMs`、抖动 `probeJitterPercent` 仍由全局配置控制；
 - **gRPC 健康协议探测**：`probeType=grpc`（或元数据 `probe.type=grpc`）调用标准 `grpc.health.v1.Health/Check`；仅响应状态 `SERVING(1)` 视为健康，`NOT_SERVING`/`SERVICE_UNKNOWN`/`UNKNOWN`/超时/连接异常均视为失败；明文 HTTP/2，拨号端口取覆盖端口（未覆盖取实例注册端口），请求内 `service` 字段取 `grpcService`（空串表示整体健康）；实现不依赖 `grpc-services` 额外制品，避免离线依赖与版本对齐风险。
@@ -279,7 +279,7 @@ SdkOptions options = SdkOptions.builder()
 WeaverClient client = new WeaverClient(options);
 
 ServiceKey orders = ServiceKey.newBuilder()
-        .setNamespace("default").setServiceName("orders").setCluster("default").build();
+        .setNamespace("default").setGroup("default").setServiceName("orders").build();
 
 // 允许在 start 之前订阅，会话建立并收到首帧基线后开始回调。
 SubscriptionHandle handle = client.subscribe(orders, snapshot -> {
@@ -293,7 +293,7 @@ client.start();
 
 InstanceRegistration self = InstanceRegistration.newBuilder()
         .setServiceKey(orders)
-        .setHost("10.0.0.1").setPort(8080).setProtocol("http")
+        .setHost("10.0.0.1").setPort(8080).setCluster("default").setProtocol("http")
         .build();
 List<InstanceAck> acks = client.register(Collections.singletonList(self));
 
@@ -320,7 +320,7 @@ client.close();
 <dependency>
     <groupId>com.meepio.middleware</groupId>
     <artifactId>weaver-sdk-spring</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
 </dependency>
 ```
 
@@ -388,7 +388,7 @@ discovery.instances[0].metadata.env=prod
 <dependency>
     <groupId>com.meepio.middleware</groupId>
     <artifactId>weaver-sdk-spring-boot-starter</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
 </dependency>
 ```
 
@@ -397,7 +397,7 @@ discovery.instances[0].metadata.env=prod
 <dependency>
     <groupId>com.meepio.middleware</groupId>
     <artifactId>weaver-sdk-spring-boot3-starter</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
 </dependency>
 ```
 
@@ -457,7 +457,7 @@ discovery:
 | `max-cache-bytes` / `max-services` / `cache-ttl` | `64MB` / `256` / `24h` | 磁盘缓存容量与淘汰参数 |
 | `allow-stale-on-startup` | `false` | 是否允许冷启动加载 stale 磁盘视图；为 `true` 时必须配置 `local-snapshot-dir` |
 | `auto-register` | `false` | 启动后是否自动注册 `instances` |
-| `instances[]` | 空 | 自动注册实例声明（`namespace`/`cluster`/`service-name`/`host`/`port`/`protocol`/`zone`/`region`/`version`/`metadata`） |
+| `instances[]` | 空 | 自动注册实例声明（`namespace`/`group`/`service-name`/`host`/`port`/`cluster`（实例属性）/`protocol`/`zone`/`region`/`version`/`metadata`） |
 
 装配行为：
 
@@ -483,9 +483,9 @@ ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 defer cancel()
 _ = client.WaitReady(ctx)
 
-key := &weaverv1.ServiceKey{Namespace: "default", ServiceName: "orders", Cluster: "default"}
+key := &weaverv1.ServiceKey{Namespace: "default", Group: "default", ServiceName: "orders"}
 acks, _ := client.Register(ctx, []*weaverv1.InstanceRegistration{{
-    ServiceKey: key, Host: "10.0.0.1", Port: 8080,
+    ServiceKey: key, Host: "10.0.0.1", Port: 8080, Cluster: "default",
     Metadata: map[string]string{"language": "go"},
 }})
 sub, _ := client.Subscribe(context.Background(), key)
@@ -722,19 +722,19 @@ MASS_CHURN 合并窗口、快照降级拉取单独统计，不共用正常推送
 
 | 方法与路径（前缀 `/weaver/admin/v1`） | 最低角色 | 说明 |
 |---|---|---|
-| `GET /services` | VIEWER | 服务目录分页；查询参数 `namespace`、`prefix`、`page`、`pageSize`；合并 AP 与 CP 服务（CP 空 cluster 归一并展示为 `default`），稳定按 `namespace → serviceName → cluster` 排序 |
-| `GET /services/{namespace}/{serviceName}/{cluster}` | VIEWER | 服务摘要：`apRev`、`cpRev`、合并实例数、健康/不健康/未知计数、AP 墓碑数、来源节点数 |
-| `GET /services/{namespace}/{serviceName}/{cluster}/instances` | VIEWER | 实例分页；`view` 默认 `merged`（等价 `CLIENT_MERGED`），`view=internal`/`debug` 进入内部调试视图；`includeTombstones=true` 仅允许内部调试视图 |
-| `GET /services/{namespace}/{serviceName}/{cluster}/instances/{host}/{port}` | VIEWER | 单实例视图；合并视图可见仅 CP 存在的持久实例，内部调试视图只查 AP 账本且可返回墓碑 |
+| `GET /services` | VIEWER | 服务目录分页；查询参数 `namespace`、`group`（可选过滤）、`prefix`、`page`、`pageSize`；合并 AP 与 CP 服务（按三元组 `namespace/group/serviceName` 对齐），稳定按 `namespace → group → serviceName` 排序 |
+| `GET /services/{namespace}/{serviceName}` | VIEWER | 服务摘要（必填 `?group=` 指定逻辑分组）：`apRev`、`cpRev`、合并实例数、健康/不健康/未知计数、AP 墓碑数、来源节点数 |
+| `GET /services/{namespace}/{serviceName}/instances` | VIEWER | 实例分页（必填 `?group=`；可选 `?cluster=` 按实例集群过滤）；`view` 默认 `merged`（等价 `CLIENT_MERGED`），`view=internal`/`debug` 进入内部调试视图；`includeTombstones=true` 仅允许内部调试视图 |
+| `GET /services/{namespace}/{serviceName}/instances/{host}/{port}` | VIEWER | 单实例视图（必填 `?group=`）；合并视图可见仅 CP 存在的持久实例，内部调试视图只查 AP 账本且可返回墓碑 |
 | `GET /sessions`、`GET /sessions/{sessionId}` | VIEWER | 会话列表分页/单会话详情；按 `sessionId` 排序；永不返回 `resumeToken` |
 | `GET /push/status` | VIEWER | 订阅连接数、被订阅服务数、待推送服务数、会话总数 |
 | `GET /cluster/overview`、`GET /cluster/members` | VIEWER | 单节点/集群概览与成员列表（含本节点，按 `nodeId` 排序）；未启用 CP 时 `raft` 为 `null`；SWIM 成员含 `ALIVE/SUSPECT/DEAD`、`upEpoch`、`incarnation`、`apEpoch` |
-| `GET /sync/status`、`GET /sync/status/{sourceNodeId}/{namespace}/{serviceName}/{cluster}` | VIEWER | per-source 同步状态分页/单条查询：anchor 水位（`epoch/appliedSeq/prunedThroughSeq`）+ 协调器状态机（`syncState/bufferedEvents/retries/lastError`）；包含每个 AP 服务的本地 anchor 流（默认 `LIVE`） |
+| `GET /sync/status`、`GET /sync/status/{sourceNodeId}/{namespace}/{serviceName}` | VIEWER | per-source 同步状态分页/单条查询（单条必填 `?group=`）：anchor 水位（`epoch/appliedSeq/prunedThroughSeq`）+ 协调器状态机（`syncState/bufferedEvents/retries/lastError`）；包含每个 AP 服务的本地 anchor 流（默认 `LIVE`） |
 | `GET /metrics` | VIEWER | 节点级共享 `MetricsRegistry` 只读快照（按名称排序，含 `name/value/type`）：覆盖 CP、探测、AP、推送、SWIM、同步指标；读取前按需刷新 Gauge；未注册指标不出现，不创建/伪造指标 |
 | `GET /metrics/prometheus` | VIEWER | Prometheus 文本曝光格式（`text/plain; version=0.0.4`），输出 `# HELP/# TYPE/<name> <value>`；指标名按 Prometheus 规则清洗；未启用指标端口时返回 `501 UNSUPPORTED` |
 | `GET /healthz`、`GET /readyz` | 免鉴权 | 运维探针：`healthz` 始终反映进程存活；`readyz` 聚合已启用的 gRPC/CP/集群/探测组件状态，全部就绪返回 200，否则 503 `UNAVAILABLE`（附 `checks` 明细）；不落审计、不占读限流额度 |
 | `GET /audit` | VIEWER | 最近审计记录按时间倒序查询，`limit` 受单页上限约束 |
-| `GET /cp/read` | VIEWER | 通过 CP 控制面执行查询（`query` 必填，支持 `service/...`、`namespace/...`、`quota/...`、`acl`、`probe/...`；`consistency` 可选）；未启用 CP 返回 `501 UNSUPPORTED` |
+| `GET /cp/read` | VIEWER | 通过 CP 控制面执行查询（`query` 必填，支持 `service/{ns}/{svc}/{group}`、`namespace/...`、`quota/...`、`acl`、`probe/{ns}/{svc}/{group}`；`consistency` 可选）；未启用 CP 返回 `501 UNSUPPORTED` |
 | `POST /cp/write` | OPERATOR | 通过 CP 写路径执行操作（支持命名空间、持久实例、服务策略、ACL、配额、探测策略 `PUT_PROBE_POLICY`；幂等键、声明摘要与已认证主体保留；ACL/配额/命名空间为 ADMIN + `confirm=true` 高危操作）；未启用 CP 返回 `501 UNSUPPORTED` |
 | `POST /sync/digest-check` | OPERATOR | 异步投递摘要校验任务（仅 nodeId 字典序较小方发起，`affectedPeers` 为实际受影响对端数）；未启用集群返回 `501 UNSUPPORTED` |
 | `POST /sync/snapshot-sync` | OPERATOR | 异步登记整源快照对齐请求（`affectedPeers` 为成功登记的对端数）；未启用集群返回 `501 UNSUPPORTED` |

@@ -30,16 +30,16 @@ class DataPlanePolicyGuardTest {
     /** 测试命名空间。 */
     private static final String NS = "ns";
     /** 测试服务。 */
-    private static final ServiceKey ORDERS = ServiceKey.of(NS, "orders", "default");
+    private static final ServiceKey ORDERS = ServiceKey.of(NS, "default", "orders");
     /** 另一测试服务。 */
-    private static final ServiceKey PAYMENTS = ServiceKey.of(NS, "payments", "default");
+    private static final ServiceKey PAYMENTS = ServiceKey.of(NS, "default", "payments");
 
     private final ManualClock clock = new ManualClock(1_000_000L);
     private final ApEngine engine = new ApEngine("node-a", 1L, RegistryConfig.defaults(), clock, null);
 
     private static InstanceRegistration registration(ServiceKey service, String host) {
         return InstanceRegistration.of(service, host, 8080, Collections.<String, String>emptyMap(),
-                "http", "az", "bj", "1.0.0");
+                "http", "az", "bj", "1.0.0", "default");
     }
 
     private static CpViewState state(Map<String, NamespaceConfig> namespaces,

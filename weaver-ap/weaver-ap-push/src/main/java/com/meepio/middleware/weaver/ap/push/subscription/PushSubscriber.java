@@ -23,6 +23,15 @@ public interface PushSubscriber {
     ServiceKey serviceKey();
 
     /**
+     * 返回该订阅连接的集群过滤条件；空串表示不按 cluster 过滤（接收全部集群实例）。
+     *
+     * @return 集群过滤条件，非 null
+     */
+    default String clusterFilter() {
+        return "";
+    }
+
+    /**
      * 接收一份最新的客户端可见完整服务快照；实现必须非阻塞且幂等。
      *
      * @param snapshot 当前服务视图快照（不可变，可安全跨线程共享）

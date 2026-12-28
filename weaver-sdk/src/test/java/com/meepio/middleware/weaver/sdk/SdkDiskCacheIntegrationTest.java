@@ -36,8 +36,8 @@ class SdkDiskCacheIntegrationTest {
     /** 单次异步等待上限（秒）。 */
     private static final long AWAIT_SECONDS = 5L;
     /** 测试服务键：default/orders/default。 */
-    private static final ServiceKey ORDERS = ServiceKey.newBuilder()
-            .setNamespace("default").setServiceName("orders").setCluster("default").build();
+    private static final ServiceKey ORDERS = ServiceKey.newBuilder().setGroup("default")
+            .setNamespace("default").setServiceName("orders").build();
 
     /** 当前 in-process 服务端名称。 */
     private String serverName;
@@ -211,6 +211,7 @@ class SdkDiskCacheIntegrationTest {
                 .setServiceKey(ORDERS)
                 .setHost(host)
                 .setPort(port)
+                .setCluster("default")
                 .setProtocol("http")
                 .setZone("zone-a")
                 .setRegion("region-a")

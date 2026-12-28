@@ -19,6 +19,8 @@ import java.util.Map;
 public class RegistrationProperties {
     /** 服务命名空间，默认 {@code default}。 */
     private String namespace = "default";
+    /** 服务逻辑分组/别名，默认 {@code default}。 */
+    private String group = "default";
     /** 服务集群，默认 {@code default}。 */
     private String cluster = "default";
     /** 服务名（必填）。 */
@@ -46,6 +48,16 @@ public class RegistrationProperties {
     /** @param namespace 命名空间；空白时按默认值 {@code default} 处理 */
     public void setNamespace(String namespace) {
         this.namespace = namespace;
+    }
+
+    /** @return 逻辑分组/别名 */
+    public String getGroup() {
+        return group;
+    }
+
+    /** @param group 逻辑分组/别名；空白时按默认值 {@code default} 处理 */
+    public void setGroup(String group) {
+        this.group = group;
     }
 
     /** @return 集群名 */
@@ -154,15 +166,19 @@ public class RegistrationProperties {
         if (port < 1 || port > 65535) {
             throw new IllegalArgumentException("discovery.instances[].port must be in range 1..65535, got " + port);
         }
+        if (isBlank(group)) {
+            throw new IllegalArgumentException("discovery.instances[].group must not be blank");
+        }
         ServiceKey key = ServiceKey.newBuilder()
                 .setNamespace(isBlank(namespace) ? "default" : namespace.trim())
-                .setCluster(isBlank(cluster) ? "default" : cluster.trim())
+                .setGroup(group.trim())
                 .setServiceName(serviceName.trim())
                 .build();
         InstanceRegistration.Builder builder = InstanceRegistration.newBuilder()
                 .setServiceKey(key)
                 .setHost(host.trim())
                 .setPort(port)
+                .setCluster(isBlank(cluster) ? "default" : cluster.trim())
                 .setProtocol(protocol == null ? "" : protocol.trim())
                 .setZone(zone == null ? "" : zone.trim())
                 .setRegion(region == null ? "" : region.trim())

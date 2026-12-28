@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class NodeMetricsCollectorTest {
     /** 测试服务键。 */
-    private static final ServiceKey SERVICE = ServiceKey.of("ns", "orders", "default");
+    private static final ServiceKey SERVICE = ServiceKey.of("ns", "default", "orders");
 
     /** 单节点模式下采样服务/会话/订阅/待推送计数，并把本节点记为唯一 ALIVE 成员。 */
     @Test
@@ -38,7 +38,7 @@ class NodeMetricsCollectorTest {
         engine.openSession();
         String sessionId = engine.openSession().sessionId();
         engine.register(sessionId, InstanceRegistration.of(SERVICE, "10.0.0.1", 8080,
-                Collections.<String, String>emptyMap(), "http", "za", "ra", "1.0.0"));
+                Collections.<String, String>emptyMap(), "http", "za", "ra", "1.0.0", "default"));
 
         SubscriptionRegistry registry = new SubscriptionRegistry();
         registry.add(new PushSubscriber() {

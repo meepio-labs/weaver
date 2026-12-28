@@ -89,7 +89,7 @@ public final class CpReadService {
         long cpRev;
         switch (query.kind()) {
             case SERVICE: {
-                CpServiceKey key = CpServiceKey.of(query.namespace(), query.serviceName(), query.cluster());
+                CpServiceKey key = CpServiceKey.of(query.namespace(), query.group(), query.serviceName());
                 CpServiceProjection projection = state.projection(key);
                 payload = CpReadPayloadCodec.encodeServiceProjection(projection);
                 cpRev = projection.cpRev();
@@ -113,7 +113,7 @@ public final class CpReadService {
                 break;
             }
             case PROBE: {
-                CpServiceKey key = CpServiceKey.of(query.namespace(), query.serviceName(), query.cluster());
+                CpServiceKey key = CpServiceKey.of(query.namespace(), query.group(), query.serviceName());
                 ServiceProbePolicy probePolicy = state.probePolicies().get(key);
                 payload = CpReadPayloadCodec.encodeProbePolicy(probePolicy);
                 cpRev = state.appliedIndex();

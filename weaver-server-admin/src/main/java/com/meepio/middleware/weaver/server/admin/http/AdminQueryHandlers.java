@@ -92,7 +92,9 @@ final class AdminQueryHandlers {
             return AdminHttpSupport.unsupported(request, "service-catalog");
         }
         PageRequest page = AdminHttpSupport.parsePage(request, config);
-        ServiceQuery query = new ServiceQuery(request.query("namespace"), request.query("prefix"), page);
+        // group 查询参数：服务目录为可选过滤；详情/实例接口必填（缺失返回 400）。
+        ServiceQuery query = new ServiceQuery(request.query("namespace"), request.query("group"),
+                request.query("prefix"), page);
         PageResult<ServiceSummary> result = port.list(query);
         if (result == null) {
             return AdminHttpResponse.error(request.requestId(), ErrorCode.NOT_FOUND, "services not found");
@@ -102,12 +104,12 @@ final class AdminQueryHandlers {
     }
 
     /**
-     * GET /services/{namespace}/{serviceName}/{cluster}：查看单个服务摘要。
+     * GET /services/{namespace}/{serviceName}：查看单个服务摘要（group 必填查询参数）。
      *
      * @param request   请求
      * @param principal 未使用的读请求主体
      * @param audit     未使用的读请求审计上下文
-     * @param rest      路径段：services / namespace / serviceName / cluster
+     * @param rest      路径段：services / namespace / serviceName
      * @return 响应
      */
     AdminHttpResponse describeService(AdminHttpRequest request, AdminPrincipal principal,
@@ -116,7 +118,7 @@ final class AdminQueryHandlers {
         if (port == null) {
             return AdminHttpSupport.unsupported(request, "service-catalog");
         }
-        ServiceId service = ServiceId.of(rest.get(1), rest.get(2), rest.get(3));
+        ServiceId service = ServiceId.of(rest.get(1), requireGroup(request), rest.get(2));
         ServiceSummary summary = port.describe(service);
         if (summary == null) {
             return AdminHttpResponse.error(request.requestId(), ErrorCode.NOT_FOUND, "service not found");
@@ -129,7 +131,7 @@ final class AdminQueryHandlers {
     // ------------------------------------------------------------------
 
     /**
-     * GET /services/{namespace}/{serviceName}/{cluster}/instances：分页查询服务实例。
+     * GET /services/{namespace}/{serviceName}/instances：分页查询服务实例（可选 {@code ?cluster=} 过滤）。
      *
      * <p>业务合并视图（默认）会过滤墓碑并隐藏内部字段；只有显式请求内部调试视图才允许
      * {@code includeTombstones=true}，否则返回参数非法，防止内部墓碑信息被业务视图误用。</p>
@@ -137,7 +139,7 @@ final class AdminQueryHandlers {
      * @param request   请求
      * @param principal 未使用的读请求主体
      * @param audit     未使用的读请求审计上下文
-     * @param rest      路径段：services / namespace / serviceName / cluster / instances
+     * @param rest      路径段：services / namespace / serviceName / instances
      * @return 响应
      */
     AdminHttpResponse listInstances(AdminHttpRequest request, AdminPrincipal principal,
@@ -146,7 +148,7 @@ final class AdminQueryHandlers {
         if (port == null) {
             return AdminHttpSupport.unsupported(request, "instance-queries");
         }
-        ServiceId service = ServiceId.of(rest.get(1), rest.get(2), rest.get(3));
+        ServiceId service = ServiceId.of(rest.get(1), requireGroup(request), rest.get(2));
         InstanceViewMode mode = InstanceViewMode.parse(request.query("view"));
         boolean includeTombstones = AdminHttpSupport.parseOptionalBoolean(request.query("includeTombstones"),
                 "includeTombstones");
@@ -154,8 +156,8 @@ final class AdminQueryHandlers {
             throw new IllegalArgumentException("includeTombstones requires view=internal");
         }
         PageRequest page = AdminHttpSupport.parsePage(request, config);
-        InstanceQuery query = new InstanceQuery(service.namespace(), service.serviceName(),
-                service.cluster(), includeTombstones, page);
+        InstanceQuery query = new InstanceQuery(service.namespace(), service.group(), service.serviceName(),
+                request.query("cluster"), includeTombstones, page);
         PageResult<InstanceView> result = port.list(query, mode);
         if (result == null) {
             return AdminHttpResponse.error(request.requestId(), ErrorCode.NOT_FOUND, "instances not found");
@@ -165,12 +167,12 @@ final class AdminQueryHandlers {
     }
 
     /**
-     * GET /services/{namespace}/{serviceName}/{cluster}/instances/{host}/{port}：查看单个实例。
+     * GET /services/{namespace}/{serviceName}/instances/{host}/{port}：查看单个实例。
      *
      * @param request   请求
      * @param principal 未使用的读请求主体
      * @param audit     未使用的读请求审计上下文
-     * @param rest      路径段：services / namespace / serviceName / cluster / instances / host / port
+     * @param rest      路径段：services / namespace / serviceName / instances / host / port
      * @return 响应
      */
     AdminHttpResponse describeInstance(AdminHttpRequest request, AdminPrincipal principal,
@@ -179,9 +181,9 @@ final class AdminQueryHandlers {
         if (port == null) {
             return AdminHttpSupport.unsupported(request, "instance-queries");
         }
-        ServiceId service = ServiceId.of(rest.get(1), rest.get(2), rest.get(3));
-        String host = rest.get(5);
-        int endpointPort = AdminHttpSupport.parsePort(rest.get(6));
+        ServiceId service = ServiceId.of(rest.get(1), requireGroup(request), rest.get(2));
+        String host = rest.get(4);
+        int endpointPort = AdminHttpSupport.parsePort(rest.get(5));
         InstanceViewMode mode = InstanceViewMode.parse(request.query("view"));
         InstanceView view = port.describe(service, host, endpointPort, mode);
         if (view == null) {
@@ -332,12 +334,12 @@ final class AdminQueryHandlers {
     }
 
     /**
-     * GET /sync/status/{sourceNodeId}/{namespace}/{serviceName}/{cluster}：查看指定来源与服务的同步状态。
+     * GET /sync/status/{sourceNodeId}/{namespace}/{serviceName}：查看指定来源与服务的同步状态（group 必填）。
      *
      * @param request   请求
      * @param principal 未使用的读请求主体
      * @param audit     未使用的读请求审计上下文
-     * @param rest      路径段：sync / status / sourceNodeId / namespace / serviceName / cluster
+     * @param rest      路径段：sync / status / sourceNodeId / namespace / serviceName
      * @return 响应
      */
     AdminHttpResponse describeSyncStatus(AdminHttpRequest request, AdminPrincipal principal,
@@ -347,7 +349,7 @@ final class AdminQueryHandlers {
             return AdminHttpSupport.unsupported(request, "sync-status");
         }
         String sourceNodeId = rest.get(2);
-        ServiceId service = ServiceId.of(rest.get(3), rest.get(4), rest.get(5));
+        ServiceId service = ServiceId.of(rest.get(3), requireGroup(request), rest.get(4));
         SyncStatusView view = port.status(sourceNodeId, service);
         if (view == null) {
             return AdminHttpResponse.error(request.requestId(), ErrorCode.NOT_FOUND, "sync status not found");
@@ -426,5 +428,19 @@ final class AdminQueryHandlers {
         limit = Math.min(limit, config.maxPageSize());
         return AdminHttpResponse.success(request.requestId(), "ok",
                 views.listNode(auditLog.latest(limit), views::auditRecordNode));
+    }
+
+    /**
+     * 读取列表查询之外的管理接口必填的 group 查询参数：缺失或空白直接拒绝（必须显式携带 group）。
+     *
+     * @param request 请求
+     * @return 规范化后的逻辑分组
+     */
+    private static String requireGroup(AdminHttpRequest request) {
+        String group = request.query("group");
+        if (group == null || group.trim().isEmpty()) {
+            throw new IllegalArgumentException("group query parameter is required");
+        }
+        return group.trim();
     }
 }

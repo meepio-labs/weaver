@@ -69,8 +69,8 @@ public final class KeyedShardExecutor {
      */
     public int shardIndex(Object key) {
         Objects.requireNonNull(key, "key");
-        // floorMod 保证 hashCode 为负时仍得到非负下标。
-        return Math.floorMod(key.hashCode(), shards.length);
+        // 先做稳定位混合再取模：避免固定前缀/连续键的低位聚集导致分片热点；floorMod 保证非负下标。
+        return Math.floorMod(ShardHash.mix(key.hashCode()), shards.length);
     }
 
     /**

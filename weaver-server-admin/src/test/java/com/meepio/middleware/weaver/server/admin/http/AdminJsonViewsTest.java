@@ -35,7 +35,7 @@ class AdminJsonViewsTest {
     /** 测试用 JSON 编解码器，仅用于解析断言。 */
     private static final ObjectMapper MAPPER = new ObjectMapper();
     /** 测试用服务标识。 */
-    private static final ServiceId SERVICE = ServiceId.of("ns", "svc", "default");
+    private static final ServiceId SERVICE = ServiceId.of("ns", "default", "svc");
     /** 被测投影器。 */
     private final AdminJsonViews views = new AdminJsonViews();
 
@@ -163,7 +163,7 @@ class AdminJsonViewsTest {
         assertThat(page.get("total").asLong()).isEqualTo(25L);
         assertThat(page.get("hasMore").asBoolean()).isTrue();
         JsonNode item = page.get("items").get(0);
-        assertThat(item.get("service").get("path").asText()).isEqualTo("ns/svc/default");
+        assertThat(item.get("service").get("path").asText()).isEqualTo("ns/default/svc");
         assertThat(item.get("apRev").asLong()).isEqualTo(5L);
         assertThat(item.get("cpRev").asLong()).isEqualTo(7L);
         assertThat(item.get("tombstoneCount").asLong()).isEqualTo(2L);

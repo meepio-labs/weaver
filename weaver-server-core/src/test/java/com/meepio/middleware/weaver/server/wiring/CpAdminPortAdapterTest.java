@@ -231,10 +231,10 @@ class CpAdminPortAdapterTest {
         control.readOutcome = CpReadOutcome.of(new byte[]{9}, 88L, ConsistencyLevel.LEASE_READ);
         CpAdminPortAdapter adapter = new CpAdminPortAdapter(control);
 
-        CpAdminReadResult result = adapter.read(new CpAdminReadRequest("service/prod/orders", "LEASE_READ"));
+        CpAdminReadResult result = adapter.read(new CpAdminReadRequest("service/prod/orders/default", "LEASE_READ"));
 
         assertThat(control.readCalls).isEqualTo(1);
-        assertThat(control.lastRead.query()).isEqualTo("service/prod/orders");
+        assertThat(control.lastRead.query()).isEqualTo("service/prod/orders/default");
         assertThat(control.lastRead.consistency()).isEqualTo(ConsistencyLevel.LEASE_READ);
         assertThat(result.payload()).containsExactly(9);
         assertThat(result.cpRev()).isEqualTo(88L);
@@ -248,7 +248,7 @@ class CpAdminPortAdapterTest {
         control.readOutcome = CpReadOutcome.of(new byte[0], 9L, ConsistencyLevel.LOCAL_CACHE_READ);
         CpAdminPortAdapter adapter = new CpAdminPortAdapter(control);
 
-        CpAdminReadResult result = adapter.read(new CpAdminReadRequest("service/prod/orders", "  "));
+        CpAdminReadResult result = adapter.read(new CpAdminReadRequest("service/prod/orders/default", "  "));
 
         assertThat(control.lastRead.consistency()).isNull();
         assertThat(result.servedConsistency()).isEqualTo("LOCAL_CACHE_READ");
@@ -260,7 +260,7 @@ class CpAdminPortAdapterTest {
         FakeCpControlService control = new FakeCpControlService();
         CpAdminPortAdapter adapter = new CpAdminPortAdapter(control);
 
-        assertThatThrownBy(() -> adapter.read(new CpAdminReadRequest("service/prod/orders", "lease")))
+        assertThatThrownBy(() -> adapter.read(new CpAdminReadRequest("service/prod/orders/default", "lease")))
                 .satisfies(error -> assertRegistryError(error, ErrorCode.INVALID_ARGUMENT));
         assertThat(control.readCalls).isZero();
     }
@@ -273,7 +273,7 @@ class CpAdminPortAdapterTest {
         control.readFailure = failure;
         CpAdminPortAdapter adapter = new CpAdminPortAdapter(control);
 
-        assertThatThrownBy(() -> adapter.read(new CpAdminReadRequest("service/prod/orders", "READ_INDEX")))
+        assertThatThrownBy(() -> adapter.read(new CpAdminReadRequest("service/prod/orders/default", "READ_INDEX")))
                 .isSameAs(failure);
     }
 
@@ -283,7 +283,7 @@ class CpAdminPortAdapterTest {
         FakeCpControlService control = new FakeCpControlService();
         CpAdminPortAdapter adapter = new CpAdminPortAdapter(control);
 
-        assertThatThrownBy(() -> adapter.read(new CpAdminReadRequest("service/prod/orders", "")))
+        assertThatThrownBy(() -> adapter.read(new CpAdminReadRequest("service/prod/orders/default", "")))
                 .satisfies(error -> assertRegistryError(error, ErrorCode.INTERNAL));
     }
 
@@ -294,7 +294,7 @@ class CpAdminPortAdapterTest {
         control.readOutcome = CpReadOutcome.of(new byte[0], -5L, ConsistencyLevel.READ_INDEX);
         CpAdminPortAdapter adapter = new CpAdminPortAdapter(control);
 
-        assertThatThrownBy(() -> adapter.read(new CpAdminReadRequest("service/prod/orders", "")))
+        assertThatThrownBy(() -> adapter.read(new CpAdminReadRequest("service/prod/orders/default", "")))
                 .satisfies(error -> assertRegistryError(error, ErrorCode.INTERNAL));
     }
 }

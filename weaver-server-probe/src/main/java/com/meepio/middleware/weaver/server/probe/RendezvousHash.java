@@ -75,8 +75,8 @@ public final class RendezvousHash {
      */
     public static long score(String nodeId, InstanceKey key) {
         ServiceKey service = key.serviceKey();
-        String material = nodeId + "\u0000" + service.namespace() + "/" + service.serviceName() + "/"
-                + service.cluster() + "\u0000" + key.host() + ":" + key.port();
+        // 使用领域 ServiceKey 文本：默认 group 保持历史格式（探测指派不变），非默认 group 携带 #group。
+        String material = nodeId + "\u0000" + service + "\u0000" + key.host() + ":" + key.port();
         return fnv1a64(material.getBytes(StandardCharsets.UTF_8));
     }
 

@@ -166,8 +166,9 @@ class AdminHealthPrometheusAuditTest {
         // 触发一条未认证 DENIED 审计。
         send(server.port(), "GET", BASE + "/services", null, null);
         // 触发一条已认证但能力未启用的写请求 FAILURE 审计（syncActions 端口为 null → 501）。
-        String body = "{\"service\":{\"namespace\":\"default\",\"serviceName\":\"orders\","
-                + "\"cluster\":\"default\"},\"reason\":\"audit-test\",\"confirm\":true}";
+        String body = "{\"service\":{\"namespace\":\"default\",\"group\":\"default\","
+                + "\"serviceName\":\"orders\",\"cluster\":\"default\"},"
+                + "\"reason\":\"audit-test\",\"confirm\":true}";
         HttpResult write = send(server.port(), "POST", BASE + "/sync/digest-check", OPERATOR_TOKEN, body);
         assertThat(write.status).isEqualTo(501);
         server.stop();
@@ -183,7 +184,7 @@ class AdminHealthPrometheusAuditTest {
         assertThat(failure.path("action").asText()).isEqualTo("sync.digest-check");
         assertThat(failure.path("principalId").asText()).isEqualTo("ops");
         assertThat(failure.path("role").asText()).isEqualTo("OPERATOR");
-        assertThat(failure.path("target").asText()).isEqualTo("default/orders/default");
+        assertThat(failure.path("target").asText()).isEqualTo("default/default/orders");
         assertThat(failure.path("reason").asText()).isEqualTo("audit-test");
         assertThat(failure.path("confirm").asBoolean()).isTrue();
         assertThat(failure.path("outcome").asText()).isEqualTo("FAILURE");

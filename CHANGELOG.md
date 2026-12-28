@@ -1,5 +1,32 @@
 # 更新日志
 
+## 0.3.0（2026-12-28）
+
+服务键分组与实例集群模型升级版本（pre-1.0，不保留旧格式兼容）；Go SDK 同步发布 `weaver-sdk-go/v0.2.0`。
+
+
+- **Weaver 服务键升级为三元组 + cluster 下沉为实例属性**：`ServiceKey = (namespace, group, serviceName)`；
+  `group` 必须显式携带（默认分组也需显式传 `default`），空值/缺失直接拒绝，不做默认分组回退。
+- `cluster` 不再是服务隔离维度：迁移到 `InstanceRegistration` / `InstanceRecord` / `InstanceView` 与 CP
+  `PersistentInstanceSpec` 上作为必填实例属性（默认集群显式传 `default`）；同一服务可同时包含多个 cluster 实例。
+- proto `ServiceKey` 字段为 `namespace=1 / service_name=2 / group=3`（移除 cluster）；`InstanceRegistration` 新增
+  `cluster=9`、`InstanceView` 新增 `cluster=13`、`InstanceRecord` 新增 `cluster=17`；`SubscribeRequest` /
+  `FetchServiceSnapshotRequest` 新增可选 `cluster` 过滤字段（空串表示全部集群）。
+- `ListServicesRequest` 保留 `string group = 5` 过滤。
+- AP/CP/服务目录/管理面/探针/推送/摘要与 SDK 全链路透传 `group`，不同 group 在发现、订阅、CP 策略与查询上完全隔离。
+- 当前项目尚未投入生产，不保留旧格式兼容：CP 快照版本 v4、CP 读载荷 v3、CP 写载荷采用三元组服务键 + 实例级 cluster；
+  CP 查询语法为
+  `service/{namespace}/{serviceName}/{group}` 与 `probe/{namespace}/{serviceName}/{group}`。
+- 管理 HTTP API 服务详情/实例/单实例/同步状态要求显式 `?group=` 查询参数，服务目录支持可选 `group` 过滤；输出 `service.group`；
+  路径移除 cluster 段（`/services/{namespace}/{serviceName}[/instances]`），实例列表支持可选 `?cluster=` 过滤；
+  内置控制台同步调整；CP 写载荷服务键相关操作要求必填 `group` 字段，PUT_PERSISTENT_INSTANCE 必填 `cluster`。
+- Java SDK / Spring 自动注册要求显式 `group`（`RegistrationProperties.group` 默认 `default`、`discovery.instances[i].group`），
+  `SdkKeys` 校验三元组均非空；`PersistentInstanceRegistration` 要求显式 `cluster`；Go SDK 重新生成 proto 并要求 `group` 非空。
+- RaceRPC `racerpc-registry-weaver` 要求 serviceKey 为 `group/interface:version` 且 group 非空，映射到 Weaver `ServiceKey.group`，`serviceName` 只保留 `interface:version`。
+  `InstanceInfo` 新增 `cluster` 实例属性（未显式指定时回落到 registry 配置默认 cluster）。
+- Kaer 的 Weaver 注册器/发现客户端新增 `kaer.weaver.group` / `kaer.discovery.weaver.group`（默认 `default`），依赖升级到 `weaver-sdk:0.3.0`；
+  `kaer.weaver.cluster` 为实例属性，`kaer.discovery.weaver.cluster` 为可选发现过滤（默认空=全部集群）。
+
 ## 0.2.0（2026-12-28）
 
 Java SDK 与 CP 编解码增强版本（pre-1.0）。Go SDK 无变更，仍为 `weaver-sdk-go/v0.1.0`。

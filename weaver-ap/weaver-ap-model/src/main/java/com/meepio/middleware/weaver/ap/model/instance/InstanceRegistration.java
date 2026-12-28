@@ -13,6 +13,9 @@ import java.util.TreeMap;
  * {@link InstanceKey#of} 校验端点合法性。</p>
  */
 public final class InstanceRegistration {
+    /** 默认集群名：调用方未显式指定时使用的约定值（需显式传入，不做静默填充）。 */
+    public static final String DEFAULT_CLUSTER = "default";
+
     /** 所属服务。 */
     private final ServiceKey serviceKey;
     /** 实例主机。 */
@@ -29,9 +32,11 @@ public final class InstanceRegistration {
     private final String region;
     /** 版本，空值归一化为 ""。 */
     private final String version;
+    /** 实例所属集群，必填非空（用于实例分组/可选过滤，不参与服务键）。 */
+    private final String cluster;
 
     private InstanceRegistration(ServiceKey serviceKey, String host, int port, Map<String, String> metadata,
-                                 String protocol, String zone, String region, String version) {
+                                 String protocol, String zone, String region, String version, String cluster) {
         this.serviceKey = Objects.requireNonNull(serviceKey, "serviceKey");
         // 复用 InstanceKey 的 host/port 校验规则，非法端点构造阶段即失败。
         InstanceKey.of(serviceKey, host, port);
@@ -42,6 +47,10 @@ public final class InstanceRegistration {
         this.zone = nullToEmpty(zone);
         this.region = nullToEmpty(region);
         this.version = nullToEmpty(version);
+        if (cluster == null || cluster.isEmpty()) {
+            throw new IllegalArgumentException("cluster must not be empty");
+        }
+        this.cluster = cluster;
     }
 
     /**
@@ -55,11 +64,13 @@ public final class InstanceRegistration {
      * @param zone       可用区，可为 null
      * @param region     地域，可为 null
      * @param version    版本，可为 null
+     * @param cluster    实例所属集群，必填非空（默认集群也需显式传 {@code "default"}）
      * @return 不可变注册载荷
      */
     public static InstanceRegistration of(ServiceKey serviceKey, String host, int port, Map<String, String> metadata,
-                                          String protocol, String zone, String region, String version) {
-        return new InstanceRegistration(serviceKey, host, port, metadata, protocol, zone, region, version);
+                                          String protocol, String zone, String region, String version,
+                                          String cluster) {
+        return new InstanceRegistration(serviceKey, host, port, metadata, protocol, zone, region, version, cluster);
     }
 
     /** @return 对应实例自然键 */
@@ -105,6 +116,11 @@ public final class InstanceRegistration {
     /** @return 版本 */
     public String version() {
         return version;
+    }
+
+    /** @return 实例所属集群 */
+    public String cluster() {
+        return cluster;
     }
 
     /** 复制为按 key 排序的不可变 map；null key 非法，null value 转为 ""。 */

@@ -41,7 +41,7 @@ class AdminHttpServerTest {
     /** 管理 API 固定前缀。 */
     private static final String BASE = "/weaver/admin/v1";
     /** 测试用服务标识。 */
-    private static final ServiceId SERVICE = ServiceId.of("ns", "svc", "default");
+    private static final ServiceId SERVICE = ServiceId.of("ns", "default", "svc");
 
     /** Fake 领域端口。 */
     private final FakeBackend backend = new FakeBackend();
@@ -278,7 +278,7 @@ class AdminHttpServerTest {
         assertThat(data.get("pageSize").asInt()).isEqualTo(10);
         assertThat(data.get("total").asLong()).isEqualTo(25L);
         assertThat(data.get("hasMore").asBoolean()).isTrue();
-        assertThat(data.get("items").get(0).get("service").get("path").asText()).isEqualTo("ns/svc/default");
+        assertThat(data.get("items").get(0).get("service").get("path").asText()).isEqualTo("ns/default/svc");
 
         assertThat(backend.lastServiceQuery.namespace()).isEqualTo("ns");
         assertThat(backend.lastServiceQuery.prefix()).isEqualTo("sv");
@@ -292,11 +292,11 @@ class AdminHttpServerTest {
         backend.serviceSummary = summary();
 
         HttpResult result = send(server.port(), "GET",
-                BASE + "/services/ns/svc%2Fweird/default", VIEWER_TOKEN, "trace-encoded", null);
+                BASE + "/services/ns/svc%2Fweird?group=default", VIEWER_TOKEN, "trace-encoded", null);
 
         assertThat(result.status).isEqualTo(200);
         // 关键断言：编码的 %2F 只解码为路径段内容，不会被切成两段，服务标识完整还原为 svc/weird。
-        assertThat(backend.lastDescribedService).isEqualTo(ServiceId.of("ns", "svc/weird", "default"));
+        assertThat(backend.lastDescribedService).isEqualTo(ServiceId.of("ns", "default", "svc/weird"));
     }
 
     @Test

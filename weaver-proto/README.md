@@ -30,7 +30,7 @@ Weaver 注册中心**唯一的协议来源**：维护 `src/main/proto/service_di
 
 ### 3.2 消息域
 
-- **基础键与枚举**：`ServiceKey`、`InstanceKey`、`Durability`、`HealthStatus`、`PushMode`、`PushType`、`Capability`、`ErrorCode`、`ConsistencyMode`、`MemberStatus`、`ChangeType`、`DeleteReason`。
+- **基础键与枚举**：`ServiceKey`（`namespace/group/serviceName`，group 必填非空，默认分组也需显式传 `default`）、`InstanceKey`、`Durability`、`HealthStatus`、`PushMode`、`PushType`、`Capability`、`ErrorCode`、`ConsistencyMode`、`MemberStatus`、`ChangeType`、`DeleteReason`；实例级 `cluster` 位于 `InstanceRegistration.cluster` / `InstanceView.cluster` / `InstanceRecord.cluster`，`SubscribeRequest.cluster` / `FetchServiceSnapshotRequest.cluster` 为可选集群过滤（空串=全部集群）。
 - **实例与会话**：`InstanceRegistration`、`InstanceView`、`ServicePolicy`、`ServiceView`、`Hello`/`HelloAck`、`Register`/`RegisterAck`、`Deregister`/`DeregisterAck`、`Heartbeat`/`HeartbeatAck`、`Close`。
 - **订阅与推送**：`SubscribeRequest`、`SnapshotFrame`、`DeltaFrame`、`DeltaPayload`、`ServicePush`、`FetchServiceSnapshotRequest`、`ServiceSnapshotChunk`。
 - **CP**：`CpWriteRequest`/`CpWriteResponse`、`CpReadRequest`/`CpReadResponse`、`ListServicesRequest`/`ListServicesResponse`、`ServiceSummary`。

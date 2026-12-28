@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class GrpcHealthProbeTransportTest {
     /** 测试服务键。 */
-    private static final ServiceKey ORDERS = ServiceKey.of("ns", "orders", "default");
+    private static final ServiceKey ORDERS = ServiceKey.of("ns", "default", "orders");
 
     /** 协议消息编解码：空/非空 service 请求编码、SERVING/NOT_SERVING/未知字段响应解码与截断拒绝。 */
     @Test

@@ -31,9 +31,9 @@ class CpStateMachinePolicyTest {
     /** 测试命名空间。 */
     private static final String NS = "ns";
     /** 测试服务 A。 */
-    private static final CpServiceKey SERVICE_A = CpServiceKey.of(NS, "service-a", "default");
+    private static final CpServiceKey SERVICE_A = CpServiceKey.of(NS, "default", "service-a");
     /** 测试服务 B。 */
-    private static final CpServiceKey SERVICE_B = CpServiceKey.of(NS, "service-b", "default");
+    private static final CpServiceKey SERVICE_B = CpServiceKey.of(NS, "default", "service-b");
 
     private static CpStateMachine newStateMachine() {
         return new CpStateMachine(IdempotencyPolicy.of(86_400_000L, 1000, 64 * 1024));
@@ -46,7 +46,7 @@ class CpStateMachinePolicyTest {
     private static CpCommand instanceCmd(String principal, long proposedAtMs, CpServiceKey service, String host) {
         CpInstanceKey key = CpInstanceKey.of(service, host, 8080);
         PersistentInstanceSpec spec = PersistentInstanceSpec.of("inst-" + host, true, 100,
-                Collections.singletonMap("v", "1"), "http", "az", "bj", "1.0.0");
+                Collections.singletonMap("v", "1"), "http", "az", "bj", "1.0.0", "default");
         return cmd(principal, proposedAtMs, PersistentInstanceWrite.of(key, spec));
     }
 

@@ -156,7 +156,8 @@ Raft 权威集群（独立 3/5 节点，只存 CP 元数据，不承接客户端
 | 概念 | 定义 |
 |---|---|
 | `namespace` | 租户/环境隔离单元 |
-| `serviceKey` | `(namespace, serviceName, cluster)` |
+| `group` | 逻辑分组 / 别名（如 default、gray、tenant-a），必填非空；空值/缺失直接拒绝，不同 group 完全隔离 |
+| `serviceKey` | `(namespace, group, serviceName)`；cluster 为实例级属性，不参与服务键与分片 |
 | `instanceKey` | `(serviceKey, host, port)`，自然唯一键 |
 | `instanceId` | 源节点分配的可追踪 ID（非业务唯一键，重注册可变化） |
 | `sourceNodeId` | 接收并拥有临时实例会话的 Discovery 节点 ID |
@@ -712,7 +713,7 @@ Raft 状态机维护（集中在 CP）：
 
 ### 8.6 持久实例与健康探测（M3 完整闭环）
 
-> 工程落地状态：`weaver-server` 的 `server.probe` 已实现主动健康探测——全局探测策略（`RegistryConfig.probe*`，默认关闭）、ALIVE 节点 rendezvous hash 指派、TCP/HTTP(S)/gRPC 健康协议探测、成功/失败阈值防抖、指数退避+抖动、接管保持最后状态、无 ALIVE 节点不误摘、删除竞态丢弃与 `probe_*`/`health_flip_total` 指标；CP 服务级探测策略 `ServiceProbePolicy` 已接入 Raft 状态机（`PUT_PROBE_POLICY`，ACL ADMIN + 命名空间启停保护、随状态机快照 v2 持久化、CP 读查询 `probe/{namespace}/{serviceName}[/{cluster}]`），运行时由 `ProbeScheduler` 按服务解析并覆盖探测参数/显式关闭探测；管理 HTTP 后端（`POST /cp/write` + `GET /cp/read`）已可管理探测策略。探测结果仍只写 AP 健康 overlay，不写 CP/Raft；探测策略不属于客户端服务视图，不推进服务 `cpRev`。
+> 工程落地状态：`weaver-server` 的 `server.probe` 已实现主动健康探测——全局探测策略（`RegistryConfig.probe*`，默认关闭）、ALIVE 节点 rendezvous hash 指派、TCP/HTTP(S)/gRPC 健康协议探测、成功/失败阈值防抖、指数退避+抖动、接管保持最后状态、无 ALIVE 节点不误摘、删除竞态丢弃与 `probe_*`/`health_flip_total` 指标；CP 服务级探测策略 `ServiceProbePolicy` 已接入 Raft 状态机（`PUT_PROBE_POLICY`，ACL ADMIN + 命名空间启停保护、随状态机快照 v4 持久化、CP 读查询 `probe/{namespace}/{serviceName}/{group}`），运行时由 `ProbeScheduler` 按服务解析并覆盖探测参数/显式关闭探测；管理 HTTP 后端（`POST /cp/write` + `GET /cp/read`）已可管理探测策略。探测结果仍只写 AP 健康 overlay，不写 CP/Raft；探测策略不属于客户端服务视图，不推进服务 `cpRev`。
 
 **职责边界**：
 

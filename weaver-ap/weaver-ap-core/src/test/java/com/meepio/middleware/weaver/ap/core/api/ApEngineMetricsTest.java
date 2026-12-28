@@ -26,7 +26,7 @@ class ApEngineMetricsTest {
     /** 固定时间起点。 */
     private static final long START_MS = 1_000_000L;
     /** 测试服务键。 */
-    private static final ServiceKey SERVICE = ServiceKey.of("ns", "orders", "default");
+    private static final ServiceKey SERVICE = ServiceKey.of("ns", "default", "orders");
 
     /** 远端事件应用/延迟、日志截断与墓碑 GC 指标均写入共享注册表。 */
     @Test
@@ -39,16 +39,16 @@ class ApEngineMetricsTest {
 
         SessionInfo session = engine.openSession();
         engine.register(session.sessionId(), InstanceRegistration.of(SERVICE, "10.0.0.1", 8080,
-                Collections.<String, String>emptyMap(), "http", "za", "ra", "1.0.0"));
+                Collections.<String, String>emptyMap(), "http", "za", "ra", "1.0.0", "default"));
         assertThat(metrics.value(MetricNames.AP_CHANGE_LOG_TRIM_TOTAL)).isEqualTo(0L);
         engine.register(session.sessionId(), InstanceRegistration.of(SERVICE, "10.0.0.2", 8080,
-                Collections.<String, String>emptyMap(), "http", "za", "ra", "1.0.0"));
+                Collections.<String, String>emptyMap(), "http", "za", "ra", "1.0.0", "default"));
         assertThat(metrics.value(MetricNames.AP_CHANGE_LOG_TRIM_TOTAL)).isEqualTo(1L);
 
         // 远端事件 created 于 1200ms 前：应用后累计应用次数与收敛延迟。
         InstanceKey remoteKey = InstanceKey.of(SERVICE, "10.0.0.9", 8080);
         InstanceRegistration remoteRegistration = InstanceRegistration.of(SERVICE, "10.0.0.9", 8080,
-                Collections.<String, String>emptyMap(), "http", "za", "ra", "1.0.0");
+                Collections.<String, String>emptyMap(), "http", "za", "ra", "1.0.0", "default");
         InstanceRecord remoteRecord = InstanceRecord.registered(remoteKey, "node-b:3:1", "node-b", 3L, 1L,
                 "remote-session", remoteRegistration, EventVersion.of(START_MS - 1_200L, 0L, "node-b", false),
                 START_MS - 1_200L);

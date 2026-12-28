@@ -21,7 +21,7 @@ func TestIntegrationAgainstRealServer(t *testing.T) {
 		t.Skip("WEAVER_IT_ENDPOINT is not set; skip Go SDK integration test")
 	}
 	serviceName := fmt.Sprintf("weaver-go-it-%d", time.Now().UnixNano())
-	key := &weaverv1.ServiceKey{Namespace: "default", ServiceName: serviceName, Cluster: "default"}
+	key := &weaverv1.ServiceKey{Namespace: "default", Group: "default", ServiceName: serviceName}
 
 	opts := DefaultOptions(endpoint)
 	opts.ClientID = "weaver-go-integration-test"
@@ -48,6 +48,7 @@ func TestIntegrationAgainstRealServer(t *testing.T) {
 			ServiceKey: key,
 			Host:       "10.10.0.1",
 			Port:       18080,
+			Cluster:    "default",
 			Metadata:   map[string]string{"language": "go", "tier": "core"},
 			Protocol:   "http",
 			Zone:       "az-a",
@@ -58,6 +59,7 @@ func TestIntegrationAgainstRealServer(t *testing.T) {
 			ServiceKey: key,
 			Host:       "10.10.0.2",
 			Port:       18081,
+			Cluster:    "default",
 			Metadata:   map[string]string{"language": "go", "tier": "edge"},
 		},
 	}

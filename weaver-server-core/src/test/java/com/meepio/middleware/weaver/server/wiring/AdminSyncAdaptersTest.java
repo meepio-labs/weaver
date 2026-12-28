@@ -38,11 +38,11 @@ class AdminSyncAdaptersTest {
     /** 固定虚拟时间。 */
     private static final long NOW_MS = 3_000_000L;
     /** AP orders 服务键。 */
-    private static final ServiceKey ORDERS = ServiceKey.of("ns", "orders", "default");
+    private static final ServiceKey ORDERS = ServiceKey.of("ns", "default", "orders");
     /** AP payments 服务键。 */
-    private static final ServiceKey PAYMENTS = ServiceKey.of("ns", "payments", "default");
+    private static final ServiceKey PAYMENTS = ServiceKey.of("ns", "default", "payments");
     /** 管理面 orders 标识。 */
-    private static final ServiceId ORDERS_ID = ServiceId.of("ns", "orders", "default");
+    private static final ServiceId ORDERS_ID = ServiceId.of("ns", "default", "orders");
 
     /** 本用例虚拟时钟。 */
     private final ManualClock clock = new ManualClock(NOW_MS);
@@ -87,7 +87,7 @@ class AdminSyncAdaptersTest {
         assertThat(ordersView.capturedAtMs()).isEqualTo(NOW_MS);
 
         SyncStatusView paymentsView = page.items().get(1);
-        assertThat(paymentsView.service()).isEqualTo(ServiceId.of("ns", "payments", "default"));
+        assertThat(paymentsView.service()).isEqualTo(ServiceId.of("ns", "default", "payments"));
         // anchor 由 resetSourceForNewEpoch 创建为 epoch=5、applied=0、pruned=0；状态机仍处快照对齐。
         assertThat(paymentsView.epoch()).isEqualTo(5L);
         assertThat(paymentsView.appliedSeq()).isEqualTo(0L);
@@ -106,7 +106,7 @@ class AdminSyncAdaptersTest {
         assertThat(localOrdersView.bufferedEvents()).isEqualTo(0);
         SyncStatusView localPaymentsView = page.items().get(3);
         assertThat(localPaymentsView.sourceNodeId()).isEqualTo("node-local");
-        assertThat(localPaymentsView.service()).isEqualTo(ServiceId.of("ns", "payments", "default"));
+        assertThat(localPaymentsView.service()).isEqualTo(ServiceId.of("ns", "default", "payments"));
 
         // 分页：第 2 页只有 node-c；越界页为空列表。
         PageResult<SyncStatusView> secondPage = adapter.list(PageRequest.of(2, 1, 1, 200));
@@ -114,7 +114,7 @@ class AdminSyncAdaptersTest {
         assertThat(secondPage.hasMore()).isTrue();
         PageResult<SyncStatusView> lastPage = adapter.list(PageRequest.of(4, 1, 1, 200));
         assertThat(lastPage.items()).hasSize(1);
-        assertThat(lastPage.items().get(0).service()).isEqualTo(ServiceId.of("ns", "payments", "default"));
+        assertThat(lastPage.items().get(0).service()).isEqualTo(ServiceId.of("ns", "default", "payments"));
         assertThat(lastPage.hasMore()).isFalse();
         assertThat(adapter.list(PageRequest.of(9, 1, 1, 200)).items()).isEmpty();
 
@@ -122,7 +122,7 @@ class AdminSyncAdaptersTest {
         SyncStatusView single = adapter.status("node-b", ORDERS_ID);
         assertThat(single).isNotNull();
         assertThat(single.appliedSeq()).isEqualTo(1L);
-        assertThat(adapter.status("node-b", ServiceId.of("ns", "payments", "default"))).isNull();
+        assertThat(adapter.status("node-b", ServiceId.of("ns", "default", "payments"))).isNull();
         assertThat(adapter.status("node-c", ORDERS_ID)).isNull();
         assertThat(adapter.status("node-x", ORDERS_ID)).isNull();
     }
@@ -239,7 +239,7 @@ class AdminSyncAdaptersTest {
                                                    String host, int port) {
         InstanceKey key = InstanceKey.of(serviceKey, host, port);
         InstanceRegistration registration = InstanceRegistration.of(serviceKey, host, port,
-                Collections.<String, String>emptyMap(), "http", "zone-a", "region-a", "1.0.0");
+                Collections.<String, String>emptyMap(), "http", "zone-a", "region-a", "1.0.0", "default");
         InstanceRecord record = InstanceRecord.registered(key, source + ":" + epoch + ":" + seq, source, epoch,
                 seq, "remote-session", registration,
                 EventVersion.of(NOW_MS + seq, 0L, source, false), NOW_MS);

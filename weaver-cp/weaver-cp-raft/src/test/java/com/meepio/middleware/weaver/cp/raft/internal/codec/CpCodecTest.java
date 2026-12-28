@@ -29,13 +29,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class CpCodecTest {
     /** 测试服务键。 */
-    private static final CpServiceKey SERVICE = CpServiceKey.of("ns", "order", "default");
+    private static final CpServiceKey SERVICE = CpServiceKey.of("ns", "default", "order");
     /** 测试实例键。 */
     private static final CpInstanceKey INSTANCE = CpInstanceKey.of(SERVICE, "10.0.0.1", 8080);
 
     /** 构造固定实例属性，元数据按给定顺序插入。 */
     private static PersistentInstanceSpec spec(Map<String, String> metadata) {
-        return PersistentInstanceSpec.of("inst-1", true, 100, metadata, "http", "az1", "bj", "1.0.0");
+        return PersistentInstanceSpec.of("inst-1", true, 100, metadata, "http", "az1", "bj", "1.0.0", "default");
     }
 
     /** 持久实例写入载荷：字段完整往返且元数据按 key 排序。 */
@@ -118,6 +118,17 @@ class CpCodecTest {
         assertThat(probeWrite.timeoutMs()).isEqualTo(300L);
         assertThat(probeWrite.failureThreshold()).isEqualTo(4);
         assertThat(probeWrite.successThreshold()).isEqualTo(2);
+    }
+
+    /** group 作为服务键一等字段参与载荷往返，非默认分组保持不变。 */
+    @Test
+    void preservesNonDefaultGroupInPayload() {
+        CpServiceKey grayService = CpServiceKey.of("ns", "gray", "order");
+        CpInstanceKey grayInstance = CpInstanceKey.of(grayService, "10.0.0.8", 8088);
+        byte[] bytes = CpPayloadCodec.encode(PersistentInstanceDelete.of(grayInstance));
+        PersistentInstanceDelete decoded = CpPayloadCodec.decodePersistentInstanceDelete(bytes);
+        assertThat(decoded.key()).isEqualTo(grayInstance);
+        assertThat(decoded.key().serviceKey().group()).isEqualTo("gray");
     }
 
     /** 命令编码往返一致，且 requestHash 对操作类型与载荷敏感、可复现。 */

@@ -4,7 +4,7 @@
 
 ## 1. 模块定位
 
-CP 控制面的共识与持久化核心：适配 JRaft，实现确定性状态机 `CpStateMachine` / `CpRaftStateMachine`、幂等表与确定性 GC、状态机快照（v1/v2）、读模式（ReadIndex / LeaseRead）、纯 Java 文件日志存储与确定性二进制编解码。
+CP 控制面的共识与持久化核心：适配 JRaft，实现确定性状态机 `CpStateMachine` / `CpRaftStateMachine`、幂等表与确定性 GC、状态机快照（v3）、读模式（ReadIndex / LeaseRead）、纯 Java 文件日志存储与确定性二进制编解码。
 
 ## 2. 包结构与核心类
 
@@ -15,7 +15,7 @@ CP 控制面的共识与持久化核心：适配 JRaft，实现确定性状态�
 | `cp.raft.statemachine` | `CpStateMachine`、`CpRaftStateMachine`、`CpApplyCompletion` | 确定性状态机：应用 `CpCommand`，执行 ACL/命名空间/配额校验、幂等去重（返回首次结果）、原子替换投影缓存；`CpApplyCompletion` 用于异步提案等待 |
 | `cp.raft.idempotency` | `IdempotencyTable`、`IdempotencyPolicy`、`IdempotencyResponseGuard` | 幂等表与 GC 策略：按日志内 `proposedAtMs` 判定过期，不依赖本地时钟；`IdempotencyResponseGuard` 对响应体做大小上限与两级校验（64KB） |
 | `cp.raft.storage` | `FileLogStorage`、`WeaverJRaftServiceFactory` | 纯 Java 文件日志/元数据存储与 JRaft 服务工厂（避免依赖 RocksDB 等本地库） |
-| `cp.raft.codec` / `cp.raft.internal.codec` | `CpWritePayloadCodec`、`CpBinaryIO`、`CpCommandCodec`、`CpPayloadCodec`、`CpStateSnapshotCodec` | 确定性编解码：命令/载荷/状态快照二进制格式；v2 快照末尾追加 `probePolicies`，兼容解码 v1 |
+| `cp.raft.codec` / `cp.raft.internal.codec` | `CpWritePayloadCodec`、`CpBinaryIO`、`CpCommandCodec`、`CpPayloadCodec`、`CpStateSnapshotCodec` | 确定性编解码：命令/载荷/状态快照二进制格式；当前快照 v4：服务键三元组 + 实例级 cluster |
 
 ## 3. 核心流程与约束
 
@@ -33,4 +33,4 @@ CP 控制面的共识与持久化核心：适配 JRaft，实现确定性状态�
 
 ## 5. 测试
 
-- 单测覆盖确定性应用、幂等重放与 GC、快照 v1/v2 编解码兼容、损坏快照拒绝、ReadIndex/LeaseRead 行为与文件日志恢复。
+- 单测覆盖确定性应用、幂等重放与 GC、快照 v4 编解码、损坏快照拒绝、ReadIndex/LeaseRead 行为与文件日志恢复。

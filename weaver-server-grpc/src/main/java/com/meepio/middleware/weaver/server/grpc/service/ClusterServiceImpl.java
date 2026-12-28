@@ -81,7 +81,7 @@ import java.util.UUID;
  */
 public final class ClusterServiceImpl extends ClusterServiceGrpc.ClusterServiceImplBase {
     /** 失败响应在请求服务键不可解析时使用的占位键（仅用于协议回包，不进入状态机）。 */
-    private static final ServiceKey INVALID_SERVICE_KEY = ServiceKey.of("invalid", "invalid", "invalid");
+    private static final ServiceKey INVALID_SERVICE_KEY = ServiceKey.of("invalid", "default", "invalid");
 
     /** AP 引擎：本地状态权威与源变更日志入口。 */
     private final ApEngine engine;

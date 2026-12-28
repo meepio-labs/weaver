@@ -28,9 +28,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class CpProjectionCacheTest {
     /** 测试服务 A。 */
-    private static final CpServiceKey SERVICE_A = CpServiceKey.of("ns", "service-a", "default");
+    private static final CpServiceKey SERVICE_A = CpServiceKey.of("ns", "default", "service-a");
     /** 测试服务 B。 */
-    private static final CpServiceKey SERVICE_B = CpServiceKey.of("ns", "service-b", "default");
+    private static final CpServiceKey SERVICE_B = CpServiceKey.of("ns", "default", "service-b");
     /** 服务 A 的测试实例键。 */
     private static final CpInstanceKey INSTANCE_A = CpInstanceKey.of(SERVICE_A, "10.0.0.1", 8080);
     /** 服务 B 的测试实例键。 */
@@ -39,7 +39,7 @@ class CpProjectionCacheTest {
     /** 构造单实例持久记录。 */
     private static PersistentInstance instance(CpInstanceKey key, String rv) {
         PersistentInstanceSpec spec = PersistentInstanceSpec.of("inst-" + key.host(), true, 100,
-                Collections.singletonMap("zone", "az1"), "http", "az1", "bj", "1.0.0");
+                Collections.singletonMap("zone", "az1"), "http", "az1", "bj", "1.0.0", "default");
         return PersistentInstance.of(key, spec, rv, 100L);
     }
 
