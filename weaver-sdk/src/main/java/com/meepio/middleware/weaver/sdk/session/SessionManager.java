@@ -4,6 +4,8 @@ import com.meepio.middleware.weaver.common.error.ErrorCode;
 import com.meepio.middleware.weaver.common.error.RegistryException;
 import com.meepio.middleware.weaver.proto.ClientFrame;
 import com.meepio.middleware.weaver.proto.Close;
+import com.meepio.middleware.weaver.proto.CpWriteRequest;
+import com.meepio.middleware.weaver.proto.CpWriteResponse;
 import com.meepio.middleware.weaver.proto.Deregister;
 import com.meepio.middleware.weaver.proto.DeregisterAck;
 import com.meepio.middleware.weaver.proto.DiscoveryServiceGrpc;
@@ -218,6 +220,34 @@ public final class SessionManager {
     public DiscoveryServiceGrpc.DiscoveryServiceStub currentStub() {
         Connection conn = current.get();
         return conn == null || conn.down ? null : conn.stub;
+    }
+
+    /**
+     * 在当前会话连接上执行一次 CP 控制面一元写（{@code DiscoveryService.CpWrite}）。
+     *
+     * <p>设计说明：复用 OpenSession 当前连接对应的 gRPC 通道，避免为 CP 写单独维护通道与端点轮询；
+     * 请求超时使用 {@link SdkOptions#rpcTimeoutMs()}，连接断开/未就绪与网络异常统一经
+     * {@link SdkErrors} 转换为携带权威错误码的 {@code RegistryException}。本方法为阻塞调用，
+     * 禁止在 gRPC 回调线程中调用。</p>
+     *
+     * @param request CP 写请求，不能为空
+     * @return 服务端原始 CP 写响应（业务错误码由调用方检查）
+     * @throws IllegalArgumentException 请求为空时
+     * @throws RegistryException        未连接、超时或传输失败时
+     */
+    public CpWriteResponse cpWrite(CpWriteRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("request must not be null");
+        }
+        Connection conn = requireConnection();
+        DiscoveryServiceGrpc.DiscoveryServiceBlockingStub stub = DiscoveryServiceGrpc
+                .newBlockingStub(conn.channel)
+                .withDeadlineAfter(options.rpcTimeoutMs(), TimeUnit.MILLISECONDS);
+        try {
+            return stub.cpWrite(request);
+        } catch (RuntimeException e) {
+            throw SdkErrors.fromThrowable(e);
+        }
     }
 
     /**

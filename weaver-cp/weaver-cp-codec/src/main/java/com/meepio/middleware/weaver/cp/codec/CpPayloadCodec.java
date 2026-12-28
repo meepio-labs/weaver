@@ -1,4 +1,4 @@
-package com.meepio.middleware.weaver.cp.raft.internal.codec;
+package com.meepio.middleware.weaver.cp.codec;
 
 import com.meepio.middleware.weaver.cp.model.command.CpOperation;
 import com.meepio.middleware.weaver.cp.model.command.payload.AclEntryWrite;

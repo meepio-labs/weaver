@@ -1,5 +1,8 @@
 package com.meepio.middleware.weaver.cp.raft.internal.codec;
 
+import com.meepio.middleware.weaver.cp.codec.CpBinaryIO;
+import com.meepio.middleware.weaver.cp.codec.CpPayloadCodec;
+
 import com.meepio.middleware.weaver.cp.model.command.CpCommand;
 import com.meepio.middleware.weaver.cp.model.command.CpOperation;
 import com.meepio.middleware.weaver.cp.model.command.payload.CpWritePayload;

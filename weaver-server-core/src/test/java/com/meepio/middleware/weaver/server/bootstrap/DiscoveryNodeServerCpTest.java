@@ -2,7 +2,7 @@ package com.meepio.middleware.weaver.server.bootstrap;
 
 import com.meepio.middleware.weaver.common.config.RegistryConfig;
 import com.meepio.middleware.weaver.cp.model.command.payload.NamespaceWrite;
-import com.meepio.middleware.weaver.cp.raft.codec.CpWritePayloadCodec;
+import com.meepio.middleware.weaver.cp.codec.CpWritePayloadCodec;
 import com.meepio.middleware.weaver.proto.ConsistencyMode;
 import com.meepio.middleware.weaver.proto.CpReadRequest;
 import com.meepio.middleware.weaver.proto.CpReadResponse;

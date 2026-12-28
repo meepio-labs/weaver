@@ -5,7 +5,7 @@ import com.meepio.middleware.weaver.common.error.RegistryException;
 import com.meepio.middleware.weaver.cp.model.command.CpOperation;
 import com.meepio.middleware.weaver.cp.model.command.payload.CpWritePayload;
 import com.meepio.middleware.weaver.cp.model.result.CpWriteResult;
-import com.meepio.middleware.weaver.cp.raft.codec.CpWritePayloadCodec;
+import com.meepio.middleware.weaver.cp.codec.CpWritePayloadCodec;
 import com.meepio.middleware.weaver.cp.service.api.CpControlService;
 import com.meepio.middleware.weaver.cp.service.api.CpReadInput;
 import com.meepio.middleware.weaver.cp.service.api.CpReadOutcome;

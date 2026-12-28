@@ -92,8 +92,13 @@ public final class AdminServiceCatalogAdapter implements ServiceCatalogPort {
         CpViewState cpState = cpStateSupplier == null ? null : cpStateSupplier.get();
         if (cpState != null) {
             // CP 服务键归一为 AP 语义键：CP 空 cluster -> "default"，与 AP 服务自然去重。
-            for (CpServiceKey cpKey : cpState.services().keySet()) {
-                allKeys.add(CpServiceKeyAdapter.toApKey(cpKey));
+            // 空投影墓碑仅用于维持 cpRev 单调，不算有效 CP 服务，避免已删除服务重新出现在目录。
+            for (java.util.Map.Entry<CpServiceKey, com.meepio.middleware.weaver.cp.view.projection.CpServiceProjection> entry
+                    : cpState.services().entrySet()) {
+                if (!entry.getValue().hasVisibleData()) {
+                    continue;
+                }
+                allKeys.add(CpServiceKeyAdapter.toApKey(entry.getKey()));
             }
         }
         List<ServiceSummary> matched = new ArrayList<ServiceSummary>();

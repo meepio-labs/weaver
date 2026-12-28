@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.meepio.middleware</groupId>
         <artifactId>weaver</artifactId>
-        <version>0.1.0</version>
+        <version>0.2.0</version>
     </parent>
     <artifactId>weaver-server-core</artifactId>
     <name>Weaver · Server Core</name>
@@ -56,6 +56,10 @@
         <dependency>
             <groupId>com.meepio.middleware</groupId>
             <artifactId>weaver-cp-service</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-cp-codec</artifactId>
         </dependency>
         <dependency>
             <groupId>com.meepio.middleware</groupId>

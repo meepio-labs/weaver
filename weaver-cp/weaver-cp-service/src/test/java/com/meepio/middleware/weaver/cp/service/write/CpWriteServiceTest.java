@@ -7,7 +7,7 @@ import com.meepio.middleware.weaver.cp.model.command.CpOperation;
 import com.meepio.middleware.weaver.cp.model.command.payload.NamespaceWrite;
 import com.meepio.middleware.weaver.cp.model.result.CpApplyResult;
 import com.meepio.middleware.weaver.cp.model.result.CpWriteResult;
-import com.meepio.middleware.weaver.cp.raft.codec.CpWritePayloadCodec;
+import com.meepio.middleware.weaver.cp.codec.CpWritePayloadCodec;
 import com.meepio.middleware.weaver.cp.service.api.CpWriteInput;
 import com.meepio.middleware.weaver.cp.service.api.CpWriteOutcome;
 import com.meepio.middleware.weaver.cp.service.support.FakeCpRaftNode;

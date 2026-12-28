@@ -3,7 +3,7 @@ package com.meepio.middleware.weaver.server.cp;
 import com.meepio.middleware.weaver.ap.core.api.ApEngine;
 import com.meepio.middleware.weaver.common.config.RegistryConfig;
 import com.meepio.middleware.weaver.cp.model.command.payload.NamespaceWrite;
-import com.meepio.middleware.weaver.cp.raft.codec.CpWritePayloadCodec;
+import com.meepio.middleware.weaver.cp.codec.CpWritePayloadCodec;
 import com.meepio.middleware.weaver.cp.service.api.CpWriteInput;
 import com.meepio.middleware.weaver.cp.service.api.CpWriteOutcome;
 import com.meepio.middleware.weaver.server.bootstrap.ServerOptions;

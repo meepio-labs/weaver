@@ -6,7 +6,7 @@
 
     <groupId>com.meepio.middleware</groupId>
     <artifactId>weaver</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <packaging>pom</packaging>
     <name>Weaver · 经纬</name>
     <description>Meepio self-developed service discovery registry</description>
@@ -148,6 +148,11 @@
             <dependency>
                 <groupId>com.meepio.middleware</groupId>
                 <artifactId>weaver-cp-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.meepio.middleware</groupId>
+                <artifactId>weaver-cp-codec</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

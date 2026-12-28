@@ -65,8 +65,9 @@ Weaver 是 AP/CP 混合的注册中心：
 | `weaver-ap-bridge` | ap | AP/CP 跨域只读桥接：服务键归一化（`default` ↔ 空 cluster）与 CP 投影查找（`CpServiceKeyAdapter`），不承载状态/网络/推送逻辑 | ap-model、cp-model、cp-view |
 | `weaver-cp` | 聚合 | CP 权威元数据父模块 | — |
 | `weaver-cp-model` | cp | CP 领域模型：命令/载荷/结果、持久实例、策略、状态快照、幂等记录 | foundation、common |
+| `weaver-cp-codec` | cp | CP 写载荷确定性二进制编解码轻量模块（含底层二进制读写工具；不依赖 JRaft/Netty，供服务端与 SDK 共用） | cp-model |
 | `weaver-cp-view` | cp | CP 投影缓存：不可变 `CpViewState`、按服务投影 `CpServiceProjection`、读一致性策略、摘要 | cp-model、foundation |
-| `weaver-cp-raft` | cp | CP Raft 节点：JRaft 适配、确定性状态机 `CpStateMachine`、幂等表与 GC、状态机快照、ReadIndex/LeaseRead、纯 Java 文件日志存储 | cp-model、cp-view、foundation、common、runtime、observability |
+| `weaver-cp-raft` | cp | CP Raft 节点：JRaft 适配、确定性状态机 `CpStateMachine`、幂等表与 GC、状态机快照、ReadIndex/LeaseRead、纯 Java 文件日志存储 | cp-model、cp-codec、cp-view、foundation、common、runtime、observability |
 | `weaver-cp-service` | cp | CP 控制面应用服务：`CpWriteService`（解析/规范载荷/摘要/提案）、`CpReadService`（查询/读屏障/投影编码）、`ServiceCatalogService`（AP+CP 服务目录分页）、`DefaultCpControlService` 门面 | cp-model、cp-view、cp-raft、foundation、common |
 | `weaver-server-probe` | 根 | 主动健康探测：策略解析（全局默认 + CP 服务级 `ServiceProbePolicy`）、rendezvous hash 指派、TCP/HTTP(S)/gRPC 健康协议探测（`GrpcHealthProbeTransport`）、阈值防抖、指数退避+抖动、接管保持状态、无 ALIVE 不误摘、删除竞态丢弃与探测指标 | ap-core、ap-model、ap-bridge、cp-model、cp-view、common、foundation、observability、runtime、gRPC |
 | `weaver-server-grpc` | 根 | gRPC 接入：错误码映射、proto 映射、会话帧处理器、推送流会话、`DiscoveryServiceImpl`（OpenSession/Subscribe/FetchServiceSnapshot/CpWrite/CpRead/ListServices）、`ClusterServiceImpl`（AnnounceEpoch/Ping/Gossip/ClusterSync/PullChanges/FetchInternalSnapshot/ServiceDigest，含 `protocol_version` 校验）、`transport`（`GrpcSyncTransport`/`GrpcMembershipTransport`/`DefaultClusterPeerResolver`/`PingForwarder`） | ap-core、ap-model、ap-sync、ap-membership、ap-push、cp-service、cp-model、cp-view、proto、common |

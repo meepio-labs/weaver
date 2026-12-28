@@ -2,6 +2,7 @@ package com.meepio.middleware.weaver.sdk;
 
 import com.meepio.middleware.weaver.sdk.cache.ServiceViewCache;
 import com.meepio.middleware.weaver.sdk.config.SdkOptions;
+import com.meepio.middleware.weaver.sdk.cp.CpControlManager;
 import com.meepio.middleware.weaver.sdk.disk.DiskSnapshotStats;
 import com.meepio.middleware.weaver.sdk.disk.DiskSnapshotStore;
 import com.meepio.middleware.weaver.sdk.disk.DiskSnapshotWriter;
@@ -66,6 +67,8 @@ final class ClientRuntime {
     private final SessionManager sessionManager;
     /** 注册管理器：批量注册/注销与心跳缺失补注册。 */
     private final RegistrationManager registrationManager;
+    /** CP 控制管理器：CP 持久实例写入/删除（复用当前会话连接，不参与心跳跟踪）。 */
+    private final CpControlManager cpControlManager;
     /** 订阅管理器：按服务共享推送流并维护监听器。 */
     private final SubscriptionManager subscriptionManager;
     /** 磁盘快照存储：localSnapshotDir 为空（默认关闭）时为 null。 */
@@ -109,6 +112,7 @@ final class ClientRuntime {
                 : new DiskSnapshotWriter(this.diskSnapshotStore, options.protocolVersion());
         this.sessionManager = new SessionManager(options, channelFactory, scheduler, worker);
         this.registrationManager = new RegistrationManager(sessionManager, worker);
+        this.cpControlManager = new CpControlManager(options, sessionManager);
         // 注册管理器参与会话事件：心跳回执缺失实例时触发异步补注册。
         this.sessionManager.addListener(registrationManager);
         // 订阅管理器在构造器内自行注册为会话监听器，负责重连清缓存与重建全部订阅流。
@@ -230,6 +234,11 @@ final class ClientRuntime {
     /** @return 订阅管理器 */
     SubscriptionManager subscriptionManager() {
         return subscriptionManager;
+    }
+
+    /** @return CP 控制管理器 */
+    CpControlManager cpControlManager() {
+        return cpControlManager;
     }
 
     /** @return 视图缓存 */

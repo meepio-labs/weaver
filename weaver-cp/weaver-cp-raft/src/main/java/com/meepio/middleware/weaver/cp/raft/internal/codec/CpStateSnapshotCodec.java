@@ -1,5 +1,7 @@
 package com.meepio.middleware.weaver.cp.raft.internal.codec;
 
+import com.meepio.middleware.weaver.cp.codec.CpBinaryIO;
+
 import com.meepio.middleware.weaver.common.error.ErrorCode;
 import com.meepio.middleware.weaver.cp.model.idempotency.IdempotencyKey;
 import com.meepio.middleware.weaver.cp.model.idempotency.IdempotencyRecord;

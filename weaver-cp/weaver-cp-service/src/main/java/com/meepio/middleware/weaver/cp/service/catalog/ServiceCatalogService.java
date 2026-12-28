@@ -92,8 +92,12 @@ public final class ServiceCatalogService {
         if (apRefs != null) {
             merged.addAll(apRefs);
         }
-        for (CpServiceKey cpKey : cpState.services().keySet()) {
-            merged.add(toServiceRef(cpKey));
+        for (java.util.Map.Entry<CpServiceKey, CpServiceProjection> entry : cpState.services().entrySet()) {
+            // 空投影墓碑只用于保持 cpRev 单调，不携带可见 CP 数据，不进入服务目录。
+            if (!entry.getValue().hasVisibleData()) {
+                continue;
+            }
+            merged.add(toServiceRef(entry.getKey()));
         }
         String namespaceFilter = query.namespace();
         String prefixFilter = query.prefix();

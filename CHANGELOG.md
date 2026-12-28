@@ -1,5 +1,31 @@
 # 更新日志
 
+## 0.2.0（2026-12-28）
+
+Java SDK 与 CP 编解码增强版本（pre-1.0）。Go SDK 无变更，仍为 `weaver-sdk-go/v0.1.0`。
+
+### Java SDK
+
+- 新增 CP 持久实例写入/删除 API：
+  - `WeaverClient.putPersistentInstance(PersistentInstanceRegistration[, idempotencyKey])`
+  - `WeaverClient.deletePersistentInstance(ServiceKey, host, port[, idempotencyKey])`
+  - 返回 `CpWriteAck`（`cpRev`、`resourceVersion`、`payload`），业务失败抛出携带权威错误码的 `RegistryException`。
+- 新增 `com.meepio.middleware.weaver.sdk.cp` 包：`PersistentInstanceRegistration`（不可变 DTO + Builder）、`CpWriteAck`、`CpControlManager`。
+- CP 写操作复用当前 OpenSession 连接对应的 gRPC 通道发送 `DiscoveryService.CpWrite`，客户端需先 `start()` 建立连接；CP 持久实例不进入 AP 心跳跟踪，不随会话关闭自动删除。
+
+### 新增模块
+
+- `weaver-cp-codec`：从 `weaver-cp-raft` 拆出的轻量 CP 写载荷/命令确定性二进制编解码模块，仅依赖 `weaver-cp-model`，供服务端与 SDK 共用，避免 SDK 引入 JRaft/Netty 依赖。
+
+### 服务端修复
+
+- CP 投影删除最后一个持久实例后保留空投影墓碑并推进 `cpRev`（不再回落为 0），确保客户端按 `(apRev, cpRev)` 版本比较能接受删除后的快照。
+- 安装 CP 快照时对旧视图中已消失的服务生成空投影墓碑并推进 `cpRev`；服务目录与管理目录通过 `CpServiceProjection.hasVisibleData()` 过滤空投影，不暴露已删除服务。
+
+### 下游适配
+
+- RaceRPC `racerpc-registry-weaver` 支持通过 `rpc.registry.consistencyLevel=AP|CP` 选择 AP 临时实例或 CP 持久实例（CP 需 Weaver Server 启用 CP 控制面）。
+
 ## 0.1.0（2026-12-28）
 
 首个正式发布版本（pre-1.0）。

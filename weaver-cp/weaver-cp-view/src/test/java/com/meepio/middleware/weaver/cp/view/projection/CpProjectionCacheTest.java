@@ -93,17 +93,21 @@ class CpProjectionCacheTest {
         assertThat(events).hasSize(2);
     }
 
-    /** 服务已无持久实例且无策略时移除投影，避免 ListServices 残留空服务。 */
+    /** 服务已无持久实例且无策略时保留空投影墓碑：不参与目录可见数据，但 cpRev 推进保证删除快照可被客户端接受。 */
     @Test
-    void emptyServiceRemovedFromProjection() {
+    void emptyServiceRetainsTombstoneWithMonotonicCpRev() {
         CpProjectionCache cache = new CpProjectionCache();
         cache.apply(1L, Collections.singleton(SERVICE_A),
                 snapshotWithInstances(instance(INSTANCE_A, "1")));
         assertThat(cache.state().services()).containsKey(SERVICE_A);
 
         cache.apply(2L, Collections.singleton(SERVICE_A), snapshotWithInstances());
-        assertThat(cache.state().services()).doesNotContainKey(SERVICE_A);
-        assertThat(cache.state().projection(SERVICE_A).cpRev()).isZero();
+        assertThat(cache.state().services()).containsKey(SERVICE_A);
+        CpServiceProjection tombstone = cache.state().projection(SERVICE_A);
+        assertThat(tombstone.cpRev()).isEqualTo(2L);
+        assertThat(tombstone.persistentInstances()).isEmpty();
+        assertThat(tombstone.servicePolicy()).isEmpty();
+        assertThat(tombstone.hasVisibleData()).isFalse();
     }
 
     /** 单个监听器抛异常不影响其他监听器收到事件，也不会中断 apply。 */
@@ -139,9 +143,12 @@ class CpProjectionCacheTest {
         cache.install(snapshotWithInstances(5L, mapOf(instance(INSTANCE_A, "5"))));
 
         assertThat(cache.appliedIndex()).isEqualTo(5L);
-        assertThat(cache.state().services()).containsOnlyKeys(SERVICE_A);
+        assertThat(cache.state().services()).containsKeys(SERVICE_A, SERVICE_B);
         assertThat(cache.state().projection(SERVICE_A).cpRev()).isEqualTo(5L);
         assertThat(cache.state().projection(SERVICE_A).persistentInstances()).containsOnlyKeys(INSTANCE_A);
+        // B 在快照中已删除：保留空投影墓碑（cpRev 推进到快照 appliedIndex，无可见数据）。
+        assertThat(cache.state().projection(SERVICE_B).cpRev()).isEqualTo(5L);
+        assertThat(cache.state().projection(SERVICE_B).hasVisibleData()).isFalse();
         assertThat(events).hasSize(1);
         // 通知集合覆盖快照中的服务与旧视图中的服务，保证 B 的观察者能感知到删除。
         assertThat(events.get(0).affectedServices()).containsExactly(SERVICE_A, SERVICE_B);

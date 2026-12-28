@@ -5,6 +5,8 @@ import com.meepio.middleware.weaver.proto.InstanceKey;
 import com.meepio.middleware.weaver.proto.InstanceRegistration;
 import com.meepio.middleware.weaver.proto.ServiceKey;
 import com.meepio.middleware.weaver.sdk.config.SdkOptions;
+import com.meepio.middleware.weaver.sdk.cp.CpWriteAck;
+import com.meepio.middleware.weaver.sdk.cp.PersistentInstanceRegistration;
 import com.meepio.middleware.weaver.sdk.disk.DiskSnapshotStats;
 import com.meepio.middleware.weaver.sdk.subscription.ServiceViewListener;
 import com.meepio.middleware.weaver.sdk.subscription.SubscriptionHandle;
@@ -25,6 +27,8 @@ import java.util.Objects;
  *   <li>{@link #start()} 同步连接一个可用接入节点并完成 OpenSession / Hello 握手，
  *       所有端点失败时抛出 {@code UNAVAILABLE}；</li>
  *   <li>注册/注销实例：委托 {@code RegistrationManager}，按服务端最大批次自动拆批并返回逐实例回执；</li>
+ *   <li>CP 持久实例：{@link #putPersistentInstance} / {@link #deletePersistentInstance} 通过 CP 控制面
+ *       写接口创建、更新或删除持久实例；持久实例不随会话关闭自动删除，需显式删除或由服务端探测/运维清理；</li>
  *   <li>订阅服务视图：委托 {@code SubscriptionManager}，同一服务多监听器共享一条推送流；</li>
  *   <li>同步拉取完整快照：用于诊断或业务主动补齐，阻塞调用线程；</li>
  *   <li>关闭：发送显式 Close 帧并释放全部后台资源，幂等。</li>
@@ -115,6 +119,72 @@ public final class WeaverClient implements AutoCloseable {
     public List<InstanceAck> deregister(List<InstanceKey> keys) {
         ensureOpen();
         return runtime.registrationManager().deregister(keys);
+    }
+
+    /**
+     * 写入（创建或更新）一个 CP 持久实例（不启用幂等键）。
+     *
+     * <p>调用前必须先执行 {@link #start()} 建立会话连接；持久实例成功后不会进入 AP 心跳跟踪，
+     * 也不会在连接关闭时自动删除。</p>
+     *
+     * @param instance 持久实例注册请求，不能为空
+     * @return CP 写成功回执
+     * @throws IllegalStateException    客户端已关闭时
+     * @throws IllegalArgumentException 参数非法时
+     * @throws com.meepio.middleware.weaver.common.error.RegistryException 未连接、超时、服务端拒绝或 CP 未启用时
+     */
+    public CpWriteAck putPersistentInstance(PersistentInstanceRegistration instance) {
+        return putPersistentInstance(instance, null);
+    }
+
+    /**
+     * 写入（创建或更新）一个 CP 持久实例。
+     *
+     * @param instance       持久实例注册请求，不能为空
+     * @param idempotencyKey 幂等键，可为 null/空串（不启用幂等去重）
+     * @return CP 写成功回执
+     * @throws IllegalStateException    客户端已关闭时
+     * @throws IllegalArgumentException 参数非法时
+     * @throws com.meepio.middleware.weaver.common.error.RegistryException 未连接、超时、服务端拒绝或 CP 未启用时
+     */
+    public CpWriteAck putPersistentInstance(PersistentInstanceRegistration instance, String idempotencyKey) {
+        ensureOpen();
+        if (instance == null) {
+            throw new IllegalArgumentException("instance must not be null");
+        }
+        return runtime.cpControlManager().putPersistentInstance(instance, idempotencyKey);
+    }
+
+    /**
+     * 删除一个 CP 持久实例（不启用幂等键）。
+     *
+     * @param serviceKey Weaver 服务键（三元组均非空）
+     * @param host       主机地址，非空
+     * @param port       端口，1..65535
+     * @return CP 写成功回执
+     * @throws IllegalStateException    客户端已关闭时
+     * @throws IllegalArgumentException 参数非法时
+     * @throws com.meepio.middleware.weaver.common.error.RegistryException 未连接、超时、服务端拒绝或 CP 未启用时
+     */
+    public CpWriteAck deletePersistentInstance(ServiceKey serviceKey, String host, int port) {
+        return deletePersistentInstance(serviceKey, host, port, null);
+    }
+
+    /**
+     * 删除一个 CP 持久实例（删除不存在实例时服务端按幂等成功处理）。
+     *
+     * @param serviceKey     Weaver 服务键（三元组均非空）
+     * @param host           主机地址，非空
+     * @param port           端口，1..65535
+     * @param idempotencyKey 幂等键，可为 null/空串
+     * @return CP 写成功回执
+     * @throws IllegalStateException    客户端已关闭时
+     * @throws IllegalArgumentException 参数非法时
+     * @throws com.meepio.middleware.weaver.common.error.RegistryException 未连接、超时、服务端拒绝或 CP 未启用时
+     */
+    public CpWriteAck deletePersistentInstance(ServiceKey serviceKey, String host, int port, String idempotencyKey) {
+        ensureOpen();
+        return runtime.cpControlManager().deletePersistentInstance(serviceKey, host, port, idempotencyKey);
     }
 
     /**

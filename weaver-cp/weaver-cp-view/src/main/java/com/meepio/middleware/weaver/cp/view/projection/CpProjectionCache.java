@@ -71,8 +71,9 @@ public final class CpProjectionCache {
                 Map<?, ?> instances = snapshot.persistentInstancesOf(serviceKey);
                 boolean hasPolicy = snapshot.servicePolicies().containsKey(serviceKey);
                 if (instances.isEmpty() && !hasPolicy) {
-                    // 服务已无任何 CP 数据（例如最后一条持久实例被删除）：移除投影，避免 ListServices 残留。
-                    services.remove(serviceKey);
+                    // 服务已无 CP 数据（例如最后一条持久实例被删除）：保留空投影墓碑并推进 cpRev，
+                    // 保证客户端 (apRev, cpRev) 版本比较能接受删除快照；目录查询按 hasVisibleData() 过滤。
+                    services.put(serviceKey, CpServiceProjection.tombstone(serviceKey, appliedIndex));
                     continue;
                 }
                 CpServiceProjection projection = CpServiceProjection.of(serviceKey, appliedIndex,
@@ -129,6 +130,13 @@ public final class CpProjectionCache {
             if (appliedIndex < previous.appliedIndex()) {
                 throw new IllegalStateException("snapshot appliedIndex must not regress: " + appliedIndex
                         + " < " + previous.appliedIndex());
+            }
+            // 旧视图中已有但新快照里已无 CP 数据的服务：保留空投影墓碑并推进到快照 appliedIndex，
+            // 防止安装快照后这些服务的 cpRev 回退为 0 导致客户端拒绝删除后的视图。
+            for (CpServiceKey oldKey : previous.services().keySet()) {
+                if (!services.containsKey(oldKey)) {
+                    services.put(oldKey, CpServiceProjection.tombstone(oldKey, appliedIndex));
+                }
             }
             // 通知集合 = 快照中的全部服务 ∪ 旧视图中已存在的服务（覆盖“快照里已删除”的服务）。
             TreeSet<CpServiceKey> affected = new TreeSet<CpServiceKey>(allServices);

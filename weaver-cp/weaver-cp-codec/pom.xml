@@ -1,0 +1,29 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.meepio.middleware</groupId>
+        <artifactId>weaver-cp</artifactId>
+        <version>0.2.0</version>
+    </parent>
+    <artifactId>weaver-cp-codec</artifactId>
+    <name>Weaver · CP Codec</name>
+    <description>CP 写载荷确定性二进制编解码轻量模块：包含底层二进制读写工具，供服务端与客户端 SDK 复用，不依赖 JRaft/Netty</description>
+    <dependencies>
+        <dependency>
+            <groupId>com.meepio.middleware</groupId>
+            <artifactId>weaver-cp-model</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

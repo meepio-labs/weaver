@@ -81,6 +81,26 @@ public final class CpServiceProjection {
         return new CpServiceProjection(serviceKey, 0L, null, null, null, null);
     }
 
+    /**
+     * 空投影墓碑：服务原有 CP 数据已全部删除，但保留删除发生时的 cpRev。
+     *
+     * <p>用于维持 per-service cpRev 单调性：若删除最后一个持久实例后直接移除投影并让
+     * lookup 回落到 cpRev=0，客户端按 {@code (apRev, cpRev)} 字典序比较时会误判为旧版本，
+     * 从而丢弃删除后的快照，导致消费者长期看到已删除实例。目录查询通过
+     * {@link #hasVisibleData()} 过滤空投影墓碑，不会暴露已删除服务。</p>
+     *
+     * @param serviceKey 服务键，不能为空
+     * @param cpRev      删除发生时的 cpRev（Raft appliedIndex），必须非负
+     * @return cpRev 非零的空投影墓碑
+     * @throws IllegalArgumentException cpRev 为负数时
+     */
+    public static CpServiceProjection tombstone(CpServiceKey serviceKey, long cpRev) {
+        if (cpRev < 0L) {
+            throw new IllegalArgumentException("cpRev must not be negative: " + cpRev);
+        }
+        return new CpServiceProjection(serviceKey, cpRev, null, null, null, null);
+    }
+
     /** @return 服务键 */
     public CpServiceKey serviceKey() {
         return serviceKey;
@@ -109,6 +129,18 @@ public final class CpServiceProjection {
     /** @return 配额策略可选值 */
     public Optional<QuotaPolicy> quotaPolicy() {
         return Optional.ofNullable(quotaPolicy);
+    }
+
+    /**
+     * 是否存在客户端可见的 CP 数据：至少有一个持久实例或存在服务策略。
+     *
+     * <p>空投影墓碑（仅保留 cpRev 用于版本单调）返回 false；服务目录与管理目录据此过滤，
+     * 避免已删除服务重新出现。</p>
+     *
+     * @return 有可见 CP 数据返回 true
+     */
+    public boolean hasVisibleData() {
+        return !persistentInstances.isEmpty() || servicePolicy != null;
     }
 
     /** @return 生效默认权重：有服务策略取策略值，否则 0（表示未显式配置） */

@@ -1,16 +1,14 @@
-package com.meepio.middleware.weaver.cp.raft.codec;
+package com.meepio.middleware.weaver.cp.codec;
 
 import com.meepio.middleware.weaver.cp.model.command.CpOperation;
 import com.meepio.middleware.weaver.cp.model.command.payload.CpWritePayload;
-import com.meepio.middleware.weaver.cp.raft.internal.codec.CpPayloadCodec;
 
 /**
  * CP 写命令载荷编解码的跨模块公开门面。
  *
- * <p>为什么需要这层门面：规范编解码实现位于 {@code cp.raft.internal.codec}，属于 Raft 模块内部包，
- * 按包依赖约束禁止其他模块（如 {@code weaver-cp-service}）直接 import。本类位于 {@code cp.raft.codec}
- * 公开包，仅做参数透传，使服务层、管理适配层与测试可以复用同一套确定性编码，而不复制编解码逻辑、
- * 也不引入跨模块 {@code internal} 依赖。</p>
+ * <p>本类位于轻量 {@code weaver-cp-codec} 模块的公开包 {@code cp.codec}，作为服务端状态机、
+ * 管理适配层、控制面服务与客户端 SDK 共用的规范编解码入口：所有调用方必须复用同一套确定性编码，
+ * 不得复制编解码逻辑；模块仅依赖 {@code weaver-cp-model}，不会向 SDK 传播 JRaft/Netty 依赖。</p>
  *
  * <p>契约约束：</p>
  * <ul>

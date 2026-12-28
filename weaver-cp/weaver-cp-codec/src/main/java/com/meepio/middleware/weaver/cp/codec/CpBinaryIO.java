@@ -1,4 +1,4 @@
-package com.meepio.middleware.weaver.cp.raft.internal.codec;
+package com.meepio.middleware.weaver.cp.codec;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -22,21 +22,22 @@ import java.util.TreeMap;
  *   <li>解码结束后要求缓冲区无剩余字节，避免静默忽略尾部脏数据。</li>
  * </ul>
  *
- * <p>无状态工具类，线程安全。</p>
+ * <p>无状态工具类，线程安全。位于轻量 {@code weaver-cp-codec} 模块，供服务端与客户端 SDK 复用，
+ * 避免客户端为了构造 CP 写载荷引入 JRaft/Netty 等重型依赖。</p>
  */
-final class CpBinaryIO {
+public final class CpBinaryIO {
     /** 单个字符串允许的最大 UTF-8 字节数（1 MiB），超过视为损坏/非法输入。 */
-    static final int MAX_STRING_BYTES = 1024 * 1024;
+    public static final int MAX_STRING_BYTES = 1024 * 1024;
     /** 单个字节数组字段允许的最大长度（16 MiB）。 */
-    static final int MAX_BYTES = 16 * 1024 * 1024;
+    public static final int MAX_BYTES = 16 * 1024 * 1024;
     /** Map 字段允许的最大条目数，避免异常输入导致超大拷贝。 */
-    static final int MAX_MAP_ENTRIES = 100_000;
+    public static final int MAX_MAP_ENTRIES = 100_000;
 
     private CpBinaryIO() {
     }
 
     /** 编码写出回调：实现方按固定顺序向数据流写入字段。 */
-    interface Writer {
+    public interface Writer {
         /**
          * 写出全部字段。
          *
@@ -47,7 +48,7 @@ final class CpBinaryIO {
     }
 
     /** 解码读取回调：实现方按固定顺序从数据流读取字段。 */
-    interface Reader<T> {
+    public interface Reader<T> {
         /**
          * 读取全部字段并还原对象。
          *
@@ -64,7 +65,7 @@ final class CpBinaryIO {
      * @param writer 字段写出回调
      * @return 编码后的字节数组
      */
-    static byte[] encode(Writer writer) {
+    public static byte[] encode(Writer writer) {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream(64);
         DataOutputStream out = new DataOutputStream(buffer);
         try {
@@ -85,7 +86,7 @@ final class CpBinaryIO {
      * @param <T>    还原类型
      * @return 还原对象
      */
-    static <T> T decode(byte[] bytes, Reader<T> reader) {
+    public static <T> T decode(byte[] bytes, Reader<T> reader) {
         if (bytes == null) {
             throw new IllegalArgumentException("bytes must not be null");
         }
@@ -102,7 +103,7 @@ final class CpBinaryIO {
     }
 
     /** 写入可空字符串：null 写 -1，否则写长度与 UTF-8 字节。 */
-    static void writeString(DataOutputStream out, String value) throws IOException {
+    public static void writeString(DataOutputStream out, String value) throws IOException {
         if (value == null) {
             out.writeInt(-1);
             return;
@@ -116,7 +117,7 @@ final class CpBinaryIO {
     }
 
     /** 读取可空字符串并校验长度上界。 */
-    static String readString(DataInputStream in) throws IOException {
+    public static String readString(DataInputStream in) throws IOException {
         int length = in.readInt();
         if (length == -1) {
             return null;
@@ -130,7 +131,7 @@ final class CpBinaryIO {
     }
 
     /** 写入非空字符串（null 视为非法，提前拦截）。 */
-    static void writeRequiredString(DataOutputStream out, String value, String field) throws IOException {
+    public static void writeRequiredString(DataOutputStream out, String value, String field) throws IOException {
         if (value == null) {
             throw new IllegalArgumentException(field + " must not be null");
         }
@@ -138,7 +139,7 @@ final class CpBinaryIO {
     }
 
     /** 读取必需的非空字符串（null 视为损坏输入）。 */
-    static String readRequiredString(DataInputStream in, String field) throws IOException {
+    public static String readRequiredString(DataInputStream in, String field) throws IOException {
         String value = readString(in);
         if (value == null) {
             throw new IllegalArgumentException(field + " must not be null");
@@ -147,7 +148,7 @@ final class CpBinaryIO {
     }
 
     /** 写入字节数组：写长度 + 原始字节，长度超过上界直接拒绝。 */
-    static void writeBytes(DataOutputStream out, byte[] value, int maxBytes) throws IOException {
+    public static void writeBytes(DataOutputStream out, byte[] value, int maxBytes) throws IOException {
         if (value == null) {
             throw new IllegalArgumentException("bytes must not be null");
         }
@@ -159,7 +160,7 @@ final class CpBinaryIO {
     }
 
     /** 读取字节数组并校验长度上界。 */
-    static byte[] readBytes(DataInputStream in, int maxBytes) throws IOException {
+    public static byte[] readBytes(DataInputStream in, int maxBytes) throws IOException {
         int length = in.readInt();
         if (length < 0 || length > maxBytes) {
             throw new IllegalArgumentException("invalid bytes length: " + length);
@@ -170,7 +171,7 @@ final class CpBinaryIO {
     }
 
     /** 写入有序字符串 Map：条目数 + 按 key 升序逐个写出 key/value。 */
-    static void writeStringMap(DataOutputStream out, Map<String, String> map) throws IOException {
+    public static void writeStringMap(DataOutputStream out, Map<String, String> map) throws IOException {
         if (map == null) {
             out.writeInt(0);
             return;
@@ -187,7 +188,7 @@ final class CpBinaryIO {
     }
 
     /** 读取字符串 Map，校验条目数与重复 key，返回按 key 排序的 TreeMap。 */
-    static Map<String, String> readStringMap(DataInputStream in) throws IOException {
+    public static Map<String, String> readStringMap(DataInputStream in) throws IOException {
         int size = in.readInt();
         if (size < 0 || size > MAX_MAP_ENTRIES) {
             throw new IllegalArgumentException("invalid map size: " + size);
@@ -205,22 +206,22 @@ final class CpBinaryIO {
     }
 
     /** 写入操作类型序号（枚举名称由上层映射，此处只写稳定序号）。 */
-    static void writeInt(DataOutputStream out, int value) throws IOException {
+    public static void writeInt(DataOutputStream out, int value) throws IOException {
         out.writeInt(value);
     }
 
     /** 读取整数。 */
-    static int readInt(DataInputStream in) throws IOException {
+    public static int readInt(DataInputStream in) throws IOException {
         return in.readInt();
     }
 
     /** 写入长整数。 */
-    static void writeLong(DataOutputStream out, long value) throws IOException {
+    public static void writeLong(DataOutputStream out, long value) throws IOException {
         out.writeLong(value);
     }
 
     /** 读取长整数。 */
-    static long readLong(DataInputStream in) throws IOException {
+    public static long readLong(DataInputStream in) throws IOException {
         return in.readLong();
     }
 }

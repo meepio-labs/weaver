@@ -29,7 +29,7 @@ import com.meepio.middleware.weaver.cp.model.state.CpStateSnapshot;
 import com.meepio.middleware.weaver.cp.raft.idempotency.IdempotencyPolicy;
 import com.meepio.middleware.weaver.cp.raft.idempotency.IdempotencyResponseGuard;
 import com.meepio.middleware.weaver.cp.raft.idempotency.IdempotencyTable;
-import com.meepio.middleware.weaver.cp.raft.internal.codec.CpPayloadCodec;
+import com.meepio.middleware.weaver.cp.codec.CpPayloadCodec;
 import com.meepio.middleware.weaver.observability.metric.MetricNames;
 import com.meepio.middleware.weaver.observability.metric.MetricsRegistry;
 import org.slf4j.Logger;

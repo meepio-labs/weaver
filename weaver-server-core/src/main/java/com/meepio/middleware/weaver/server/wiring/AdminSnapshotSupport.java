@@ -119,7 +119,9 @@ final class AdminSnapshotSupport {
      * @return CP 投影存在返回 true
      */
     static boolean cpContains(Supplier<CpViewState> cpStateSupplier, ServiceKey apKey) {
-        return lookupProjection(cpStateSupplier, apKey) != null;
+        CpServiceProjection projection = lookupProjection(cpStateSupplier, apKey);
+        // 空投影墓碑只保留 cpRev 供版本单调，不表示服务仍有 CP 数据。
+        return projection != null && projection.hasVisibleData();
     }
 
     /**

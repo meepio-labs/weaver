@@ -6,7 +6,7 @@
 
 ## 1. 坐标与兼容基线
 
-- Maven 坐标：`com.meepio.middleware:weaver:0.1.0`（聚合父 POM）
+- Maven 坐标：`com.meepio.middleware:weaver:0.2.0`（聚合父 POM）
 - 基础包名：`com.meepio.middleware.weaver`（**包名禁止包含 `jd`**）
 - 编译基线：核心、`weaver-sdk`、`weaver-sdk-spring`、`weaver-sdk-spring-boot-starter` 均为 `maven.compiler.release=8`，运行支持 **JDK 1.8 及以上**；`weaver-sdk-spring-boot3-starter` 为独立制品、`maven.compiler.release=17`，要求 **JDK 17 及以上**
 - 关键依赖：protobuf-java 3.24.4、gRPC 1.58.0（proto 生成、服务实现与错误映射）、JUnit 5.8.2 / AssertJ 3.22.0（测试）；Spring 适配编译基线 Spring Framework 5.3.31（普通 Spring 同时兼容 6.x 运行时），Boot 2 starter 基于 Boot 2.7.18，Boot 3 starter 基于 Boot 3.5.16（模块级将 slf4j 覆盖为 2.0.18），JRaft 尚未引入
@@ -67,7 +67,7 @@
 > 说明：下方 `-cp` 示例仅示意主类与 `weaver-server` 制品位置；拆分后运行时装配位于 `weaver-server-core`，完整运行还需包含其全部传递依赖（gRPC、JRaft 等）。本地联调可直接执行 `bash weaver-demo/bin/run-server.sh`（脚本会通过 Maven 生成包含 `weaver-server-core` 与全部依赖的完整 classpath），或自行执行 `mvn -o -q -pl weaver-server -am -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/runtime-cp.txt` 后按 `weaver-server/target/classes:$(cat weaver-server/target/runtime-cp.txt)` 组装 classpath。
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.1.0.jar \
+java -cp weaver-server/target/weaver-server-0.2.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --port 9090 --epoch 1735000000000
 ```
@@ -75,7 +75,7 @@ java -cp weaver-server/target/weaver-server-0.1.0.jar \
 集群启动示例（每个节点提供其他节点的种子，`--advertise-host` 使用集群内可达地址）：
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.1.0.jar \
+java -cp weaver-server/target/weaver-server-0.2.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --advertise-host 10.0.0.1 --port 9090 \
   --epoch 1735000000000 --up-epoch 1 \
@@ -85,7 +85,7 @@ java -cp weaver-server/target/weaver-server-0.1.0.jar \
 启用 CP 控制面的示例（单节点联调；生产为 3/5 成员组，每个成员配置全部 `--cp-peer`）：
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.1.0.jar \
+java -cp weaver-server/target/weaver-server-0.2.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --port 9090 --epoch 1735000000000 \
   --cp true --cp-data-dir /var/lib/weaver/cp-raft --cp-group-id weaver-cp \
@@ -95,7 +95,7 @@ java -cp weaver-server/target/weaver-server-0.1.0.jar \
 启用管理 HTTP 后端（管理 API）的示例（令牌规格 `principalId:role:token`，可配置多个）：
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.1.0.jar \
+java -cp weaver-server/target/weaver-server-0.2.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --port 9090 --epoch 1735000000000 \
   --admin-http true --admin-host 127.0.0.1 --admin-port 9091 \
@@ -106,7 +106,7 @@ java -cp weaver-server/target/weaver-server-0.1.0.jar \
 生产启动示例（开启节点数据目录 epoch 持久化；可选 CP 与管理面）：
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.1.0.jar \
+java -cp weaver-server/target/weaver-server-0.2.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --node-id node-a --host 0.0.0.0 --port 9090 --epoch 1735000000000 \
   --data-dir /var/lib/weaver/node-a \
@@ -138,7 +138,7 @@ weaver.registry.probeTimeoutMs=1000
 ```
 
 ```bash
-java -cp weaver-server/target/weaver-server-0.1.0.jar \
+java -cp weaver-server/target/weaver-server-0.2.0.jar \
   com.meepio.middleware.weaver.server.WeaverServerMain \
   --config /etc/weaver/weaver.properties --port 19090
 ```
@@ -248,6 +248,7 @@ public class AppConfig { }
 - **版本语义**：只接受严格更新的 `(apRev, cpRev)`，旧版本与重复版本丢弃；重连清空缓存并以新连接首帧快照为新基线，业务不得跨连接比较保存的版本；
 - **断线重连**：指数退避轮询 `endpoints`，优先 `Resume`；`resumed=false` 按新建会话处理（不视为错误），成功后更新 `sessionId` 并重建全部订阅流，随即补发一次心跳触发缺失实例补注册；
 - **关闭**：`close()` 先发送显式 `Close` 帧（服务端立即删除临时实例并生成 `CLIENT_CLOSE` 墓碑），再关闭订阅流与后台线程，幂等；关闭后业务操作抛 `IllegalStateException`，`getServiceView` 返回 `null`；
+- **CP 持久实例**：`putPersistentInstance(PersistentInstanceRegistration[, idempotencyKey])` / `deletePersistentInstance(ServiceKey, host, port[, idempotencyKey])` 走 gRPC `DiscoveryService.CpWrite`，复用当前 OpenSession 连接并返回 `CpWriteAck`（`cpRev` / `resourceVersion`）；持久实例不进入心跳跟踪、不随会话关闭自动删除，需显式删除或由服务端探测/运维清理；服务端未启用 CP 时返回 `UNSUPPORTED`；
 - **线程与回调**：`weaver-sdk-timer`（3 线程定时池）、`weaver-sdk-worker`（2 线程）、`weaver-sdk-callback`（单线程，串行投递业务监听器回调）；业务监听器中禁止调用同步 `fetchServiceSnapshot`；
 - **本地磁盘缓存（`SdkDiskSnapshot`，默认关闭）**：
   - 开启落盘：配置 `SdkOptions.localSnapshotDir("/var/lib/weaver-sdk-cache")`；每收到通过校验的在线完整快照后，由专用单线程 `weaver-sdk-disk-cache` 异步原子写盘（临时文件 + fsync + rename，权限尽力 0600，文件名按服务内部键 SHA-256），不阻塞推送与回调线程；
@@ -319,7 +320,7 @@ client.close();
 <dependency>
     <groupId>com.meepio.middleware</groupId>
     <artifactId>weaver-sdk-spring</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -387,7 +388,7 @@ discovery.instances[0].metadata.env=prod
 <dependency>
     <groupId>com.meepio.middleware</groupId>
     <artifactId>weaver-sdk-spring-boot-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -396,7 +397,7 @@ discovery.instances[0].metadata.env=prod
 <dependency>
     <groupId>com.meepio.middleware</groupId>
     <artifactId>weaver-sdk-spring-boot3-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
