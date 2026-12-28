@@ -1,0 +1,92 @@
+.github/workflows/release.yml
+  h_468e49b2464523 1-52
+CHANGELOG.md
+  h_468e49b2464523 1-32
+LICENSE
+  h_468e49b2464523 1-202
+docs/README.md
+  h_468e49b2464523 52
+docs/integration-guide.md
+  h_468e49b2464523 9,70,78,88,98,109,141,322,390,399
+pom.xml
+  h_468e49b2464523 9,13-43,330-334,342-353
+weaver-ap/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-bridge/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-core/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-membership/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-model/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-push/pom.xml
+  h_468e49b2464523 9
+weaver-ap/weaver-ap-sync/pom.xml
+  h_468e49b2464523 9
+weaver-common/pom.xml
+  h_468e49b2464523 9
+weaver-console/pom.xml
+  h_468e49b2464523 9
+weaver-cp/pom.xml
+  h_468e49b2464523 9
+weaver-cp/weaver-cp-model/pom.xml
+  h_468e49b2464523 9
+weaver-cp/weaver-cp-raft/pom.xml
+  h_468e49b2464523 9
+weaver-cp/weaver-cp-service/pom.xml
+  h_468e49b2464523 9
+weaver-cp/weaver-cp-view/pom.xml
+  h_468e49b2464523 9
+weaver-demo-spring-boot/pom.xml
+  h_468e49b2464523 9
+weaver-demo/Dockerfile
+  h_468e49b2464523 14
+weaver-demo/pom.xml
+  h_468e49b2464523 9
+weaver-foundation/pom.xml
+  h_468e49b2464523 9
+weaver-observability/pom.xml
+  h_468e49b2464523 9
+weaver-proto/pom.xml
+  h_468e49b2464523 9
+weaver-runtime/pom.xml
+  h_468e49b2464523 9
+weaver-sdk-spring-boot-starter/pom.xml
+  h_468e49b2464523 9
+weaver-sdk-spring-boot3-starter/pom.xml
+  h_468e49b2464523 9
+weaver-sdk-spring/pom.xml
+  h_468e49b2464523 9
+weaver-sdk/pom.xml
+  h_468e49b2464523 9
+weaver-server-admin/pom.xml
+  h_468e49b2464523 9
+weaver-server-core/pom.xml
+  h_468e49b2464523 9
+weaver-server-grpc/pom.xml
+  h_468e49b2464523 9
+weaver-server-probe/pom.xml
+  h_468e49b2464523 9
+weaver-server-spring-boot-starter/pom.xml
+  h_468e49b2464523 9
+weaver-server-spring-boot3-starter/pom.xml
+  h_468e49b2464523 9
+weaver-server-spring/pom.xml
+  h_468e49b2464523 9
+weaver-server/pom.xml
+  h_468e49b2464523 9
+weaver-testing/pom.xml
+  h_468e49b2464523 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8977c113cbe40068d75b2088317fea977d03394c",
+  "prompts": {},
+  "humans": {
+    "h_468e49b2464523": {
+      "author": "linzixiang199141 <linzixiang199141@users.noreply.github.com>"
+    }
+  }
+}
